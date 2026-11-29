@@ -10,30 +10,25 @@ class ServantLevelLocations @Inject constructor(
 ) : IScriptAreaTransforms by scriptAreaTransforms {
 
     val emberConfirmationDialogRegion = when (gameServer) {
-        is GameServer.Jp -> Region(321, 1209, 160, 100).xFromCenter()
-        else -> Region(341, 1229, 120, 60).xFromCenter()
-    }
-
-    val emberConfirmationDialogLocation = when (isWide) {
-        true -> Location(-1096, 1259).xFromRight()
-        false -> Location(-1096, 1259).xFromRight()
+        is GameServer.Tw -> Region(338, 1229, 130, 70).xFromCenter()
+        else -> Region(250, 1204, 300, 116).xFromCenter()
     }
 
     val servantAutoSelectRegion = when (gameServer) {
-        is GameServer.Jp -> Region(764, 0, 260, 60).xFromCenter()
-        else -> Region(1032, 0, 238, 53).xFromCenter()
-    }.copy(y = if (isWide) 268 else 308)
-     
-
-    val autoSelectLocation = when (isWide) {
-        true -> Location(-347, 294).xFromRight()
-        false -> Location(-127, 334).xFromRight()
+        // TW doesn't have the automatic autofill yet
+        // Also, its templates fill the whole button, so the region needs margin around it to still match when the button is shifted slightly
+        is GameServer.Tw -> Region(1022, 0, 258, 73).xFromCenter().copy(y = if (isWide) 258 else 298)
+        else -> Region(742, 0, 304, 72).xFromCenter().copy(y = if (isWide) 268 else 308)
     }
 
     val emptyEmberOrQPDialogRegion =
         Region(-113, 1086, 224, 76).xFromCenter()
 
-    val finalConfirmRegion = Region(339, 1143, 124, 64).xFromCenter()
+    /**
+     * The OK button of the final confirmation dialog, with margin around the label because the
+     * button can land a pixel off depending on the device, which drops the match below the threshold.
+     */
+    val finalConfirmRegion = Region(321, 1125, 170, 100).xFromCenter()
 
     val servantMaxLevelRegion = when (isWide) {
         true -> Region(613, 1007, 58, 128).xFromCenter()
@@ -52,7 +47,11 @@ class ServantLevelLocations @Inject constructor(
         }
     }
 
-    val autoSelectMinEmberLowQPRegion = Region(339, 1092, 128, 66).xFromCenter()
+    /**
+     * The OK button of the dialog offering to auto-select fewer embers when QP is low, with the
+     * same margin as [finalConfirmRegion].
+     */
+    val autoSelectMinEmberLowQPRegion = Region(321, 1074, 170, 100).xFromCenter()
 
     val autoSelectMinEmberLowQPLocation = Location(402, 1126).xFromCenter()
 

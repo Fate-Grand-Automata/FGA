@@ -6,7 +6,8 @@
     ":prHourlyLimit2"
   ],
   "timezone": "Europe/Berlin",
-  "semanticCommits": false,
+  "semanticCommits": "disabled",
+  "rebaseWhen": "conflicted",
   "gradle": {
     "extends": [
       "schedule:monthly"
@@ -15,7 +16,6 @@
   },
   "github-actions": {
     "enabled": true,
-    "automerge": true,
     "groupName": "github-actions"
   },
   "packageRules": [

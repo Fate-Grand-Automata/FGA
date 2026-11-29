@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.CommandCard
@@ -34,12 +35,21 @@ class Caster @Inject constructor(
         return weCanSpam || weAreInDanger
     }
 
-    private fun waitForAnimationToFinish(timeout: Duration = 5.seconds) {
+    /**
+     * @return true if the battle screen is shown within [timeout].
+     * A short animation can end before the screen is seen to vanish, so only the screen's return is checked.
+     */
+    private fun waitForAnimationToFinish(timeout: Duration = 5.seconds): Boolean {
         val img = images[Images.BattleScreen]
         // slow devices need this. do not remove.
         locations.battle.screenCheckRegion.waitVanish(img, 2.seconds)
-        locations.battle.screenCheckRegion.exists(img, timeout)
+        return locations.battle.screenCheckRegion.exists(img, timeout)
     }
+
+    private fun confirmCommandSpell(): Boolean = locations.battle.master.cancelCommandSpellRegion.exists(
+        images[Images.Cancel],
+        timeout = 2.seconds
+    )
 
     private fun confirmSkillUse() {
         if (skillConfirmation == null) {
@@ -57,9 +67,25 @@ class Caster @Inject constructor(
         when (skill) {
             is Skill.Master -> locations.battle.master.locate(skill)
             is Skill.Servant -> locations.battle.locate(skill)
+            is Skill.CommandSpell -> locations.battle.master.locate(skill)
         }.click()
 
-        confirmSkillUse()
+        if (skill is Skill.CommandSpell) {
+            // has an extra confirmation window
+
+            0.5.seconds.wait()
+            val isCommandSpellExist = confirmCommandSpell()
+            if (isCommandSpellExist) {
+                locations.battle.skillOkClick.click()
+            } else {
+                throw AutoBattle.BattleExitException(AutoBattle.ExitReason.OutOfCommandSpells)
+            }
+
+            0.5.seconds.wait()
+        }
+        else {
+            confirmSkillUse()
+        }
 
         targets.forEach { target ->
             prefs.skillDelay.wait()
@@ -73,17 +99,35 @@ class Caster @Inject constructor(
         locations.battle.extraInfoWindowCloseClick.click()
 
         if (targets.contains(ServantTarget.Transform)) {
-            // wait extra for Mélusine and then add her 3rd Ascension image
+            // The transformation animation is long
             waitForAnimationToFinish(15.seconds)
             val slot = when (skill) {
                 Skill.Servant.B3 -> FieldSlot.B
                 Skill.Servant.C3 -> FieldSlot.C
                 else -> FieldSlot.A
             }
-            servantTracker.melusineChangedAscension(slot)
+            servantTracker.servantTransformed(slot)
         } else {
-            waitForAnimationToFinish()
+            val isBattleScreenBack = waitForAnimationToFinish()
+
+            // A skill with a choice can change the NP type (e.g. Emiya's or BB Dubai's).
+            // The details dialog can only be opened once the battle screen is back.
+            if (skill is Skill.Servant && targets.any { it.isChoice() }) {
+                if (isBattleScreenBack) servantTracker.refreshNpCardType(skill.fieldSlot())
+                else servantTracker.npCardTypeMayHaveChanged(skill.fieldSlot())
+            }
         }
+    }
+
+    private fun ServantTarget.isChoice() = when (this) {
+        ServantTarget.A, ServantTarget.B, ServantTarget.C, ServantTarget.Transform -> false
+        else -> true
+    }
+
+    private fun Skill.Servant.fieldSlot() = when (this) {
+        in Skill.Servant.list.take(3) -> FieldSlot.A
+        in Skill.Servant.list.slice(3..5) -> FieldSlot.B
+        else -> FieldSlot.C
     }
 
     fun castServantSkill(skill: Skill.Servant, target: ServantTarget?) =
@@ -111,8 +155,6 @@ class Caster @Inject constructor(
                                     else -> ServantTarget.Left // Assume Left when Slot B is empty
                                 }
                             }
-
-                            else -> target
                         }
                     }
 
@@ -124,6 +166,25 @@ class Caster @Inject constructor(
         }
 
         locations.battle.locate(actualTarget)?.click()
+    }
+
+    private fun openCommandSpellMenu() {
+        val commandSpellMatch = locations.battle.master.commandSpellSearchRegion.find(
+            images[Images.CommandSpell]
+        )
+        if (commandSpellMatch != null) {
+            Location(commandSpellMatch.region.x, 150).click()
+        } else {
+            throw AutoBattle.BattleExitException(AutoBattle.ExitReason.OutOfCommandSpells)
+        }
+
+        0.5.seconds.wait()
+    }
+
+    fun castCommandSpell(skill: Skill.CommandSpell, target: ServantTarget?) {
+        openCommandSpellMenu()
+
+        castSkill(skill, target)
     }
 
     private fun openMasterSkillMenu() {
@@ -164,7 +225,7 @@ class Caster @Inject constructor(
         waitForAnimationToFinish(15.seconds)
 
         // Extra wait for the lag introduced by Order change
-        1.seconds.wait()
+        prefs.waitAfterOrderChange.wait()
 
         servantTracker.orderChanged(action.starting, action.sub)
     }

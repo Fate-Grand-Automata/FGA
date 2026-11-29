@@ -4,6 +4,7 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.GameAreaMode
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
+import io.github.fate_grand_automata.scripts.enums.ChainTypeEnum
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.enums.RefillResourceEnum
@@ -11,6 +12,7 @@ import io.github.fate_grand_automata.scripts.enums.ShuffleCardsEnum
 import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.enums.SupportClass
 import io.github.fate_grand_automata.scripts.enums.SupportSelectionModeEnum
+import io.github.fate_grand_automata.scripts.models.SkillSpamTarget
 
 val RefillResourceEnum.stringRes
     get() = when (this) {
@@ -25,7 +27,17 @@ val BraveChainEnum.stringRes
     get() = when (this) {
         BraveChainEnum.None -> R.string.p_brave_chains_don_t_care
         BraveChainEnum.WithNP -> R.string.p_brave_chains_with_np
+        BraveChainEnum.Always -> R.string.p_brave_chains_always
         BraveChainEnum.Avoid -> R.string.p_brave_chains_avoid
+    }
+
+val ChainTypeEnum.stringRes
+    get() = when (this) {
+        ChainTypeEnum.Arts -> R.string.p_chain_type_arts
+        ChainTypeEnum.Quick -> R.string.p_chain_type_quick
+        ChainTypeEnum.Buster -> R.string.p_chain_type_buster
+        ChainTypeEnum.Mighty -> R.string.p_chain_type_mighty
+        ChainTypeEnum.Avoid -> R.string.p_chain_type_avoid
     }
 
 val SpamEnum.stringRes
@@ -33,6 +45,17 @@ val SpamEnum.stringRes
         SpamEnum.None -> R.string.p_spam_none
         SpamEnum.Spam -> R.string.p_spam_spam
         SpamEnum.Danger -> R.string.p_spam_danger
+    }
+
+val SkillSpamTarget.stringRes
+    get() = when (this) {
+        SkillSpamTarget.None -> R.string.spam_target_none
+        SkillSpamTarget.Self -> R.string.spam_target_self
+        SkillSpamTarget.Slot1 -> R.string.spam_target_slot_1
+        SkillSpamTarget.Slot2 -> R.string.spam_target_slot_2
+        SkillSpamTarget.Slot3 -> R.string.spam_target_slot_3
+        SkillSpamTarget.Left -> R.string.spam_target_left
+        SkillSpamTarget.Right -> R.string.spam_target_right
     }
 
 val SupportClass.stringRes
@@ -134,6 +157,7 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.MoonlightNucleus -> R.string.mat_moonlight_nucleus
         MaterialEnum.DivineLens -> R.string.mat_divine_lens
         MaterialEnum.HolyWaterOfDestiny -> R.string.mat_holy_water_of_destiny
+        MaterialEnum.ReliquaryOfDepartedSoul -> R.string.mat_reliquary_of_departed_soul
 
         MaterialEnum.MonumentSaber -> R.string.mat_monument_saber
         MaterialEnum.MonumentArcher -> R.string.mat_monument_archer

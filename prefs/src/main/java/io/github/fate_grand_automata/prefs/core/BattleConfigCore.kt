@@ -4,16 +4,27 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.fredporciuncula.flow.preferences.Serializer
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
 import io.github.fate_grand_automata.prefs.import
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.enums.GameServer
+import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.enums.ShuffleCardsEnum
 import io.github.fate_grand_automata.scripts.models.CardPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.ServantPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.ServantSpamConfig
+import io.github.fate_grand_automata.scripts.models.battle.ChainPriorityPerWave
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+
+/*
+ * A config exported from a newer version has to stay loadable here, and one exported from here
+ * loadable there: unknown keys are skipped, and every field is written out even at its default.
+ */
+private val spamJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
 
 class BattleConfigCore(
     val id: String,
@@ -49,26 +60,28 @@ class BattleConfigCore(
         default = CardPriorityPerWave.default
     )
 
+    private val booleanListSerializer = object : Serializer<List<Boolean>> {
+        private val separator = ","
+        private val Yes = "T"
+        private val No = "F"
+
+        override fun deserialize(serialized: String) =
+            serialized
+                .split(separator)
+                .map { m -> m == Yes }
+
+        override fun serialize(value: List<Boolean>) =
+            value
+                .joinToString(separator) { m -> if (m) Yes else No }
+    }
+
     val rearrangeCards = maker.serialized(
         "auto_skill_rearrange_cards",
-        serializer = object : Serializer<List<Boolean>> {
-            private val separator = ","
-            private val Yes = "T"
-            private val No = "F"
-
-            override fun deserialize(serialized: String) =
-                serialized
-                    .split(separator)
-                    .map { m -> m == Yes }
-
-            override fun serialize(value: List<Boolean>) =
-                value
-                    .joinToString(separator) { m -> if (m) Yes else No }
-        },
+        serializer = booleanListSerializer,
         default = emptyList()
     )
 
-    var braveChains = maker.serialized(
+    val braveChains = maker.serialized(
         "auto_skill_brave_chains",
         serializer = object : Serializer<List<BraveChainEnum>> {
             private val separator = ","
@@ -94,7 +107,10 @@ class BattleConfigCore(
     val shuffleCards = maker.enum("shuffle_cards", ShuffleCardsEnum.None)
     val shuffleCardsWave = maker.int("shuffle_cards_wave", 3)
 
-    val useServantPriority = maker.bool("use_servant_priority")
+    val useServantPriority = PerWaveSwitch(
+        perWave = maker.serialized("use_servant_priority_per_wave", booleanListSerializer, default = emptyList()),
+        allWaves = maker.bool("use_servant_priority")
+    )
     val servantPriority = maker.serialized(
         "servant_priority",
         serializer = object : Serializer<ServantPriorityPerWave> {
@@ -111,7 +127,22 @@ class BattleConfigCore(
         default = ServantPriorityPerWave.default
     )
 
-    private val gson = Gson()
+    val useChainPriority = PerWaveSwitch(
+        perWave = maker.serialized("use_chain_priority_per_wave", booleanListSerializer, default = emptyList()),
+        allWaves = maker.bool("use_chain_priority")
+    )
+    val chainPriority = maker.serialized(
+        "chain_priority",
+        serializer = object : Serializer<ChainPriorityPerWave> {
+            override fun deserialize(serialized: String): ChainPriorityPerWave =
+                ChainPriorityPerWave.of(serialized)
+
+            override fun serialize(value: ChainPriorityPerWave) =
+                value.toString()
+        },
+        default = ChainPriorityPerWave.default
+    )
+
     private val defaultSpamConfig = (1..6).map { ServantSpamConfig() }
 
     val spam = maker.serialized(
@@ -119,15 +150,13 @@ class BattleConfigCore(
         serializer = object : Serializer<List<ServantSpamConfig>> {
             override fun deserialize(serialized: String) =
                 try {
-                    gson
-                        .fromJson(serialized, Array<ServantSpamConfig>::class.java)
-                        ?.toList() ?: defaultSpamConfig
-                } catch (e: JsonSyntaxException) {
+                    spamJson.decodeFromString<List<ServantSpamConfig>>(serialized)
+                } catch (e: SerializationException) {
                     defaultSpamConfig
                 }
 
             override fun serialize(value: List<ServantSpamConfig>) =
-                gson.toJson(value)
+                spamJson.encodeToString(value)
         },
         defaultSpamConfig
     )
@@ -168,7 +197,7 @@ class BattleConfigCore(
         serializer = object : Serializer<Server> {
             override fun deserialize(serialized: String) =
                 try {
-                    GameServer.deserialize(serialized)?.let { Server.Set(it) } ?: Server.NotSet
+                    GameServers.deserialize(serialized)?.let { Server.Set(it) } ?: Server.NotSet
                 } catch (e: Exception) {
                     Server.NotSet
                 }
@@ -185,4 +214,8 @@ class BattleConfigCore(
     val support = SupportPrefsCore(maker)
 
     val autoChooseTarget = maker.bool("auto_choose_target")
+
+    val addRaidTurnDelay = maker.bool("add_raid_delay")
+
+    val raidTurnDelaySeconds = maker.stringAsInt("raid_delay_seconds", 3)
 }

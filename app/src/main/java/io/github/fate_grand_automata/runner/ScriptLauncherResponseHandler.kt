@@ -59,6 +59,8 @@ class ScriptLauncherResponseHandler @Inject constructor(
                 ScriptModeEnum.ServantLevel
 
             }
+
+            is ScriptLauncherResponse.Skill -> ScriptModeEnum.Skill
         }
     }
 }

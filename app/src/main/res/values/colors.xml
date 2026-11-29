@@ -5,6 +5,7 @@
 
     <color name="colorEnemyTarget">#2e7d32</color>
     <color name="colorMasterSkill">#006064</color>
+    <color name="colorCommandSpell">#a03243</color>
     <color name="colorStageChange">#616161</color>
     <color name="colorServant1">#c62828</color>
     <color name="colorServant2">#0277bd</color>
@@ -21,6 +22,8 @@
     <color name="colorQuickWeak">#006755</color>
     <color name="colorQuick">#2e7d32</color>
     <color name="colorQuickResist">#7cb342</color>
+
+    <color name="colorAvoid">#808080</color>
 
     <color name="system_ui_scrim_light">#B3FFFFFF</color> <!-- 70% white -->
     <color name="system_ui_scrim_dark">#30000000</color> <!-- 19% black -->

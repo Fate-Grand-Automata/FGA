@@ -4,6 +4,7 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.enums.GameServer
+import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.models.BoostItem
 import io.github.fate_grand_automata.scripts.models.FieldSlot
@@ -35,9 +36,7 @@ fun IFgoAutomataApi.isInSupport(): Boolean {
 }
 
 fun IFgoAutomataApi.isInventoryFull() =
-    // We only have images for JP, NA and KR
-    (prefs.gameServer is GameServer.En || prefs.gameServer is GameServer.Jp || prefs.gameServer is GameServer.Kr)
-            && images[Images.InventoryFull] in locations.inventoryFullRegion
+    images[Images.InventoryFull] in locations.inventoryFullRegion
 
 /**
  * Script for starting quests, selecting the support and doing battles.
@@ -74,6 +73,7 @@ class AutoBattle @Inject constructor(
         class CardPriorityParseError(val msg: String) : ExitReason()
         data object Paused : ExitReason()
         data object StopAfterThisRun : ExitReason()
+        data object OutOfCommandSpells: ExitReason()
     }
 
     internal class BattleExitException(val reason: ExitReason) : Exception(reason.cause)
@@ -81,6 +81,9 @@ class AutoBattle @Inject constructor(
     class ExitException(val reason: ExitReason, val state: ExitState) : Exception(reason.cause)
 
     private var isContinuing = false
+
+    // for tracking whether the story skip button could be visible in the current screen
+    private var storySkipPossible = true
 
     // for tracking whether to check for servant death and wave transition animations
     private var isInBattle = false
@@ -174,6 +177,7 @@ class AutoBattle @Inject constructor(
         val screens: Map<() -> Boolean, () -> Unit> = mapOf(
             { connectionRetry.needsToRetry() } to { connectionRetry.retry() },
             { battle.isIdle() } to {
+                storySkipPossible = false
                 isInBattle = true
                 battle.performBattle()
             },
@@ -182,12 +186,13 @@ class AutoBattle @Inject constructor(
             { isInBondScreen() } to { handleBondScreen() },
             { isInResult() } to { result() },
             { isInDropsScreen() } to { dropScreen() },
-            { isInOrdealCallOutOfPodsScreen() } to { ordealCallOutOfPods() },
             { isInQuestRewardScreen() } to { questReward() },
             { isInSupport() } to { support() },
             { isRepeatScreen() } to { repeatQuest() },
+            { isInOrdealCallOutOfPodsScreen() } to { ordealCallOutOfPods() },
             { isInInterludeEndScreen() } to { locations.interludeCloseClick.click() },
             { withdraw.needsToWithdraw() } to { withdraw.withdraw() },
+            { needsToStorySkip() } to { skipStory() },
             { isFriendRequestScreen() } to { skipFriendRequestScreen() },
             { isBond10CEReward() } to { bond10CEReward() },
             { isCeRewardDetails() } to { ceRewardDetails() },
@@ -318,6 +323,7 @@ class AutoBattle @Inject constructor(
         locations.resultClick.click(
             times = if (prefs.screenshotBond) 5 else 15
         )
+        storySkipPossible = true
     }
 
     private fun isInDropsScreen() =
@@ -354,7 +360,7 @@ class AutoBattle @Inject constructor(
 
         // for TranslateFGO where the Repeat button is in English
         if (match == null && prefs.gameServer is GameServer.Jp) {
-            match = locations.continueRegion.find(images[Images.Repeat, GameServer.default])
+            match = locations.continueRegion.find(images[Images.Repeat, GameServers.default])
         }
         return match
     }
@@ -364,6 +370,7 @@ class AutoBattle @Inject constructor(
     private fun repeatQuest() {
         // Needed to show we don't need to enter the "StartQuest" function
         isContinuing = true
+        storySkipPossible = false
 
         // Pressing Continue option after completing a quest, resetting the state as would occur in "Menu" function
         battle.resetState()
@@ -438,6 +445,19 @@ class AutoBattle @Inject constructor(
     }
 
     /**
+     * Checks if the SKIP button exists on the screen.
+     */
+    private fun needsToStorySkip() =
+        prefs.storySkip && storySkipPossible &&
+                locations.menuStorySkipRegion.exists(images[Images.StorySkip], similarity = 0.7)
+
+    private fun skipStory() {
+        locations.menuStorySkipClick.click()
+        0.5.seconds.wait()
+        locations.menuStorySkipYesClick.click()
+    }
+
+    /**
      * Checks if BetterFGO is running and an NP is starting.
      */
     private fun isStartingNp() =
@@ -450,11 +470,11 @@ class AutoBattle @Inject constructor(
         isInBattle && locations.npStartedRegion.isBlack()
 
     /**
-     * Taps in the bottom right a few times to trigger NP skip in BetterFGO.
+     * Taps in the center a few times to trigger NP skip in BetterFGO.
      */
     private fun skipNp() {
         0.6.seconds.wait()
-        locations.battle.extraInfoWindowCloseClick.click(5)
+        locations.battle.battleSafeMiddleOfScreenClick.click(10)
     }
 
     private fun isRankUp() =
@@ -464,6 +484,7 @@ class AutoBattle @Inject constructor(
      * Starts the quest after the support has already been selected. The following features are done optionally:
      * 1. The configured party is selected if it is set in the selected AutoSkill config
      * 2. A boost item is selected if [IPreferences.boostItemSelectionMode] is set (needed in some events)
+     * 3. The story is skipped if [IPreferences.storySkip] is activated
      */
     private
 
@@ -475,6 +496,7 @@ class AutoBattle @Inject constructor(
         2.seconds.wait()
 
         useBoostItem()
+        storySkipPossible = true
     }
 
     /**
