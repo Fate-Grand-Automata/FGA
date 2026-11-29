@@ -4,6 +4,7 @@ import android.content.Context
 import com.fredporciuncula.flow.preferences.Serializer
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.scripts.enums.GameServer
+import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
 import io.github.lib_automata.Location
 import javax.inject.Inject
@@ -12,7 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class PrefsCore @Inject constructor(
     maker: PrefMaker,
-    @ApplicationContext val context: Context
+    @param:ApplicationContext val context: Context
 ) {
     companion object {
         const val GAME_SERVER_AUTO_DETECT = "auto_detect"
@@ -32,6 +33,7 @@ class PrefsCore @Inject constructor(
 
     val battleConfigList = maker.stringSet("autoskill_list")
 
+    val storySkip = maker.bool("story_skip")
     val withdrawEnabled = maker.bool("withdraw_enabled")
 
     val stopOnCEGet = maker.bool("stop_on_ce_get")
@@ -47,6 +49,7 @@ class PrefsCore @Inject constructor(
     val hidePlayButton = maker.bool("hide_play_button")
     val debugMode = maker.bool("debug_mode")
     val autoStartService = maker.bool("auto_start_service")
+    val checkForUpdates = maker.bool("check_for_updates", true)
 
     val hideSQInAPResources = maker.bool("hide_sq_in_ap_resources", true)
 
@@ -55,17 +58,21 @@ class PrefsCore @Inject constructor(
     val receiveEmbersWhenGiftBoxFull = maker.bool("receive_embers_when_gift_box_full")
 
     val supportSwipesPerUpdate = maker.int("support_swipes_per_update_x", 10)
-    val supportMaxUpdates = maker.int("support_max_updates_x", 5)
+    val supportMaxUpdates = maker.int("support_max_updates_x", 20)
 
     val minSimilarity = maker.int("min_similarity", 80)
     val mlbSimilarity = maker.int("mlb_similarity", 70)
     val stageCounterSimilarity = maker.int("stage_counter_similarity", 85)
+    val npCardTypeSimilarity = maker.int("card_type_similarity", 50)
+    val npCardDetectionSimilarity = maker.int("np_card_detection_similarity", 80)
     val stageCounterNew = maker.bool("stage_counter_new")
 
     val skillDelay = maker.int("skill_delay", 500)
     val waitMultiplier = maker.int("wait_multiplier", 100)
     val waitBeforeTurn = maker.int("wait_before_turn", 500)
     val waitBeforeCards = maker.int("wait_before_cards", 2000)
+    val waitAfterOrderChange = maker.int("wait_after_order_change", 1000)
+    val servantDetailsWait = maker.int("servant_details_wait", 250)
 
     val clickWaitTime = maker.int("click_wait_time", 300)
     val clickDuration = maker.int("click_duration", 50)
@@ -109,15 +116,16 @@ class PrefsCore @Inject constructor(
     val gameOffsetBottom = maker.int("game_offset_bottom", 0)
 
     val dirRoot = maker.string("dir_root")
+    val supportImagesExtractedVersion = maker.int("support_images_extracted_version")
 
     var showGameServer = maker.serialized(
         key = "show_game_server",
-        default = listOf(GameServer.default),
+        default = listOf(GameServers.default),
         serializer = object : Serializer<List<GameServer>> {
             private val separator = ","
             override fun deserialize(serialized: String): List<GameServer> {
                 val values = serialized.split(separator)
-                return values.mapNotNull { GameServer.deserialize(it) }
+                return values.mapNotNull { GameServers.deserialize(it) }
             }
 
             override fun serialize(value: List<GameServer>): String = value.joinToString(separator)
@@ -148,5 +156,4 @@ class PrefsCore @Inject constructor(
         }
 
     val servantEnhancement = ServantEnhancementPrefsCore(maker)
-
 }

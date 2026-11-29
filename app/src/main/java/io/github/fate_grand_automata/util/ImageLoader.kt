@@ -9,6 +9,7 @@ import io.github.fate_grand_automata.imaging.DroidCvPattern
 import io.github.fate_grand_automata.scripts.IImageLoader
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.enums.GameServer
+import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.lib_automata.ColorManager
@@ -20,7 +21,7 @@ import javax.inject.Inject
 class ImageLoader @Inject constructor(
     val storageProvider: IStorageProvider,
     val prefs: IPreferences,
-    @ApplicationContext val context: Context,
+    @param:ApplicationContext val context: Context,
     private val colorManager: ColorManager
 ) : IImageLoader {
     private fun createPattern(gameServer: GameServer, FileName: String): Pattern {
@@ -32,7 +33,7 @@ class ImageLoader @Inject constructor(
         // load image from En by default or from current game server if a custom image exists
         val gameServerWithImage = if (assets.list(gameServerPath)?.contains(FileName) == true) {
             gameServerPath
-        } else GameServer.default.simple
+        } else GameServers.default.simple
 
         val inputStream = assets.open("$gameServerWithImage/${FileName}")
 
@@ -45,7 +46,7 @@ class ImageLoader @Inject constructor(
 
     private fun key(name: String, gameServer: GameServer? = null) = CacheKey(name, gameServer, colorManager.isColor)
 
-    private var currentGameServer: GameServer = GameServer.default
+    private var currentGameServer: GameServer = GameServers.default
     private var regionCachedPatterns = mutableMapOf<CacheKey, Pattern>()
 
     override operator fun get(img: Images, gameServer: GameServer?): Pattern = synchronized(regionCachedPatterns) {
@@ -94,6 +95,9 @@ class ImageLoader @Inject constructor(
 
     private fun fileLoader(kind: SupportImageKind, name: String): List<Pattern> {
         val inputStreams = storageProvider.readSupportImage(kind, name)
+        if (inputStreams.isEmpty()) {
+            throw SupportImageNotFoundException(kind, name)
+        }
         return inputStreams.withIndex().map { (i, stream) ->
             stream.use {
                 DroidCvPattern(it, colorManager.isColor, "$name:$i")
@@ -115,6 +119,9 @@ class ImageLoader @Inject constructor(
             )
         }
 }
+
+class SupportImageNotFoundException(kind: SupportImageKind, name: String) : 
+    Exception("Support image not found for kind: $kind, name: $name")
 
 val MaterialEnum.drawable
     get() = when (this) {
@@ -181,6 +188,7 @@ val MaterialEnum.drawable
         MaterialEnum.DemonFlameLantern -> R.drawable.mat_demon_lantern
         MaterialEnum.GoldenCauldron -> R.drawable.mat_golden_cauldron
         MaterialEnum.MoonlightNucleus -> R.drawable.mat_moonlight_nucleus
+        MaterialEnum.ReliquaryOfDepartedSoul -> R.drawable.mat_reliquary
 
         MaterialEnum.MonumentSaber -> R.drawable.mat_monument_saber
         MaterialEnum.MonumentArcher -> R.drawable.mat_monument_archer

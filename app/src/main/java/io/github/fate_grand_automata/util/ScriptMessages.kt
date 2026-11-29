@@ -97,6 +97,12 @@ class ScriptMessages @Inject constructor(
                 val supportText = if (item.isSupport) "Support " else ""
                 Timber.d("${item.cards} belong to ${supportText}${item.servant}")
             }
+
+            // Warning level, so that it also shows up in release and CI builds
+            is ScriptLog.NpCardTypeNotDetected -> {
+                val scores = item.scores.entries.joinToString { (type, score) -> "$type: %.2f".format(score) }
+                Timber.w("Could not detect the NP card type of ${item.servant} (needs %.2f). Scores: $scores".format(item.minSimilarity))
+            }
         }
 
     override fun notify(action: ScriptNotify) =
@@ -119,7 +125,7 @@ class ScriptMessages @Inject constructor(
 
             is ScriptNotify.SupportListUpdatingIn -> {
                 toast(
-                    context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 2))
+                    context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0))
                 )
             }
 
@@ -155,10 +161,6 @@ class ScriptMessages @Inject constructor(
         if (perServerConfigPref.shouldLimitRuns && perServerConfigPref.limitRuns > 0) {
             appendLine(
                 context.getString(R.string.times_ran_out_of, timesRan, perServerConfigPref.limitRuns)
-            )
-        } else if (timesRan > 0) {
-            appendLine(
-                context.getString(R.string.times_ran, timesRan)
             )
         }
 
