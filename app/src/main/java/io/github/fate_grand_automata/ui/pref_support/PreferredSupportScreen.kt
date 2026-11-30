@@ -117,13 +117,13 @@ private fun PreferredSupport(
                         entries = servantEntries
                     )
 
+                    config.grandServant.SwitchPreference(
+                        title = stringResource(R.string.p_battle_config_support_grand_servant)
+                    )
+
                     if (prefServants.isNotEmpty()) {
                         config.maxAscended.SwitchPreference(
                             title = stringResource(R.string.p_battle_config_support_max_ascended)
-                        )
-
-                        config.grandServant.SwitchPreference(
-                            title = stringResource(R.string.p_battle_config_support_grand_servant)
                         )
 
                         Row(
