@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -39,10 +40,17 @@ fun ScriptRunnerUI(
     prefsCore: PrefsCore,
     completedRuns: StateFlow<Int>,
     updateState: (ScriptRunnerUIAction) -> Unit,
+    onPosition: () -> Unit,
     onDrag: (Float, Float) -> Unit,
+    onDragEnd: () -> Unit,
     enabled: Boolean,
     isRecording: Boolean
 ) {
+
+    LaunchedEffect(key1 = Unit, block = {
+        onPosition()
+    })
+
     val hidePlayButton by prefsCore.hidePlayButton.remember()
     val script by prefsCore.scriptMode.remember()
 
@@ -58,10 +66,13 @@ fun ScriptRunnerUI(
         ) {
             val dragModifier = Modifier
                 .pointerInput(Unit) {
-                    detectDragGestures { change, dragAmount ->
-                        change.consume()
-                        onDrag(dragAmount.x, dragAmount.y)
-                    }
+                    detectDragGestures (
+                        onDragEnd = onDragEnd,
+                        onDrag = { change, dragAmount ->
+                            change.consume()
+                            onDrag(dragAmount.x, dragAmount.y)
+                        }
+                    )
                 }
 
             Surface(

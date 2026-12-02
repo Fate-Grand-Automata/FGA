@@ -3,6 +3,7 @@ package io.github.fate_grand_automata.scripts.entrypoints
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
+import io.github.fate_grand_automata.scripts.modules.AutoSetup
 import io.github.fate_grand_automata.scripts.modules.AutoSkillSetup
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
 import io.github.lib_automata.dagger.ScriptScope
@@ -11,6 +12,7 @@ import javax.inject.Inject
 @ScriptScope
 class AutoDetect @Inject constructor(
     api: IFgoAutomataApi,
+    private val autoSetup: AutoSetup,
     private val autoSkillSetup: AutoSkillSetup,
     private val enhancementScreen: EnhancementScreen,
 ) : IFgoAutomataApi by api {
@@ -27,6 +29,14 @@ class AutoDetect @Inject constructor(
     private fun detectMode(): ScriptModeEnum {
         val emberSearchRegion = locations.scriptArea.let {
             it.copy(width = it.width / 3)
+        }
+        val isPlayButtonInGoodXLocation = autoSetup.isPlayButtonInGoodXLocation
+        val isPlayButtonInGoodYLocation = autoSetup.isPlayButtonInGoodYLocation
+
+        if ((!isPlayButtonInGoodXLocation || !isPlayButtonInGoodYLocation) &&
+            !prefs.ignorePlayButtonDetectionWarning
+        ) {
+            return ScriptModeEnum.PlayButtonDetection
         }
 
         return when {

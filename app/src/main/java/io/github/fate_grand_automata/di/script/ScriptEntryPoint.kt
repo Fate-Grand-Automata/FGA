@@ -22,6 +22,8 @@ interface ScriptEntryPoint {
 
     fun autoDetect(): AutoDetect
 
+    fun playButtonDetection(): AutoNotifyError
+
     /** Shared by auto-detection, the skill launcher and [AutoSkillUpgrade] within one run. */
     fun skillUpgradeState(): SkillUpgradeState
 

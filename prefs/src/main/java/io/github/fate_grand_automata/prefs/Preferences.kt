@@ -183,6 +183,12 @@ class PreferencesImpl @Inject constructor(
     override fun completedOnboarding() =
         prefs.onboardingCompletedVersion.set(PrefsCore.CURRENT_ONBOARDING_VERSION)
 
+    override val playButtonLocation by prefs.playBtnLocation
+
+    override val playButtonRegion by prefs.playButtonRegion
+
+    override val ignorePlayButtonDetectionWarning by prefs.ignorePlayButtonDetectionWarning
+
     override fun updateCompletedRuns(runs: Int) {
         completedRunsHolder.update(runs)
     }
