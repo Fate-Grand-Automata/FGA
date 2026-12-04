@@ -64,7 +64,7 @@ jobs:
         working-directory: ./app
         run: gpg --quiet --batch --yes --decrypt --passphrase="$GPG_KEYSTORE" --output fgautomata.keystore fgautomata.keystore.gpg
 
-      - uses: ruby/setup-ruby@v1.343.0
+      - uses: ruby/setup-ruby@v1.348.0
         with:
           ruby-version: '4.0.10'
           bundler-cache: true
@@ -102,7 +102,7 @@ jobs:
         run: zip FGA-apk-${VERSION_CODE}.zip *.apk
       
       - name: Create release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
