@@ -46,7 +46,6 @@ import io.github.fate_grand_automata.util.messageAndStackTrace
 import io.github.fate_grand_automata.util.set
 import io.github.fate_grand_automata.util.showOverlayDialog
 import io.github.lib_automata.EntryPoint
-import io.github.lib_automata.OcrService
 import io.github.lib_automata.ScreenshotService
 import io.github.lib_automata.ScriptAbortException
 import kotlinx.coroutines.CoroutineScope
@@ -79,16 +78,19 @@ class ScriptManager @Inject constructor(
         private set
 
     /**
-     * The OCR engine belonging to the current [ScriptComponent]. Held so its native Tesseract
-     * context can be freed as soon as the run ends instead of waiting on the finalizer.
+     * Native resources of the current [ScriptComponent], such as the Tesseract context and the
+     * cached screenshot. Held so they can be freed as soon as the run ends instead of waiting on
+     * the finalizer.
      */
-    private var ocrService: OcrService? = null
+    private var runResources: List<AutoCloseable> = emptyList()
 
-    fun releaseOcrService() {
-        ocrService?.let {
-            ocrService = null
-            runCatching { it.close() }
-                .onFailure { e -> Timber.w(e, "Failed to release the OCR service") }
+    fun releaseRunResources() {
+        val resources = runResources
+        runResources = emptyList()
+
+        for (resource in resources) {
+            runCatching { resource.close() }
+                .onFailure { e -> Timber.w(e, "Failed to release $resource") }
         }
     }
 
@@ -142,7 +144,7 @@ class ScriptManager @Inject constructor(
         uiStateHolder.uiState = ScriptRunnerUIState.Idle
         uiStateHolder.isPlayButtonEnabled = false
         imageLoader.clearSupportCache()
-        releaseOcrService()
+        releaseRunResources()
 
         // Stop recording
         scriptState.let { state ->
@@ -417,9 +419,9 @@ class ScriptManager @Inject constructor(
 
         val hiltEntryPoint = EntryPoints.get(scriptComponent, ScriptEntryPoint::class.java)
 
-        // A fresh ScriptComponent means a fresh OCR engine; drop the previous one first
-        releaseOcrService()
-        ocrService = hiltEntryPoint.ocrService()
+        // A fresh ScriptComponent comes with fresh resources; drop the previous ones first
+        releaseRunResources()
+        runResources = listOf(hiltEntryPoint.ocrService(), hiltEntryPoint.screenshotManager())
 
         scope.launch {
             /*
@@ -434,7 +436,7 @@ class ScriptManager @Inject constructor(
                 val msg = e.displayMessage(context)
 
                 uiStateHolder.isPlayButtonEnabled = true
-                releaseOcrService()
+                releaseRunResources()
 
                 messageBox.show(context.getString(R.string.unexpected_error), msg)
 
@@ -458,7 +460,7 @@ class ScriptManager @Inject constructor(
                 )
             } else {
                 // onScriptExit never runs on this path
-                releaseOcrService()
+                releaseRunResources()
             }
         }
     }

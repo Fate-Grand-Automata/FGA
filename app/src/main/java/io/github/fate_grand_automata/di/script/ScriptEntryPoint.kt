@@ -13,6 +13,7 @@ import io.github.fate_grand_automata.scripts.entrypoints.AutoSkillUpgrade
 import io.github.fate_grand_automata.scripts.entrypoints.SupportImageMaker
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.lib_automata.OcrService
+import io.github.lib_automata.ScreenshotManager
 
 @EntryPoint
 @InstallIn(ScriptComponent::class)
@@ -35,4 +36,7 @@ interface ScriptEntryPoint {
 
     /** Exposed so [ScriptComponent]'s OCR engine can be released when the run ends. */
     fun ocrService(): OcrService
+
+    /** Exposed so [ScriptComponent]'s cached screenshot can be released when the run ends. */
+    fun screenshotManager(): ScreenshotManager
 }

@@ -25,7 +25,7 @@ class ScreenshotDrops @Inject constructor(
         for (i in 0..1) {
             useColor {
                 if (prefs.screenshotDropsUnmodified) {
-                    drops.add(screenshotService.takeScreenshot())
+                    drops.add(screenshotService.takeScreenshot().copy())
                 } else {
                     drops.add(locations.scriptArea.getPattern())
                 }
@@ -52,7 +52,7 @@ class ScreenshotDrops @Inject constructor(
             try {
                 prefs.hidePlayButton = true
                 1.seconds.wait()
-                val pattern = screenshotService.takeScreenshot()
+                val pattern = screenshotService.takeScreenshot().copy()
 
                 storageProvider.dropBondScreenShot(pattern, server = prefs.gameServer)
             } finally {

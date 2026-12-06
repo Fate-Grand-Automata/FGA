@@ -102,6 +102,7 @@ class ServantTracker @Inject constructor(api: IFgoAutomataApi, private val battl
         checkImages.values.forEach { it.close() }
         faceCardImages.values.flatten().forEach { it.close() }
         checkImages.clear()
+        faceCardImages.clear()
     }
 
     private fun init(teamSlot: TeamSlot, slot: FieldSlot) {
@@ -118,6 +119,7 @@ class ServantTracker @Inject constructor(api: IFgoAutomataApi, private val battl
             isSupport = isSupport(slot)
 
             if (teamSlot !in checkImages || isSupport) {
+                checkImages[teamSlot]?.close()
                 checkImages[teamSlot] = TeamSlotData(
                     checkImage = mutableListOf(
                         locations.battle.servantChangeCheckRegion(slot)
