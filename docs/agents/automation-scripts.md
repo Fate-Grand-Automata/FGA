@@ -4,7 +4,9 @@
 
 Two long-lived services: `ScriptRunnerService` (foreground service owning the overlay,
 notification, and `ScriptManager`) and `TapperService` (AccessibilityService providing
-gestures).
+gestures). With the "Use Shizuku" setting on, `app/.../shizuku/` replaces `TapperService`
+and MediaProjection: gestures, screenshots and server detection go through a Shizuku
+UserService that runs as the shell user in its own process, without Hilt.
 
 Each *run* gets its own Hilt component: `ScriptComponent` (`@ScriptScope`, child of
 `ServiceComponent`, built via `ScriptComponentBuilder` with the live `ScreenshotService`

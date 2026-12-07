@@ -7,12 +7,17 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ServiceScoped
-import io.github.fate_grand_automata.imaging.MediaProjectionScreenshotService
-import io.github.fate_grand_automata.root.RootScreenshotService
+import io.github.fate_grand_automata.imaging.ImageReaderScreenshotService
+import io.github.fate_grand_automata.imaging.MediaProjectionMirror
+import io.github.fate_grand_automata.imaging.ScreencapScreenshotService
+import io.github.fate_grand_automata.imaging.ScreencapSource
+import io.github.fate_grand_automata.root.RootScreencapSource
 import io.github.fate_grand_automata.root.SuperUser
 import io.github.fate_grand_automata.scripts.FgoGameAreaManager
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
-import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
+import io.github.fate_grand_automata.shizuku.ShizukuConnection
+import io.github.fate_grand_automata.shizuku.ShizukuScreencapSource
+import io.github.fate_grand_automata.shizuku.ShizukuScreenshotService
 import io.github.fate_grand_automata.util.DisplayHelper
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.fate_grand_automata.util.makeLandscape
@@ -36,6 +41,7 @@ class ScreenshotServiceHolder @Inject constructor(
     private val colorManager: ColorManager,
     private val mediaProjectionManager: MediaProjectionManager,
     private val platformImpl: PlatformImpl,
+    private val shizukuConnection: ShizukuConnection,
 ) : AutoCloseable {
     var screenshotService: ScreenshotService? = null
         private set
@@ -50,57 +56,63 @@ class ScreenshotServiceHolder @Inject constructor(
             ),
         ).screenToImage
 
+        // Mirrored displays render straight at this size, screencap gets resized to it
+        val scaledSize = size * (scale ?: 1.0)
+
         screenshotService = try {
-            if (prefs.wantsMediaProjectionToken) {
-                // Cloning the Intent allows reuse.
-                // Otherwise, the Intent gets consumed and MediaProjection cannot be started multiple times.
-                val token = ScriptRunnerService.mediaProjectionToken?.clone() as Intent
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    // not allowed to reuse tokens on Android 14
-                    ScriptRunnerService.mediaProjectionToken = null
-                }
-
-                val mediaProjection =
-                    mediaProjectionManager.getMediaProjection(Activity.RESULT_OK, token)
-
-                if (mediaProjection == null) {
-                    Timber.e("MediaProjection is null, cannot prepare screenshot service")
-
-                    null
-                } else {
-                    val scaledSize = size * (scale ?: 1.0)
-                    val scaledDensity = (landscapeMetrics.densityDpi / (scale ?: 1.0)).roundToInt()
-
-                    MediaProjectionScreenshotService(
-                        context,
-                        mediaProjection,
-                        scaledSize,
-                        scaledDensity,
-                        storageProvider,
-                        colorManager,
-                    )
-                }
-            } else {
-                val rootSS = RootScreenshotService(
-                    SuperUser(),
+            when {
+                prefs.useShizuku -> ShizukuScreenshotService(
+                    shizukuConnection,
                     colorManager,
+                    scaledSize,
+                    fallback = { screencapService(ShizukuScreencapSource(shizukuConnection), scale) },
                 )
 
-                if (scale != null) {
-                    ResizedScreenshotProvider(
-                        rootSS,
-                        scale,
-                        platformImpl,
-                    )
-                } else {
-                    rootSS
-                }
+                prefs.useRootForScreenshots -> screencapService(RootScreencapSource(SuperUser()), scale)
+
+                else -> mediaProjectionService(scaledSize, scale, landscapeMetrics.densityDpi)
             }
         } catch (e: Exception) {
             Timber.e(e, "Error preparing screenshot service")
             null
         }
+    }
+
+    private fun screencapService(source: ScreencapSource, scale: Double?): ScreenshotService {
+        val service = ScreencapScreenshotService(source, colorManager)
+
+        return if (scale != null) {
+            ResizedScreenshotProvider(service, scale, platformImpl)
+        } else {
+            service
+        }
+    }
+
+    private fun mediaProjectionService(scaledSize: Size, scale: Double?, densityDpi: Int): ScreenshotService? {
+        // Cloning the Intent allows reuse.
+        // Otherwise, the Intent gets consumed and MediaProjection cannot be started multiple times.
+        val token = ScriptRunnerService.mediaProjectionToken?.clone() as Intent
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            // not allowed to reuse tokens on Android 14
+            ScriptRunnerService.mediaProjectionToken = null
+        }
+
+        val mediaProjection =
+            mediaProjectionManager.getMediaProjection(Activity.RESULT_OK, token)
+
+        if (mediaProjection == null) {
+            Timber.e("MediaProjection is null, cannot prepare screenshot service")
+
+            return null
+        }
+
+        val scaledDensity = (densityDpi / (scale ?: 1.0)).roundToInt()
+
+        return ImageReaderScreenshotService(
+            colorManager,
+            MediaProjectionMirror(context, mediaProjection, scaledSize, scaledDensity, storageProvider),
+        )
     }
 
     override fun close() {

@@ -15,6 +15,8 @@ class ResizedScreenshotProvider(
 
     override fun startRecording() = original.startRecording()
 
+    override fun releaseBetweenRuns() = original.releaseBetweenRuns()
+
     override fun close() {
         original.close()
         resizeTarget.close()

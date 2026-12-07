@@ -33,6 +33,7 @@ opencv_version = "5.1.0"
 nav3_core_version = "1.2.2"
 
 reorderable_version = "3.1.0"
+shizuku_version = "13.1.5"
 tesseract4android_version = "4.9.0"
 
 timber_version = "5.0.1"
@@ -108,6 +109,9 @@ compose-material-icons-core = { group = "androidx.compose.material", name = "mat
 compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable_version" }
+
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku_version" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku_version" }
 
 coil = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil_version" }
 coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil_version" }

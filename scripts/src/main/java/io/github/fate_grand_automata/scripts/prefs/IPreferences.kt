@@ -19,6 +19,7 @@ interface IPreferences {
     val boostItemSelectionMode: Int
 
     val useRootForScreenshots: Boolean
+    val useShizuku: Boolean
     val recordScreen: Boolean
     val skillDelay: Duration
     val screenshotDrops: Boolean
@@ -69,4 +70,4 @@ interface IPreferences {
     fun resetCompletedRuns()
 }
 
-val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots
+val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots && !useShizuku

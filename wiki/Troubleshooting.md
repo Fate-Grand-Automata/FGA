@@ -93,13 +93,13 @@ It's the **CEs** limit in the dialog after pressing PLAY. See [Limits](Battle#li
 Don't use other screen recorders together with FGA. If you do and FGA stops working properly, force-stop FGA.
 
 For bug reports, use FGA's own recorder: `More options` → `Advanced` → `Record Screen`.
-It isn't available on Android 13 and later, or with root screenshots. See [this video](https://youtu.be/iIjZPjDcZeM) for recording on Android 13 and later without root.
+It isn't available on Android 13 and later, with root screenshots, or with [Shizuku](Shizuku). See [this video](https://youtu.be/iIjZPjDcZeM) for recording on Android 13 and later without root.
 
 # Other questions
 
 ## Do I need root?
 
-No. Some emulators need root to work. If your phone is rooted, enabling `Use Root for Screenshots` can avoid some issues.
+No. Some emulators need root to work. If your phone is rooted, start [Shizuku](Shizuku) with root: FGA then needs neither the Accessibility Service nor screen capture.
 
 ## Can I run FGA on Apple devices?
 

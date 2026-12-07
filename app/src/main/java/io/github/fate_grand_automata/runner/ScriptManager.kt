@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.DialogInterface
+import android.os.RemoteException
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import dagger.hilt.EntryPoints
@@ -24,10 +25,12 @@ import io.github.fate_grand_automata.scripts.entrypoints.AutoLottery
 import io.github.fate_grand_automata.scripts.entrypoints.AutoServantLevel
 import io.github.fate_grand_automata.scripts.entrypoints.AutoSkillUpgrade
 import io.github.fate_grand_automata.scripts.entrypoints.SupportImageMaker
+import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
+import io.github.fate_grand_automata.shizuku.ShizukuConnection
 import io.github.fate_grand_automata.ui.exit.BattleExit
 import io.github.fate_grand_automata.ui.exit.SkillExit
 import io.github.fate_grand_automata.ui.launcher.ScriptLauncher
@@ -73,6 +76,7 @@ class ScriptManager @Inject constructor(
     private val messageBox: ScriptRunnerMessageBox,
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
     private val launcherResponseHandler: ScriptLauncherResponseHandler,
+    private val shizukuConnection: ShizukuConnection,
 ) {
     var scriptState: ScriptState = ScriptState.Stopped
         private set
@@ -363,7 +367,7 @@ class ScriptManager @Inject constructor(
         val server = prefsCore.gameServerRaw.get()
 
         if (server == PrefsCore.GAME_SERVER_AUTO_DETECT) {
-            val detected = TapperService.instance?.detectedFgoServer
+            val detected = detectFgoServer()
                 ?: return false
 
             Timber.d("Using auto-detected Game Server: $detected")
@@ -384,6 +388,25 @@ class ScriptManager @Inject constructor(
             }
 
         return true
+    }
+
+    /**
+     * The server of the FGO app in the foreground. With Shizuku this asks for the foreground app
+     * right now; the accessibility service remembers the last FGO app it saw.
+     */
+    private fun detectFgoServer(): GameServer? {
+        if (!prefsCore.useShizuku.get()) {
+            return TapperService.instance?.detectedFgoServer
+        }
+
+        val foregroundPackage = try {
+            shizukuConnection.connectedOrNull()?.foregroundPackage()
+        } catch (e: RemoteException) {
+            Timber.e(e, "Failed to get the foreground app from Shizuku")
+            null
+        }
+
+        return foregroundPackage?.let { GameServers.fromPackageName(it) }
     }
 
     fun startScript(context: Context, screenshotService: ScreenshotService, componentBuilder: ScriptComponentBuilder) {
@@ -421,7 +444,11 @@ class ScriptManager @Inject constructor(
 
         // A fresh ScriptComponent comes with fresh resources; drop the previous ones first
         releaseRunResources()
-        runResources = listOf(hiltEntryPoint.ocrService(), hiltEntryPoint.screenshotManager())
+        runResources = listOf(
+            hiltEntryPoint.ocrService(),
+            hiltEntryPoint.screenshotManager(),
+            AutoCloseable(screenshotService::releaseBetweenRuns),
+        )
 
         scope.launch {
             /*
