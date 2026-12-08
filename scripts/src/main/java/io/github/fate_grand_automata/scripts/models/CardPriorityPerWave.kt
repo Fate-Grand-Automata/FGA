@@ -17,14 +17,14 @@ class CardPriorityPerWave private constructor(
             )
 
     override fun toString() =
-        scoresPerWave.joinToString(cardPriorityStageSeparator)
+        scoresPerWave.joinToString(CARD_PRIORITY_STAGE_SEPARATOR)
 
     companion object {
-        private const val defaultCardPriority = "WB, WA, WQ, B, A, Q, RB, RA, RQ"
-        private const val cardPriorityStageSeparator = "\n"
+        private const val DEFAULT_CARD_PRIORITY = "WB, WA, WQ, B, A, Q, RB, RA, RQ"
+        private const val CARD_PRIORITY_STAGE_SEPARATOR = "\n"
 
         val default get() =
-            of(defaultCardPriority)
+            of(DEFAULT_CARD_PRIORITY)
 
         fun from(scoresPerWave: List<CardPriority>) =
             CardPriorityPerWave(scoresPerWave)
@@ -35,7 +35,7 @@ class CardPriorityPerWave private constructor(
             } else {
                 CardPriorityPerWave(
                     priority
-                        .split(cardPriorityStageSeparator)
+                        .split(CARD_PRIORITY_STAGE_SEPARATOR)
                         .map { CardPriority.of(it) }
                 )
             }

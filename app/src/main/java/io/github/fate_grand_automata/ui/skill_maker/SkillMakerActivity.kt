@@ -32,7 +32,7 @@ class SkillMakerActivity : AppCompatActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        val configId = intent.getStringExtra(Route.BattleConfig.idArg)!!
+        val configId = intent.getStringExtra(Route.BattleConfig.ID_ARG)!!
 
         setContent {
             FgaScreen {

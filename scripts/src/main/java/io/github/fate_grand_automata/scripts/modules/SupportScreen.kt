@@ -60,7 +60,7 @@ class RealSupportScreen @Inject constructor(
     override fun someSupportsPresent() =
         locations.support.confirmSetupButtonRegion.exists(
             images[Images.SupportConfirmSetupButton],
-            similarity = Support.supportRegionToolSimilarity
+            similarity = Support.SUPPORT_REGION_TOOL_SIMILARITY
         ) || images[Images.Guest] in locations.support.friendRegion
 
     override fun isListLoaded() =

@@ -52,7 +52,7 @@ class SupportImageMaker @Inject constructor(
         val regionArray = locations.scriptArea
             .findAll(
                 images[Images.SupportConfirmSetupButton],
-                Support.supportRegionToolSimilarity
+                Support.SUPPORT_REGION_TOOL_SIMILARITY
             )
             .map {
                 Region(

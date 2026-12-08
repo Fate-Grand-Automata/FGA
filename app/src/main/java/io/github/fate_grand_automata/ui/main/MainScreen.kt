@@ -375,7 +375,9 @@ private fun AccessibilityServiceBlock(
                 Text(stringResource(R.string.accessibility_service))
 
                 Text(
-                    stringResource(if (serviceStarted) R.string.accessibility_enabled else R.string.accessibility_disabled),
+                    stringResource(
+                        if (serviceStarted) R.string.accessibility_enabled else R.string.accessibility_disabled
+                    ),
                     modifier = Modifier
                         .padding(start = 5.dp),
                     color = colorResource(if (serviceStarted) R.color.colorQuickResist else R.color.colorBusterResist),
@@ -389,7 +391,13 @@ private fun AccessibilityServiceBlock(
                 enabled = !serviceStarted || !overlayServiceStarted
             ) {
                 Text(
-                    stringResource(if (serviceStarted) R.string.accessibility_disable else R.string.accessibility_enable_in_settings)
+                    stringResource(
+                        if (serviceStarted) {
+                            R.string.accessibility_disable
+                        } else {
+                            R.string.accessibility_enable_in_settings
+                        }
+                    )
                 )
             }
         }

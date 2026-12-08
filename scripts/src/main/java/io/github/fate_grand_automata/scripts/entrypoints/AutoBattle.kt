@@ -157,7 +157,11 @@ class AutoBattle @Inject constructor(
     private fun makeExitState(): ExitState {
         return ExitState(
             timesRan = state.runs,
-            runLimit = if (prefs.selectedServerConfigPref.shouldLimitRuns) prefs.selectedServerConfigPref.limitRuns else null,
+            runLimit = if (prefs.selectedServerConfigPref.shouldLimitRuns) {
+                prefs.selectedServerConfigPref.limitRuns
+            } else {
+                null
+            },
             timesRefilled = refill.timesRefilled,
             refillLimit = prefs.selectedServerConfigPref.currentAppleCount,
             ceDropCount = ceDropsTracker.count,

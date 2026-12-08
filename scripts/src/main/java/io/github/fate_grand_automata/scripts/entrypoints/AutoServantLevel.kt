@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
  * normalizes brightness away, so each state scores around 0.82 against the other one's image.
  * At the default similarity either image matches either state.
  */
-private const val autoSelectSimilarity = 0.85
+private const val AUTO_SELECT_SIMILARITY = 0.85
 
 
 @ScriptScope
@@ -342,7 +342,7 @@ class AutoServantLevel @Inject constructor(
      */
     private fun isAutoSelectVisible() = locations.servant.servantAutoSelectRegion.exists(
         images[Images.ServantAutoSelect],
-        similarity = autoSelectSimilarity
+        similarity = AUTO_SELECT_SIMILARITY
     )
 
     /**
@@ -415,7 +415,7 @@ class AutoServantLevel @Inject constructor(
      */
     private fun isAutoSelectOff() = locations.servant.servantAutoSelectRegion.exists(
         images[Images.ServantAutoSelectOff],
-        similarity = autoSelectSimilarity
+        similarity = AUTO_SELECT_SIMILARITY
     )
 
     /**

@@ -21,7 +21,7 @@ class CESelection @Inject constructor(
          * Bond CE effect images are pretty small, so we need to lower the similarity threshold to
          * avoid false negatives when images are offset by half a pixel.
          */
-        const val bondEffectSimilarity = 0.6
+        const val BOND_EFFECT_SIMILARITY = 0.6
     }
 
     // These options are only shown in the UI while Grand Servant is enabled
@@ -73,7 +73,7 @@ class CESelection @Inject constructor(
             }
             val bondRegion = locations.support.bondCeRegion.copy(y = searchRegion.y + locations.support.bondCeRegion.y)
 
-            return bondRegion.exists(images[bondEffectImage], similarity = bondEffectSimilarity)
+            return bondRegion.exists(images[bondEffectImage], similarity = BOND_EFFECT_SIMILARITY)
         } else {
             val matched = ces
                 .flatMap { entry -> images.loadSupportPattern(SupportImageKind.CE, entry) }

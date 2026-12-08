@@ -18,7 +18,7 @@ class SupportBoundsFinder @Inject constructor(
         locations.support.confirmSetupButtonRegion
             .findAll(
                 images[Images.SupportConfirmSetupButton],
-                Support.supportRegionToolSimilarity
+                Support.SUPPORT_REGION_TOOL_SIMILARITY
             )
             .map {
                 SupportBounds(

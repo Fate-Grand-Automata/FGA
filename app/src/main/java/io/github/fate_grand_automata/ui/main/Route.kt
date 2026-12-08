@@ -8,14 +8,14 @@ sealed interface Route : NavKey {
     /**
      * The screens that edit one battle config.
      *
-     * [BattleConfig.idArg] also names the `Intent` extra `SkillMakerActivity` is launched with,
+     * [BattleConfig.ID_ARG] also names the `Intent` extra `SkillMakerActivity` is launched with,
      * since that's a separate Activity outside the nav graph.
      */
     sealed interface BattleConfig : Route {
         val id: String
 
         companion object {
-            const val idArg = "id"
+            const val ID_ARG = "id"
         }
     }
 

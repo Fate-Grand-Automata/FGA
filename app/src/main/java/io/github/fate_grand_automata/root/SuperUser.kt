@@ -6,17 +6,14 @@ import java.io.DataOutputStream
 
 /**
  * This class can execute shell commands with superuser rights.
+ *
+ * Creating an instance requests superuser rights and throws [KnownException] if they are denied.
  */
 class SuperUser : AutoCloseable {
     private val superUser: Process
     private val outStream: DataOutputStream
     val inStream: DataInputStream
 
-    /**
-     * Requests superuser rights and checks if the attempt was successful.
-     *
-     * @throws [KnownException] if the attempt was unsuccessful
-     */
     init {
         try {
             superUser = Runtime.getRuntime().exec("su", null, null)
