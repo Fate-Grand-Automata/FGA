@@ -25,6 +25,7 @@ Fate/Grand Automata (FGA) — an Android app that automates farming in the game 
 ./gradlew :scripts:test --tests '*SupportSelectionTest.someName' # single test method
 ./gradlew lint                   # abortOnError = false, so lint never fails the build
 ./gradlew dependencyUpdates      # ben-manes versions plugin
+./gradlew spotlessApply          # format Kotlin with ktlint; PR builds fail on spotlessCheck
 ```
 
 Everything builds on **JDK 21** via a Gradle toolchain pin; emitted bytecode stays at **Java 11**.
@@ -43,7 +44,8 @@ app  ──▶ scripts ──▶ libautomata
 
 ## Repo conventions
 
-- Kotlin official code style; `kotlin.time.Duration` is used everywhere for waits.
+- Kotlin is formatted by ktlint through Spotless, with its rules in `.editorconfig`: run `./gradlew spotlessApply` after changing Kotlin code. Claude Code does this in a Stop hook (`.claude/settings.json`).
+- `kotlin.time.Duration` is used everywhere for waits.
 - Hilt + KSP for DI; Compose (BOM-managed) with several `ExperimentalX` opt-ins already enabled in `app/build.gradle.kts`.
 - Dependencies live in `gradle/libs.versions.toml` — always add/bump there, never inline coordinates.
 - `wiki/` is the source of the GitHub wiki (published by `.github/workflows/publish-wiki.yml`) — user-facing docs go there, not in the README.
