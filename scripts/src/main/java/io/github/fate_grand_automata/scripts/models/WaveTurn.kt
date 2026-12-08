@@ -1,8 +1,6 @@
 package io.github.fate_grand_automata.scripts.models
 
-sealed class WaveTurn(
-    val code: String
-) {
+sealed class WaveTurn(val code: String) {
     /**
      * The ",#," string that represents the next wave.
      */

@@ -10,8 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertFailsWith
 
 class BattleConfigFileTest {
-    private fun roundTrip(values: Map<String, *>) =
-        BattleConfigFile.decode(BattleConfigFile.encode(values))
+    private fun roundTrip(values: Map<String, *>) = BattleConfigFile.decode(BattleConfigFile.encode(values))
 
     @Test
     fun `every value type a battle config stores survives a round trip`() {
@@ -20,8 +19,8 @@ class BattleConfigFileTest {
                 "autoskill_name" to "Farming",
                 "shuffle_cards_wave" to 3,
                 "use_servant_priority" to true,
-                "battle_config_mat" to setOf("Proof", "Bone")
-            )
+                "battle_config_mat" to setOf("Proof", "Bone"),
+            ),
         )
 
         assertThat(decoded["autoskill_name"]).isEqualTo("Farming")

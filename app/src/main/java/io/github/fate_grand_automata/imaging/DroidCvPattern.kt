@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.imaging
 
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import io.github.lib_automata.Match
 import io.github.lib_automata.Pattern
 import io.github.lib_automata.Region
@@ -20,24 +21,17 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.math.roundToInt
 import org.opencv.core.Size as CvSize
-import androidx.core.graphics.createBitmap
 
-class DroidCvPattern(
-    private var mat: Mat = Mat(),
-    private val ownsMat: Boolean = true,
-    override var tag: String = ""
-) : Pattern {
+class DroidCvPattern(private var mat: Mat = Mat(), private val ownsMat: Boolean = true, override var tag: String = "") :
+    Pattern {
     private companion object {
-        fun makeMat(
-            stream: InputStream,
-            isColor: Boolean
-        ): Mat {
+        fun makeMat(stream: InputStream, isColor: Boolean): Mat {
             val byteArray = stream.readBytes()
 
             return MatOfByte(*byteArray).use {
                 Imgcodecs.imdecode(
                     it,
-                    if (isColor) Imgcodecs.IMREAD_COLOR else Imgcodecs.IMREAD_GRAYSCALE
+                    if (isColor) Imgcodecs.IMREAD_COLOR else Imgcodecs.IMREAD_GRAYSCALE,
                 )
             }
         }
@@ -45,8 +39,7 @@ class DroidCvPattern(
 
     constructor(stream: InputStream, isColor: Boolean, tag: String = "") : this(makeMat(stream, isColor), tag = tag)
 
-    override fun toString() =
-        tag.ifBlank { super.toString() }
+    override fun toString() = tag.ifBlank { super.toString() }
 
     override fun close() {
         if (ownsMat) {
@@ -63,9 +56,12 @@ class DroidCvPattern(
         val interpolation = if (isEnlarging) Imgproc.INTER_CUBIC else Imgproc.INTER_AREA
 
         Imgproc.resize(
-            source, target,
+            source,
+            target,
             CvSize(size.width.toDouble(), size.height.toDouble()),
-            0.0, 0.0, interpolation
+            0.0,
+            0.0,
+            interpolation,
         )
     }
 
@@ -91,14 +87,14 @@ class DroidCvPattern(
                     mat,
                     template.mat,
                     result,
-                    Imgproc.TM_CCOEFF_NORMED
+                    Imgproc.TM_CCOEFF_NORMED,
                 )
                 return result
             } else {
                 Timber.v("Skipped matching $template: Region out of bounds")
             }
         }
-        return null  
+        return null
     }
 
     override fun findMatches(template: Pattern, similarity: Double) = sequence {
@@ -115,7 +111,7 @@ class DroidCvPattern(
                         loc.x.roundToInt(),
                         loc.y.roundToInt(),
                         template.width,
-                        template.height
+                        template.height,
                     )
 
                     val match = Match(region, score)
@@ -135,24 +131,25 @@ class DroidCvPattern(
 
     // Reads only the best score, so the result Mat is released before returning
     // instead of staying open in a suspended findMatches sequence
-    override fun findBestMatch(template: Pattern, similarity: Double): Match? =
-        match(template)?.use {
-            val minMaxLocResult = Core.minMaxLoc(it)
-            val score = minMaxLocResult.maxVal
+    override fun findBestMatch(template: Pattern, similarity: Double): Match? = match(template)?.use {
+        val minMaxLocResult = Core.minMaxLoc(it)
+        val score = minMaxLocResult.maxVal
 
-            if (score >= similarity) {
-                val loc = minMaxLocResult.maxLoc
-                Match(
-                    Region(
-                        loc.x.roundToInt(),
-                        loc.y.roundToInt(),
-                        template.width,
-                        template.height
-                    ),
-                    score
-                ).also { match -> Timber.d("Matched $template with a score of ${match.score}") }
-            } else null
+        if (score >= similarity) {
+            val loc = minMaxLocResult.maxLoc
+            Match(
+                Region(
+                    loc.x.roundToInt(),
+                    loc.y.roundToInt(),
+                    template.width,
+                    template.height,
+                ),
+                score,
+            ).also { match -> Timber.d("Matched $template with a score of ${match.score}") }
+        } else {
+            null
         }
+    }
 
     override val width get() = mat.width()
     override val height get() = mat.height()
@@ -170,9 +167,11 @@ class DroidCvPattern(
         val bmp = createBitmap(width, height)
 
         Mat().use {
-            val conversion = if (mat.type() == CvType.CV_8UC1)
+            val conversion = if (mat.type() == CvType.CV_8UC1) {
                 Imgproc.COLOR_GRAY2RGB
-            else Imgproc.COLOR_BGR2RGBA
+            } else {
+                Imgproc.COLOR_BGR2RGBA
+            }
 
             Imgproc.cvtColor(mat, it, conversion)
             org.opencv.android.Utils.matToBitmap(it, bmp)
@@ -235,10 +234,14 @@ class DroidCvPattern(
     private fun Mat.floodFill(startingPoint: Point, maxDiff: Double, newValue: Double) {
         Mat().use { mask ->
             Imgproc.floodFill(
-                this, mask, startingPoint, Scalar(newValue),
+                this,
+                mask,
+                startingPoint,
+                Scalar(newValue),
                 Rect(),
-                Scalar(maxDiff), Scalar(maxDiff),
-                Imgproc.FLOODFILL_FIXED_RANGE
+                Scalar(maxDiff),
+                Scalar(maxDiff),
+                Imgproc.FLOODFILL_FIXED_RANGE,
             )
         }
     }
@@ -248,11 +251,15 @@ class DroidCvPattern(
      */
     private fun Mat.floodFillMask(startingPoint: Point, newValue: Double, mask: Mat) {
         Imgproc.floodFill(
-            this, mask, startingPoint, Scalar(newValue),
-            Rect(), Scalar(0.0), Scalar(0.0),
-            4 + (newValue.toInt() shl 8) + Imgproc.FLOODFILL_MASK_ONLY
+            this,
+            mask,
+            startingPoint,
+            Scalar(newValue),
+            Rect(),
+            Scalar(0.0),
+            Scalar(0.0),
+            4 + (newValue.toInt() shl 8) + Imgproc.FLOODFILL_MASK_ONLY,
         )
-
     }
 
     /**
@@ -284,7 +291,6 @@ class DroidCvPattern(
             if ((parent >= 0) && (hierarchy[0, parent][3] < 0)) {
                 holePoints.add(findTopHolePoint(matOfPoint))
             }
-
         }
         return holePoints
     }

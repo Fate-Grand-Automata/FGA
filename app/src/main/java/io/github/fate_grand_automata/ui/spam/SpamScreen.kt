@@ -44,16 +44,14 @@ import io.github.fate_grand_automata.util.stringRes
 import kotlinx.coroutines.launch
 
 @Composable
-fun SpamScreen(
-    vm: SpamScreenViewModel = viewModel()
-) {
+fun SpamScreen(vm: SpamScreenViewModel = viewModel()) {
     DisposableEffect(vm) {
         onDispose {
             vm.save()
         }
     }
 
-    val pagerState = rememberPagerState(pageCount = {vm.spamStates.size})
+    val pagerState = rememberPagerState(pageCount = { vm.spamStates.size })
     val scope = rememberCoroutineScope()
 
     LazyColumn {
@@ -64,7 +62,7 @@ fun SpamScreen(
         item {
             vm.battleConfigCore.autoChooseTarget.SwitchPreference(
                 title = stringResource(R.string.p_auto_choose_target),
-                summary = stringResource(R.string.p_spam_summary)
+                summary = stringResource(R.string.p_spam_summary),
             )
 
             HorizontalDivider()
@@ -73,11 +71,11 @@ fun SpamScreen(
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(16.dp, 5.dp)
+                modifier = Modifier.padding(16.dp, 5.dp),
             ) {
                 Text(
                     stringResource(R.string.spam_servant),
-                    modifier = Modifier.padding(end = 16.dp)
+                    modifier = Modifier.padding(end = 16.dp),
                 )
 
                 (1..vm.spamStates.size).map {
@@ -87,10 +85,10 @@ fun SpamScreen(
                         modifier = Modifier
                             .background(
                                 color = if (isSelected) MaterialTheme.colorScheme.secondary else Color.Transparent,
-                                shape = MaterialTheme.shapes.medium
+                                shape = MaterialTheme.shapes.medium,
                             )
                             .clickable { scope.launch { pagerState.animateScrollToPage(it - 1) } }
-                            .padding(14.dp, 5.dp)
+                            .padding(14.dp, 5.dp),
                     ) {
                         Text(
                             it.toString(),
@@ -98,7 +96,7 @@ fun SpamScreen(
                                 MaterialTheme.colorScheme.onSecondary
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
-                            }
+                            },
                         )
                     }
                 }
@@ -113,20 +111,20 @@ fun SpamScreen(
                 verticalAlignment = Alignment.Top,
             ) {
                 SpamView(
-                    selectedConfig = vm.spamStates[it]
+                    selectedConfig = vm.spamStates[it],
                 )
             }
         }
 
         item {
             HorizontalDivider(
-                modifier = Modifier.padding(vertical = 16.dp)
+                modifier = Modifier.padding(vertical = 16.dp),
             )
 
             Text(
                 stringResource(R.string.spam_presets),
                 modifier = Modifier
-                    .padding(16.dp, 5.dp)
+                    .padding(16.dp, 5.dp),
             )
         }
 
@@ -134,12 +132,12 @@ fun SpamScreen(
             LazyRow(
                 contentPadding = PaddingValues(10.dp, 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 items(vm.presets) { preset ->
                     HeadingButton(
                         text = stringResource(preset.nameRes),
-                        onClick = { preset.action(vm.spamStates) }
+                        onClick = { preset.action(vm.spamStates) },
                     )
                 }
             }
@@ -148,40 +146,35 @@ fun SpamScreen(
 }
 
 @Composable
-private fun NpSpamView(
-    spamConfig: SpamScreenViewModel.NpSpamState
-) {
+private fun NpSpamView(spamConfig: SpamScreenViewModel.NpSpamState) {
     var selectedSpamMode by spamConfig.spamMode
     var selectedWaves by spamConfig.waves
 
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp)
+            modifier = Modifier.padding(start = 16.dp),
         ) {
             Text(stringResource(R.string.spam_np))
 
             SelectSpamMode(
                 selected = selectedSpamMode,
                 onSelectChange = { selectedSpamMode = it },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
 
         if (selectedSpamMode != SpamEnum.None) {
             SelectWaves(
                 selected = selectedWaves,
-                onSelectChange = { selectedWaves = it }
+                onSelectChange = { selectedWaves = it },
             )
         }
     }
 }
 
 @Composable
-private fun SkillSpamView(
-    index: Int,
-    skillConfig: SpamScreenViewModel.SkillSpamState
-) {
+private fun SkillSpamView(index: Int, skillConfig: SpamScreenViewModel.SkillSpamState) {
     var selectedSpamMode by skillConfig.spamMode
     var selectedTarget by skillConfig.target
     var selectedWaves by skillConfig.waves
@@ -189,21 +182,21 @@ private fun SkillSpamView(
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp)
+            modifier = Modifier.padding(start = 16.dp),
         ) {
             Text(stringResource(R.string.spam_skill, index + 1))
 
             SelectSpamMode(
                 selected = selectedSpamMode,
                 onSelectChange = { selectedSpamMode = it },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
 
             if (selectedSpamMode != SpamEnum.None) {
                 SelectTarget(
                     selected = selectedTarget,
                     onSelectChange = { selectedTarget = it },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -211,24 +204,22 @@ private fun SkillSpamView(
         if (selectedSpamMode != SpamEnum.None) {
             SelectWaves(
                 selected = selectedWaves,
-                onSelectChange = { selectedWaves = it }
+                onSelectChange = { selectedWaves = it },
             )
         }
     }
 }
 
 @Composable
-private fun SpamView(
-    selectedConfig: SpamScreenViewModel.SpamState
-) {
+private fun SpamView(selectedConfig: SpamScreenViewModel.SpamState) {
     Column {
         Card(
             modifier = Modifier
                 .padding(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
         ) {
             NpSpamView(spamConfig = selectedConfig.np)
         }
@@ -238,8 +229,8 @@ private fun SpamView(
                 .padding(horizontal = 16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
         ) {
             Column {
                 selectedConfig.skills.mapIndexed { index, skillConfig ->
@@ -249,7 +240,7 @@ private fun SpamView(
 
                     SkillSpamView(
                         index = index,
-                        skillConfig = skillConfig
+                        skillConfig = skillConfig,
                     )
                 }
             }
@@ -258,23 +249,19 @@ private fun SpamView(
 }
 
 @Composable
-private fun SelectSpamMode(
-    selected: SpamEnum,
-    onSelectChange: (SpamEnum) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun SelectSpamMode(selected: SpamEnum, onSelectChange: (SpamEnum) -> Unit, modifier: Modifier = Modifier) {
     val dialog = listDialog(
         selected = selected,
         onSelectedChange = onSelectChange,
         entries = SpamEnum.entries.associateWith { stringResource(it.stringRes) },
-        title = stringResource(R.string.spam)
+        title = stringResource(R.string.spam),
     )
 
     ListItem(
         supportingContent = { Text(stringResource(selected.stringRes)) },
         modifier = modifier
             .clickable { dialog.show() },
-        colors = FGAListItemColors()
+        colors = FGAListItemColors(),
     ) {
         Text(stringResource(R.string.spam))
     }
@@ -284,36 +271,32 @@ private fun SelectSpamMode(
 private fun SelectTarget(
     selected: SkillSpamTarget,
     onSelectChange: (SkillSpamTarget) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val dialog = listDialog(
         selected = selected,
         onSelectedChange = onSelectChange,
         entries = SkillSpamTarget.entries.associateWith { stringResource(it.stringRes) },
-        title = stringResource(R.string.spam_target)
+        title = stringResource(R.string.spam_target),
     )
 
     ListItem(
         supportingContent = { Text(stringResource(selected.stringRes)) },
         modifier = modifier
             .clickable { dialog.show() },
-        colors = FGAListItemColors()
+        colors = FGAListItemColors(),
     ) {
         Text(stringResource(R.string.spam_target))
     }
 }
 
 @Composable
-private fun SelectWaves(
-    selected: Set<Int>,
-    onSelectChange: (Set<Int>) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun SelectWaves(selected: Set<Int>, onSelectChange: (Set<Int>) -> Unit, modifier: Modifier = Modifier) {
     MultiSelectChip(
         title = stringResource(R.string.spam_waves),
         selected = selected,
         onSelectedChange = onSelectChange,
         entries = (1..3).associateWith { "$it" },
-        modifier = modifier
+        modifier = modifier,
     )
 }

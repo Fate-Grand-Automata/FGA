@@ -46,8 +46,7 @@ interface Pattern : AutoCloseable {
      * @param template the image to match with
      * @param similarity the minimum similarity
      */
-    fun findBestMatch(template: Pattern, similarity: Double): Match? =
-        findMatches(template, similarity).firstOrNull()
+    fun findBestMatch(template: Pattern, similarity: Double): Match? = findMatches(template, similarity).firstOrNull()
 
     /**
      * Crops the image to be within the bounds of the given [region].

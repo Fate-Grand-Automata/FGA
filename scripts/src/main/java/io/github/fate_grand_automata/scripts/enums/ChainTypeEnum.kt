@@ -5,7 +5,8 @@ enum class ChainTypeEnum {
     Buster,
     Arts,
     Quick,
-    Avoid;
+    Avoid,
+    ;
 
     companion object {
         /** The chains tried when Chain Priority is first turned on, in order. */

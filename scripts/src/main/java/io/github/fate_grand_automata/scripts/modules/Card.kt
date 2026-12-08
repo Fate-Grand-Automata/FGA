@@ -26,7 +26,7 @@ class Card @Inject constructor(
     private val caster: Caster,
     private val parser: CardParser,
     private val priority: FaceCardPriority,
-    private val battleConfig: IBattleConfig
+    private val battleConfig: IBattleConfig,
 ) : IFgoAutomataApi by api {
 
     fun readCommandCards(): List<ParsedCard> = useSameSnapIn {
@@ -40,25 +40,25 @@ class Card @Inject constructor(
                     val teamSlot = servantTracker.deployed[servantSlot] ?: return@mapNotNull null
                     val npSpamConfig = spamConfig[teamSlot].np
 
-                    if (caster.canSpam(npSpamConfig.spam) && (state.stage + 1) in npSpamConfig.waves)
+                    if (caster.canSpam(npSpamConfig.spam) && (state.stage + 1) in npSpamConfig.waves) {
                         np
-                    else null
+                    } else {
+                        null
+                    }
                 }
                 .toSet()
 
-    private fun pickCards(
-        cards: List<ParsedCard>,
-        npUsage: NPUsage
-    ): List<CommandCard.Face> {
-        fun <T> List<T>.inCurrentWave(default: T) =
-            if (isNotEmpty())
-                this[state.stage.coerceIn(indices)]
-            else default
+    private fun pickCards(cards: List<ParsedCard>, npUsage: NPUsage): List<CommandCard.Face> {
+        fun <T> List<T>.inCurrentWave(default: T) = if (isNotEmpty()) {
+            this[state.stage.coerceIn(indices)]
+        } else {
+            default
+        }
 
         val cardsOrderedByPriority = priority.sort(
             cards,
             state.stage,
-            useServantPriority = battleConfig.useServantPriority.inCurrentWave(false)
+            useServantPriority = battleConfig.useServantPriority.inCurrentWave(false),
         )
 
         val braveChainsPerWave = battleConfig.braveChains
@@ -71,7 +71,7 @@ class Card @Inject constructor(
                 (npUsage.nps + spamNps.detected())
                     .take((3 - npUsage.cardsBeforeNP).coerceAtLeast(0))
                     .toSet(),
-                npUsage.cardsBeforeNP
+                npUsage.cardsBeforeNP,
             )
 
             val npTypes = npUsageToUse.nps.associate { it.toFieldSlot() to it.type() }
@@ -98,10 +98,7 @@ class Card @Inject constructor(
         ).map { it.card }
     }
 
-    fun clickCommandCards(
-        cards: List<ParsedCard>,
-        npUsage: NPUsage
-    ) {
+    fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
         val pickedCards = pickCards(cards, npUsage)
             .take(3)
 
@@ -136,12 +133,12 @@ class Card @Inject constructor(
     // TODO: Use this to filter NPs for chain planning once NP card detection is reliable.
     // This helper is intentionally unused for now. In pickCards, scripted NPs are assumed
     // ready and only spam NPs are filtered by detection.
-    fun NPUsage.detected (): NPUsage {
+    fun NPUsage.detected(): NPUsage {
         val validNPs = (this.nps + spamNps).detected()
         return NPUsage(validNPs, this.cardsBeforeNP)
     }
 
-    fun Set<CommandCard.NP>.detected (): Set<CommandCard.NP> {
+    fun Set<CommandCard.NP>.detected(): Set<CommandCard.NP> {
         // Matching the NP portraits is slow, so it is skipped when there are no NPs to check
         if (isEmpty()) return emptySet()
         val npCardsDetected = servantTracker.npCardsDetectedUsingServantFaces()

@@ -76,8 +76,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
-                )
+                    FieldSlot.A to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -97,7 +97,7 @@ class MightyChainTest {
             val picked = MightyChainHandler.pick(
                 cards = cards,
                 braveChainEnum = braveChainEnum,
-                npUsage = NPUsage(setOf(CommandCard.NP.B), 0)
+                npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
             )?.map { it.card } ?: emptyList()
 
             // Unable to Mighty Chain with Scathach NP since type is unknown.
@@ -114,8 +114,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Quick
-                )
+                    FieldSlot.B to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -137,14 +137,16 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Quick
+                    FieldSlot.B to CardTypeEnum.Quick,
                 ),
                 forceBraveChain = true,
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+                BraveChainEnum.Always,
+                -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -166,13 +168,14 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Arts
-                )
+                    FieldSlot.B to CardTypeEnum.Arts,
+                ),
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.E,
@@ -180,6 +183,7 @@ class MightyChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -199,7 +203,7 @@ class MightyChainTest {
             val picked = MightyChainHandler.pick(
                 cards = cards,
                 braveChainEnum = braveChainEnum,
-                npUsage = NPUsage(setOf(CommandCard.NP.C), 0)
+                npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
             )?.map { it.card } ?: emptyList()
 
             // Unable to Mighty Chain with Nero NP since type is unknown.
@@ -216,7 +220,7 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Arts
+                    FieldSlot.C to CardTypeEnum.Arts,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -239,14 +243,16 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Arts
+                    FieldSlot.C to CardTypeEnum.Arts,
                 ),
                 forceBraveChain = true,
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+                BraveChainEnum.Always,
+                -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -268,7 +274,7 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
+                    FieldSlot.A to CardTypeEnum.Quick,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -291,7 +297,7 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Quick
+                    FieldSlot.B to CardTypeEnum.Quick,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -314,14 +320,16 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Quick
+                    FieldSlot.B to CardTypeEnum.Quick,
                 ),
                 forceBraveChain = true,
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+                BraveChainEnum.Always,
+                -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -343,14 +351,15 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Arts
-                )
+                    FieldSlot.B to CardTypeEnum.Arts,
+                ),
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.None,
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.E,
@@ -358,6 +367,7 @@ class MightyChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -379,7 +389,7 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Arts
+                    FieldSlot.C to CardTypeEnum.Arts,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -402,14 +412,16 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Arts
+                    FieldSlot.C to CardTypeEnum.Arts,
                 ),
                 forceBraveChain = true,
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+                BraveChainEnum.Always,
+                -> assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -431,7 +443,7 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Arts
+                    FieldSlot.C to CardTypeEnum.Arts,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -454,7 +466,7 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Buster
+                    FieldSlot.C to CardTypeEnum.Buster,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -501,7 +513,7 @@ class MightyChainTest {
                 CommandCard.Face.C,
                 CommandCard.Face.A,
                 CommandCard.Face.B,
-                CommandCard.Face.D
+                CommandCard.Face.D,
             )
         }
     }
@@ -544,7 +556,7 @@ class MightyChainTest {
             val picked = MightyChainHandler.pick(
                 cards = cards,
                 braveChainEnum = braveChainEnum,
-                npUsage = NPUsage(setOf(CommandCard.NP.B, CommandCard.NP.C), 0)
+                npUsage = NPUsage(setOf(CommandCard.NP.B, CommandCard.NP.C), 0),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).isEmpty()
@@ -561,8 +573,8 @@ class MightyChainTest {
                 npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.C), 0),
                 npTypes = mapOf(
                     FieldSlot.A to CardTypeEnum.Quick,
-                    FieldSlot.C to CardTypeEnum.Arts
-                )
+                    FieldSlot.C to CardTypeEnum.Arts,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -599,8 +611,8 @@ class MightyChainTest {
                 npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
                 npTypes = mapOf(
                     FieldSlot.A to CardTypeEnum.Quick,
-                    FieldSlot.B to CardTypeEnum.Quick
-                )
+                    FieldSlot.B to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).isEmpty()
@@ -619,7 +631,7 @@ class MightyChainTest {
                     FieldSlot.A to CardTypeEnum.Quick,
                     FieldSlot.B to CardTypeEnum.Quick,
                     FieldSlot.C to CardTypeEnum.Arts,
-                )
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).isEmpty()
@@ -651,8 +663,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Buster
-                )
+                    FieldSlot.A to CardTypeEnum.Buster,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -687,8 +699,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Buster
-                )
+                    FieldSlot.A to CardTypeEnum.Buster,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -723,8 +735,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Buster
-                )
+                    FieldSlot.A to CardTypeEnum.Buster,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -772,8 +784,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
-                )
+                    FieldSlot.A to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -808,8 +820,8 @@ class MightyChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
-                )
+                    FieldSlot.A to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -830,7 +842,7 @@ class MightyChainTest {
         val cards = AttackLineUps.MightyOutlier.lineup1
         val picked = MightyChainHandler.getMightyChainWithoutBraveChain(
             cards = cards,
-            selectedCards = AttackLineUps.MightyOutlier.lineup1_DefaultMightyChain
+            selectedCards = AttackLineUps.MightyOutlier.lineup1_DefaultMightyChain,
         )?.map { it.card } ?: emptyList()
 
         assertThat(picked).containsExactly(
@@ -918,6 +930,7 @@ class MightyChainTest {
                         CommandCard.Face.B,
                         CommandCard.Face.D,
                     )
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -940,7 +953,7 @@ class MightyChainTest {
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
                     FieldSlot.B to CardTypeEnum.Quick,
-                )
+                ),
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
@@ -952,6 +965,7 @@ class MightyChainTest {
                         CommandCard.Face.D,
                         CommandCard.Face.E,
                     )
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -963,7 +977,6 @@ class MightyChainTest {
             }
         }
     }
-
 
     @Test
     fun `MightyOutlier - lineup2 (1SB,5SQ,2SA,3NA,4NA)`() {
@@ -983,6 +996,7 @@ class MightyChainTest {
                         CommandCard.Face.B,
                         CommandCard.Face.D,
                     )
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,

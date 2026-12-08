@@ -23,14 +23,13 @@ interface SupportScreen {
 }
 
 @ScriptScope
-class RealSupportScreen @Inject constructor(
-    api: IFgoAutomataApi,
-    private val swipe: Swiper
-) : IFgoAutomataApi by api, SupportScreen {
+class RealSupportScreen @Inject constructor(api: IFgoAutomataApi, private val swipe: Swiper) :
+    IFgoAutomataApi by api,
+    SupportScreen {
     override fun scrollDown() {
         swipe(
             locations.support.listSwipeStart,
-            locations.support.listSwipeEnd
+            locations.support.listSwipeEnd,
         )
     }
 
@@ -38,8 +37,7 @@ class RealSupportScreen @Inject constructor(
         locations.support.listTopClick.click()
     }
 
-    override fun click(supportClass: SupportClass) =
-        locations.support.locate(supportClass).click()
+    override fun click(supportClass: SupportClass) = locations.support.locate(supportClass).click()
 
     override fun delay(duration: Duration) = duration.wait(false)
 
@@ -49,20 +47,16 @@ class RealSupportScreen @Inject constructor(
 
         locations.support.updateYesClick.click()
     }
-    override fun refreshAvailable() =
-        images[Images.SupportRefresh] in locations.support.refreshRegion
+    override fun refreshAvailable() = images[Images.SupportRefresh] in locations.support.refreshRegion
 
-    override fun isAnyDialogOpen() =
-        images[Images.SupportExtra] !in locations.support.extraRegion
+    override fun isAnyDialogOpen() = images[Images.SupportExtra] !in locations.support.extraRegion
 
     override fun noSupportsPresent() = findImage(locations.support.notFoundRegion, Images.SupportNotFound)
 
-    override fun someSupportsPresent() =
-        locations.support.confirmSetupButtonRegion.exists(
-            images[Images.SupportConfirmSetupButton],
-            similarity = Support.SUPPORT_REGION_TOOL_SIMILARITY
-        ) || images[Images.Guest] in locations.support.friendRegion
+    override fun someSupportsPresent() = locations.support.confirmSetupButtonRegion.exists(
+        images[Images.SupportConfirmSetupButton],
+        similarity = Support.SUPPORT_REGION_TOOL_SIMILARITY,
+    ) || images[Images.Guest] in locations.support.friendRegion
 
-    override fun isListLoaded() =
-        useSameSnapIn { noSupportsPresent() || someSupportsPresent() }
+    override fun isListLoaded() = useSameSnapIn { noSupportsPresent() || someSupportsPresent() }
 }

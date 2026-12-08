@@ -13,10 +13,9 @@ import kotlin.time.Duration.Companion.seconds
  * Continually triggers 10x Summon, intended for FP summons, but could also be used for SQ summons.
  */
 @ScriptScope
-class AutoFriendGacha @Inject constructor(
-    exitManager: ExitManager,
-    api: IFgoAutomataApi
-) : EntryPoint(exitManager), IFgoAutomataApi by api {
+class AutoFriendGacha @Inject constructor(exitManager: ExitManager, api: IFgoAutomataApi) :
+    EntryPoint(exitManager),
+    IFgoAutomataApi by api {
     sealed class ExitReason {
         object InventoryFull : ExitReason()
         class Limit(val count: Int) : ExitReason()
@@ -57,7 +56,7 @@ class AutoFriendGacha @Inject constructor(
 
                 initialScreen = true
             },
-            { isSummonButtonVisible() } to { rollFPAgain() }
+            { isSummonButtonVisible() } to { rollFPAgain() },
         )
 
         while (true) {

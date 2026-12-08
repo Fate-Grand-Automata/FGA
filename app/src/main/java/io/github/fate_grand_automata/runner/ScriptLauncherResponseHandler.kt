@@ -7,9 +7,7 @@ import io.github.fate_grand_automata.ui.launcher.ScriptLauncherResponse
 import javax.inject.Inject
 
 @ServiceScoped
-class ScriptLauncherResponseHandler @Inject constructor(
-    private val prefs: IPreferences
-) {
+class ScriptLauncherResponseHandler @Inject constructor(private val prefs: IPreferences) {
     private fun handleGiftBoxResponse(resp: ScriptLauncherResponse.GiftBox) {
         prefs.maxGoldEmberStackSize = resp.maxGoldEmberStackSize
         prefs.maxGoldEmberTotalCount = resp.maxGoldEmberTotalCount
@@ -18,6 +16,7 @@ class ScriptLauncherResponseHandler @Inject constructor(
     fun handle(resp: ScriptLauncherResponse) {
         prefs.scriptMode = when (resp) {
             ScriptLauncherResponse.Cancel -> return
+
             is ScriptLauncherResponse.FP -> {
                 prefs.shouldLimitFP = resp.limit != null
                 resp.limit?.let { prefs.limitFP = it }
@@ -41,6 +40,7 @@ class ScriptLauncherResponseHandler @Inject constructor(
             }
 
             ScriptLauncherResponse.SupportImageMaker -> ScriptModeEnum.SupportImageMaker
+
             is ScriptLauncherResponse.CEBomb -> {
                 prefs.ceBombTargetRarity = resp.targetRarity
 

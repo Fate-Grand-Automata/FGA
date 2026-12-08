@@ -10,7 +10,7 @@ import kotlin.collections.Map
 
 object ColorChainHandler {
     // Returns null if uniqueCards cannot be found
-    fun pick (
+    fun pick(
         cardType: CardTypeEnum,
         cards: List<ParsedCard>,
         npUsage: NPUsage = NPUsage.none,
@@ -42,10 +42,11 @@ object ColorChainHandler {
 
         // Do a pre-emptive check
         if (!AttackUtils.isChainable(
-            cards = selectedCards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-        )) {
+                cards = selectedCards,
+                npUsage = npUsage,
+                npTypes = npTypes,
+            )
+        ) {
             return null
         }
 
@@ -71,8 +72,9 @@ object ColorChainHandler {
             // If there is a valid number of cards for the fieldSlot, attempt to Brave Chain
             // Even if it is not valid, if BraveChainEnum.Always,
             // it only accepts Brave Color Chains and not normal Color Chains
-            if (fieldSlotList.size >= cardsNeeded || forceBraveChain)
+            if (fieldSlotList.size >= cardsNeeded || forceBraveChain) {
                 selectedCards = fieldSlotList
+            }
         }
 
         // Secondary check
@@ -81,11 +83,11 @@ object ColorChainHandler {
         return combinedCards
     }
 
-    fun isColorChainAllowed (
+    fun isColorChainAllowed(
         cardType: CardTypeEnum,
         cards: List<ParsedCard>,
         npTypes: Map<FieldSlot, CardTypeEnum> = emptyMap(),
-        cardCountPerCardTypeMap: Map<CardTypeEnum, Int>? = null
+        cardCountPerCardTypeMap: Map<CardTypeEnum, Int>? = null,
     ): Boolean {
         // NEVER want to make a chain of Unknown cards
         if (cardType == CardTypeEnum.Unknown) return false
@@ -112,7 +114,7 @@ object ColorChainHandler {
      * @param cardCountPerFieldSlotMap Optional passing of map from parent to reuse. Otherwise, this function will generate its own.
      * @return null if there is no valid selectable options, otherwise a valid list of ParsedCards.
      */
-    fun getCardsForAvoidBraveChain (
+    fun getCardsForAvoidBraveChain(
         cards: List<ParsedCard>,
         selectedCards: List<ParsedCard>,
         npUsage: NPUsage = NPUsage.none,
@@ -133,21 +135,24 @@ object ColorChainHandler {
 
         val selectedCardsFieldSlotSet = selectedCards.mapNotNull { it.fieldSlot }.toSet()
         // The selected cards all belong to one Servant who is also the NP user (or there is no NP)
-        if (selectedCardsFieldSlotSet.size == 1
-            && (npFieldSlot == null || npFieldSlot in selectedCardsFieldSlotSet)
-        ) return null
+        if (selectedCardsFieldSlotSet.size == 1 &&
+            (npFieldSlot == null || npFieldSlot in selectedCardsFieldSlotSet)
+        ) {
+            return null
+        }
 
         // Otherwise, a valid list of cards exist, but the correct cards must be selected
         val filteredCards = selectedCards.take(cardsNeeded).toMutableList()
         val filteredCardsSet = filteredCards.mapNotNull { it.fieldSlot }.toSet()
         if (
-        // If all cards are the same field slot
-            filteredCardsSet.size == 1
+            // If all cards are the same field slot
+            filteredCardsSet.size == 1 &&
             // it is the same slot as the NP
-            && (npFieldSlot == filteredCardsSet.first()
-                // or the NP is null
-                || npFieldSlot == null
-            )
+            (
+                npFieldSlot == filteredCardsSet.first() ||
+                    // or the NP is null
+                    npFieldSlot == null
+                )
         ) {
             // A face with an unknown owner can already be in the selection. Each face can be clicked only once.
             val differentCard = selectedCards.firstOrNull {

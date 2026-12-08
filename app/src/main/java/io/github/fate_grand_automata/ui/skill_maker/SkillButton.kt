@@ -18,12 +18,7 @@ import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.scripts.models.Skill
 
 @Composable
-fun RowScope.SkillButton(
-    skill: Skill,
-    color: Color,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit
-) {
+fun RowScope.SkillButton(skill: Skill, color: Color, onClick: () -> Unit, onLongClick: () -> Unit) {
     Surface(
         color = color,
         shape = MaterialTheme.shapes.medium,
@@ -38,14 +33,14 @@ fun RowScope.SkillButton(
             // fire onClick, whereas a long press is detected during the press and delays nothing.
             .combinedClickable(
                 onClick = onClick,
-                onLongClick = onLongClick
+                onLongClick = onLongClick,
             ),
     ) {
         Box {
             Text(
                 skill.autoSkillCode.toString(),
                 color = Color.White,
-                modifier = Modifier.align(Alignment.Center)
+                modifier = Modifier.align(Alignment.Center),
             )
         }
     }

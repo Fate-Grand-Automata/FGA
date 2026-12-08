@@ -45,7 +45,7 @@ object SupportNameResources {
         "Tamamo" to R.string.servant_name_tamamo,
         "Tiamat Summer" to R.string.servant_name_tiamat_summer,
         "U-Olga Marie" to R.string.servant_name_u_olga_marie,
-        "Waver" to R.string.servant_name_waver
+        "Waver" to R.string.servant_name_waver,
     )
 
     /**
@@ -80,7 +80,7 @@ object SupportNameResources {
         "Secret Mission" to R.string.ce_name_secret_mission,
         "Sword Saints of Wandering" to R.string.ce_name_sword_saints_of_wandering,
         "The Chaldean" to R.string.ce_name_the_chaldean,
-        "Wings of Manuscript" to R.string.ce_name_wings_of_manuscript
+        "Wings of Manuscript" to R.string.ce_name_wings_of_manuscript,
     )
 
     /**
@@ -94,8 +94,7 @@ object SupportNameResources {
      * Returns the localized display name for a given English CE name.
      * Falls back to the English name if no translation resource exists (covers custom CEs).
      */
-    fun getLocalizedCEName(context: Context, englishName: String) =
-        ceNameResIds.localize(context, englishName)
+    fun getLocalizedCEName(context: Context, englishName: String) = ceNameResIds.localize(context, englishName)
 
     private fun Map<String, Int>.localize(context: Context, englishName: String) =
         this[englishName]?.let(context::getString) ?: englishName

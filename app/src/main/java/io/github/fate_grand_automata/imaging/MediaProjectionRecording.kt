@@ -19,7 +19,7 @@ class MediaProjectionRecording(
     private val mediaProjection: MediaProjection,
     private val imageSize: Size,
     private val screenDensity: Int,
-    private val storageProvider: StorageProvider
+    private val storageProvider: StorageProvider,
 ) : AutoCloseable {
     private val mediaRecorder =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -85,13 +85,16 @@ class MediaProjectionRecording(
         }
     }
 
-    private fun createVirtualDisplay(): VirtualDisplay? {
-        return mediaProjection.createVirtualDisplay(
-            "ScreenRecord",
-            imageSize.width, imageSize.height, screenDensity,
-            0, mediaRecorder.surface, null, null
-        )
-    }
+    private fun createVirtualDisplay(): VirtualDisplay? = mediaProjection.createVirtualDisplay(
+        "ScreenRecord",
+        imageSize.width,
+        imageSize.height,
+        screenDensity,
+        0,
+        mediaRecorder.surface,
+        null,
+        null,
+    )
 
     override fun close() {
         if (closed) {

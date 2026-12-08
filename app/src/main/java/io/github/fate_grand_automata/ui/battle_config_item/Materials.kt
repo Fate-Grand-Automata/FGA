@@ -49,7 +49,7 @@ fun Pref<Set<MaterialEnum>>.Materials(modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .alignByBaseline()
+                    .alignByBaseline(),
             ) {
                 title(stringResource(R.string.p_mats))
             }
@@ -59,7 +59,7 @@ fun Pref<Set<MaterialEnum>>.Materials(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .padding(16.dp, 5.dp)
                     .alignByBaseline(),
-                enabled = current.isNotEmpty()
+                enabled = current.isNotEmpty(),
             ) {
                 Text(stringResource(R.string.clear).uppercase())
             }
@@ -69,26 +69,26 @@ fun Pref<Set<MaterialEnum>>.Materials(modifier: Modifier = Modifier) {
             selected = current,
             onSelectedChange = { current = it },
             prioritySelected = true,
-            items = MaterialEnum.entries.toList()
+            items = MaterialEnum.entries.toList(),
         ) { mat ->
             Material(mat)
 
             Text(
                 stringResource(mat.stringRes),
                 modifier = Modifier
-                    .padding(start = 16.dp)
+                    .padding(start = 16.dp),
             )
         }
 
         buttons(
-            onSubmit = { selected = current }
+            onSubmit = { selected = current },
         )
     }
 
     ConfigSummaryCell(
         label = stringResource(R.string.p_mats),
         onClick = { dialog.show() },
-        modifier = modifier.heightIn(min = 55.dp)
+        modifier = modifier.heightIn(min = 55.dp),
     ) {
         MaterialsSummary(materials = selected.toList())
     }
@@ -105,7 +105,7 @@ fun Material(mat: MaterialEnum) {
             .size(20.dp)
             .clip(CircleShape)
             .border(0.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
-            .alpha(0.8f)
+            .alpha(0.8f),
     )
 }
 
@@ -114,7 +114,7 @@ fun MaterialsSummary(materials: List<MaterialEnum>) {
     if (materials.isNotEmpty()) {
         LazyRow(
             contentPadding = PaddingValues(vertical = 5.dp),
-            modifier = Modifier.height(40.dp)
+            modifier = Modifier.height(40.dp),
         ) {
             items(materials) { mat ->
                 Material(mat)

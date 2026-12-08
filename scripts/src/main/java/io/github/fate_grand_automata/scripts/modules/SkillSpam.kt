@@ -18,7 +18,7 @@ class SkillSpam @Inject constructor(
     private val servantTracker: ServantTracker,
     private val state: BattleState,
     private val spamConfig: SpamConfigPerTeamSlot,
-    private val caster: Caster
+    private val caster: Caster,
 ) : IFgoAutomataApi by api {
     companion object {
         val skillSpamDelay = 0.25.seconds
@@ -53,19 +53,23 @@ class SkillSpam @Inject constructor(
         }
     }
 
-    private fun SkillSpamConfig.determineTarget(fieldSlot: FieldSlot) =
-        when (target) {
-            SkillSpamTarget.None -> null
-            SkillSpamTarget.Self -> when (fieldSlot) {
-                FieldSlot.A -> ServantTarget.A
-                FieldSlot.B -> ServantTarget.B
-                FieldSlot.C -> ServantTarget.C
-            }
+    private fun SkillSpamConfig.determineTarget(fieldSlot: FieldSlot) = when (target) {
+        SkillSpamTarget.None -> null
 
-            SkillSpamTarget.Slot1 -> ServantTarget.A
-            SkillSpamTarget.Slot2 -> ServantTarget.B
-            SkillSpamTarget.Slot3 -> ServantTarget.C
-            SkillSpamTarget.Left -> ServantTarget.Left
-            SkillSpamTarget.Right -> ServantTarget.Right
+        SkillSpamTarget.Self -> when (fieldSlot) {
+            FieldSlot.A -> ServantTarget.A
+            FieldSlot.B -> ServantTarget.B
+            FieldSlot.C -> ServantTarget.C
         }
+
+        SkillSpamTarget.Slot1 -> ServantTarget.A
+
+        SkillSpamTarget.Slot2 -> ServantTarget.B
+
+        SkillSpamTarget.Slot3 -> ServantTarget.C
+
+        SkillSpamTarget.Left -> ServantTarget.Left
+
+        SkillSpamTarget.Right -> ServantTarget.Right
+    }
 }

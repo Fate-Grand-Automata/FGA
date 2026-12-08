@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +44,7 @@ fun Heading(
     text: String,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    subheading: (@Composable () -> Unit)? = null
+    subheading: (@Composable () -> Unit)? = null,
 ) {
     val navigateBack = LocalNavigateBack.current
     val start = leading ?: navigateBack?.let { back ->
@@ -52,7 +52,7 @@ fun Heading(
             IconButton(onClick = back) {
                 Icon(
                     Icons.AutoMirrored.Default.ArrowBack,
-                    contentDescription = stringResource(R.string.navigate_back)
+                    contentDescription = stringResource(R.string.navigate_back),
                 )
             }
         }
@@ -60,7 +60,7 @@ fun Heading(
 
     Column(
         modifier = Modifier
-            .padding(vertical = 16.dp)
+            .padding(vertical = 16.dp),
     ) {
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -69,14 +69,14 @@ fun Heading(
             modifier = Modifier
                 .fillMaxWidth()
                 // An icon button brings its own touch padding, so the title needs less of its own.
-                .padding(start = if (start != null) 4.dp else 16.dp, end = 4.dp)
+                .padding(start = if (start != null) 4.dp else 16.dp, end = 4.dp),
         ) {
             start?.invoke()
 
             Text(
                 if (landscape) text.uppercase() else text,
                 style = if (landscape) MaterialTheme.typography.titleSmall else MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
 
             trailing?.invoke()
@@ -89,9 +89,9 @@ fun Heading(
                     .padding(
                         top = if (landscape) 7.dp else 16.dp,
                         start = 16.dp,
-                        end = 16.dp
+                        end = 16.dp,
                     ),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 subheading()
             }
@@ -105,22 +105,22 @@ fun HeadingButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: VectorIcon? = null,
-    isDanger: Boolean = false
+    isDanger: Boolean = false,
 ) {
     Card(
         shape = CircleShape,
         colors = CardDefaults.cardColors(
             containerColor = if (isDanger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            contentColor = if (isDanger) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary
+            contentColor = if (isDanger) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
         ),
         modifier = modifier
-            .animateContentSize()
+            .animateContentSize(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clickable(onClick = onClick)
-                .padding(10.dp, 4.dp)
+                .padding(10.dp, 4.dp),
         ) {
             if (icon != null) {
                 Icon(
@@ -128,13 +128,13 @@ fun HeadingButton(
                     contentDescription = "icon",
                     modifier = Modifier
                         .padding(end = 7.dp)
-                        .size(20.dp)
+                        .size(20.dp),
                 )
             }
 
             Text(
                 text.uppercase(),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
             )
         }
     }

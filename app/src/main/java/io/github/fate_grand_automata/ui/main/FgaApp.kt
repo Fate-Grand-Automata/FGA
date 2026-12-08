@@ -8,6 +8,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -33,20 +34,16 @@ import io.github.fate_grand_automata.ui.pref_support.SupportViewModel
 import io.github.fate_grand_automata.ui.skill_maker.SkillMakerActivity
 import io.github.fate_grand_automata.ui.spam.SpamScreen
 import io.github.fate_grand_automata.ui.spam.SpamScreenViewModel
-import androidx.core.net.toUri
 
 @Composable
-fun FgaApp(
-    vm: MainScreenViewModel,
-    supportVm: SupportViewModel
-) {
+fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
     val context = LocalContext.current
     val backStack = rememberNavBackStack(
         if (vm.prefs.isOnboardingRequired()) {
             Route.Onboarding
         } else {
             Route.Home
-        }
+        },
     )
 
     /*
@@ -56,7 +53,9 @@ fun FgaApp(
     val navigateBack: (() -> Unit)? =
         if (backStack.size > 1) {
             { backStack.removeLastOrNull() }
-        } else null
+        } else {
+            null
+        }
 
     FgaScreen {
         CompositionLocalProvider(LocalNavigateBack provides navigateBack) {
@@ -65,7 +64,7 @@ fun FgaApp(
                 onBack = { backStack.removeLastOrNull() },
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator()
+                    rememberViewModelStoreNavEntryDecorator(),
                 ),
                 transitionSpec = {
                     // slide in from right
@@ -104,7 +103,7 @@ fun FgaApp(
                                     MainScreenDestinations.OverlaySettings -> {
                                         val intent = Intent(
                                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                            "package:${context.packageName}".toUri()
+                                            "package:${context.packageName}".toUri(),
                                         )
 
                                         context.startActivity(intent)
@@ -126,7 +125,7 @@ fun FgaApp(
                                         context.openLinkIntent(R.string.link_donate)
                                     }
                                 }
-                            }
+                            },
                         )
                     }
                     entry<Route.Onboarding> {
@@ -136,24 +135,24 @@ fun FgaApp(
                                 // disables going back to onboarding from home screen
                                 backStack.clear()
                                 backStack.add(Route.Home)
-                            }
+                            },
                         )
                     }
                     entry<Route.BattleConfigList> {
                         BattleConfigListScreen(
                             vm = hiltViewModel(),
-                            navigate = { backStack.add(Route.BattleConfigItem(it)) }
+                            navigate = { backStack.add(Route.BattleConfigItem(it)) },
                         )
                     }
                     entry<Route.MoreOptions> {
                         MoreOptionsScreen(
                             vm = hiltViewModel(),
-                            navigateToFineTune = { backStack.add(Route.FineTune) }
+                            navigateToFineTune = { backStack.add(Route.FineTune) },
                         )
                     }
                     entry<Route.FineTune> {
                         FineTuneScreen(
-                            vm = hiltViewModel()
+                            vm = hiltViewModel(),
                         )
                     }
                     entry<Route.BattleConfigItem> { key ->
@@ -161,11 +160,12 @@ fun FgaApp(
 
                         BattleConfigScreen(
                             vm = hiltViewModel<BattleConfigScreenViewModel, BattleConfigScreenViewModel.Factory>(
-                                creationCallback = { it.create(id) }
+                                creationCallback = { it.create(id) },
                             ),
                             navigate = {
                                 when (it) {
                                     BattleConfigDestination.Back -> backStack.removeLastOrNull()
+
                                     BattleConfigDestination.CardPriority ->
                                         backStack.add(Route.CardPriority(id))
 
@@ -194,32 +194,32 @@ fun FgaApp(
 
                                     BattleConfigDestination.Spam -> backStack.add(Route.Spam(id))
                                 }
-                            }
+                            },
                         )
                     }
                     entry<Route.CardPriority> { key ->
                         CardPriorityScreen(
                             vm = hiltViewModel<CardPriorityViewModel, CardPriorityViewModel.Factory>(
-                                creationCallback = { it.create(key.id) }
-                            )
+                                creationCallback = { it.create(key.id) },
+                            ),
                         )
                     }
                     entry<Route.PreferredSupport> { key ->
                         PreferredSupportScreen(
                             vm = hiltViewModel<PreferredSupportViewModel, PreferredSupportViewModel.Factory>(
-                                creationCallback = { it.create(key.id) }
+                                creationCallback = { it.create(key.id) },
                             ),
-                            supportVm = supportVm
+                            supportVm = supportVm,
                         )
                     }
                     entry<Route.Spam> { key ->
                         SpamScreen(
                             vm = hiltViewModel<SpamScreenViewModel, SpamScreenViewModel.Factory>(
-                                creationCallback = { it.create(key.id) }
-                            )
+                                creationCallback = { it.create(key.id) },
+                            ),
                         )
                     }
-                }
+                },
             )
         }
     }

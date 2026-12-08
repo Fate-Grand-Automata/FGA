@@ -13,23 +13,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
-import io.github.fate_grand_automata.scripts.modules.SkillLevel
 import io.github.fate_grand_automata.scripts.modules.MAX_SKILL_LEVEL
+import io.github.fate_grand_automata.scripts.modules.SkillLevel
 import io.github.fate_grand_automata.ui.Stepper
 
 @Composable
-fun skillLauncher(
-    state: SkillUpgradeState,
-    modifier: Modifier = Modifier
-): ScriptLauncherResponseBuilder {
+fun skillLauncher(state: SkillUpgradeState, modifier: Modifier = Modifier): ScriptLauncherResponseBuilder {
     val currentLevels = state.currentLevels
 
     // null if the skill is locked or its level couldn't be read
@@ -48,24 +45,24 @@ fun skillLauncher(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
-            .padding(top = 5.dp)
+            .padding(top = 5.dp),
     ) {
         Text(
             stringResource(R.string.skill_upgrade),
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
         )
 
         HorizontalDivider(
             modifier = Modifier
                 .padding(5.dp)
-                .padding(bottom = 16.dp)
+                .padding(bottom = 16.dp),
         )
 
         if (state.isNothingSelected) {
             Text(
                 stringResource(R.string.servant_enhancement_none_selected),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         } else {
             PresetRow(
@@ -76,7 +73,7 @@ fun skillLauncher(
                             targetLevels[index] = maxOf(current, preset)
                         }
                     }
-                }
+                },
             )
 
             currentLevels.forEachIndexed { index, currentLevel ->
@@ -84,7 +81,7 @@ fun skillLauncher(
                     skillNumber = index + 1,
                     currentLevel = currentLevel,
                     targetLevel = targetLevels[index],
-                    onTargetLevelChange = { targetLevels[index] = it }
+                    onTargetLevelChange = { targetLevels[index] = it },
                 )
             }
 
@@ -93,7 +90,7 @@ fun skillLauncher(
                     stringResource(R.string.skill_upgrade_nothing_selected),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(top = 16.dp)
+                    modifier = Modifier.padding(top = 16.dp),
                 )
             }
         }
@@ -101,7 +98,7 @@ fun skillLauncher(
 
     return ScriptLauncherResponseBuilder(
         canBuild = { !state.isNothingSelected && hasAnythingToUpgrade },
-        build = { ScriptLauncherResponse.Skill(targetLevels.toList()) }
+        build = { ScriptLauncherResponse.Skill(targetLevels.toList()) },
     )
 }
 
@@ -110,28 +107,25 @@ fun skillLauncher(
  * keeps its current level.
  */
 @Composable
-private fun PresetRow(
-    knownLevels: List<Int?>,
-    onPresetClick: (Int) -> Unit
-) {
+private fun PresetRow(knownLevels: List<Int?>, onPresetClick: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             stringResource(R.string.skill_upgrade_all_skills),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
 
         listOf(6, 9, 10).forEach { preset ->
             OutlinedButton(
                 onClick = { onPresetClick(preset) },
                 // Only useful if at least one unlocked skill is below the preset
-                enabled = knownLevels.any { it != null && it < preset }
+                enabled = knownLevels.any { it != null && it < preset },
             ) {
                 Text(stringResource(R.string.skill_upgrade_current_level, preset))
             }
@@ -140,24 +134,19 @@ private fun PresetRow(
 }
 
 @Composable
-private fun SkillRow(
-    skillNumber: Int,
-    currentLevel: SkillLevel,
-    targetLevel: Int,
-    onTargetLevelChange: (Int) -> Unit
-) {
+private fun SkillRow(skillNumber: Int, currentLevel: SkillLevel, targetLevel: Int, onTargetLevelChange: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             // Same height as a row with a Stepper, so all rows line up
             .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             stringResource(R.string.skill_upgrade_skill_number, skillNumber),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
 
         when (currentLevel) {
@@ -171,13 +160,13 @@ private fun SkillRow(
                 Text(
                     stringResource(R.string.skill_upgrade_current_level, currentLevel.level) + "  →",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.secondary,
                 )
 
                 Stepper(
                     value = targetLevel,
                     onValueChange = onTargetLevelChange,
-                    valueRange = currentLevel.level..MAX_SKILL_LEVEL
+                    valueRange = currentLevel.level..MAX_SKILL_LEVEL,
                 )
             }
         }
@@ -190,6 +179,6 @@ private fun StatusText(text: String) {
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.secondary,
-        modifier = Modifier.padding(end = 20.dp)
+        modifier = Modifier.padding(end = 20.dp),
     )
 }

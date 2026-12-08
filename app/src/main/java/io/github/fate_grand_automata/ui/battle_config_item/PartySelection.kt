@@ -27,16 +27,13 @@ import io.github.fate_grand_automata.ui.dialog.FgaDialog
 import io.github.fate_grand_automata.ui.prefs.remember
 
 @Composable
-fun PartySelection(
-    config: BattleConfigCore,
-    modifier: Modifier = Modifier
-) {
+fun PartySelection(config: BattleConfigCore, modifier: Modifier = Modifier) {
     var party by config.party.remember()
 
     val dialog = FgaDialog()
 
     dialog.build(
-        color = MaterialTheme.colorScheme.background
+        color = MaterialTheme.colorScheme.background,
     ) {
         title(stringResource(R.string.p_battle_config_party))
 
@@ -45,35 +42,33 @@ fun PartySelection(
             onSelectedChange = {
                 party = it
                 dialog.hide()
-            }
+            },
         )
 
         buttons(
             showCancel = false,
             okLabel = stringResource(R.string.clear).uppercase(),
-            onSubmit = { party = -1 }
+            onSubmit = { party = -1 },
         )
     }
 
     ConfigSummaryCell(
         label = stringResource(R.string.p_battle_config_party),
         onClick = { dialog.show() },
-        modifier = modifier
+        modifier = modifier,
     ) {
         ConfigSummaryValue(
-            if (party == -1)
+            if (party == -1) {
                 stringResource(R.string.battle_config_party_default)
-            else (party + 1).toString()
+            } else {
+                (party + 1).toString()
+            },
         )
     }
 }
 
 @Composable
-private fun PartySelectionItem(
-    text: String,
-    isSelected: Boolean,
-    onSelectedChange: () -> Unit
-) {
+private fun PartySelectionItem(text: String, isSelected: Boolean, onSelectedChange: () -> Unit) {
     val background = if (isSelected) {
         MaterialTheme.colorScheme.secondary
     } else {
@@ -90,16 +85,16 @@ private fun PartySelectionItem(
         shape = CircleShape,
         colors = cardColors(
             containerColor = background,
-            contentColor = foreground
+            contentColor = foreground,
         ),
         modifier = Modifier
-            .padding(5.dp)
+            .padding(5.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(40.dp)
-                .clickable(onClick = onSelectedChange)
+                .clickable(onClick = onSelectedChange),
         ) {
             Text(text)
         }
@@ -107,10 +102,7 @@ private fun PartySelectionItem(
 }
 
 @Composable
-fun PartySelectionDialogContent(
-    selected: Int,
-    onSelectedChange: (Int) -> Unit
-) {
+fun PartySelectionDialogContent(selected: Int, onSelectedChange: (Int) -> Unit) {
     Column {
         val partyRange = 0..14
 
@@ -120,13 +112,13 @@ fun PartySelectionDialogContent(
                 Row(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
                 ) {
                     chunk.forEach {
                         PartySelectionItem(
                             text = "${it + 1}",
                             isSelected = selected == it,
-                            onSelectedChange = { onSelectedChange(it) }
+                            onSelectedChange = { onSelectedChange(it) },
                         )
                     }
                 }

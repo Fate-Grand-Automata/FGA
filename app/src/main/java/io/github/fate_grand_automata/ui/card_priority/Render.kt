@@ -8,8 +8,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -38,7 +38,7 @@ fun CardPriorityListItem.Render() {
     val isChainPriorityOn by useChainPriority
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardPriorityDragSort(scores)
 
@@ -49,58 +49,58 @@ fun CardPriorityListItem.Render() {
                 .padding(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
         ) {
             CheckboxItem(
                 title = stringResource(R.string.p_servant_priority),
                 state = useServantPriority,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             CheckboxItem(
                 title = stringResource(R.string.p_chain_priority),
                 state = useChainPriority,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             BraveChainsItem(
                 state = braveChains,
-                isChainPriorityOn = isChainPriorityOn
+                isChainPriorityOn = isChainPriorityOn,
             )
 
             CheckboxItem(
                 title = stringResource(R.string.p_rearrange_cards),
                 summary = stringResource(R.string.p_rearrange_cards_summary),
                 state = rearrangeCards,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
         if (isChainPriorityOn) {
             ChainPriority(
-                priorities = chainPriority
+                priorities = chainPriority,
             )
         }
 
         if (isServantPriorityOn) {
             ServantPriority(
-                priorities = servantPriority
+                priorities = servantPriority,
             )
         }
     }
 }
 
 @Composable
-private fun BraveChainsItem(
-    state: MutableState<BraveChainEnum>,
-    isChainPriorityOn: Boolean
-) {
+private fun BraveChainsItem(state: MutableState<BraveChainEnum>, isChainPriorityOn: Boolean) {
     var braveChains by state
     // Always runs as With NP without Chain Priority, so that is what is shown. The saved value is kept.
     val shownBraveChains =
-        if (!isChainPriorityOn && braveChains == BraveChainEnum.Always) BraveChainEnum.WithNP
-        else braveChains
+        if (!isChainPriorityOn && braveChains == BraveChainEnum.Always) {
+            BraveChainEnum.WithNP
+        } else {
+            braveChains
+        }
 
     val braveChainDialog = listDialog(
         selected = shownBraveChains,
@@ -109,7 +109,7 @@ private fun BraveChainsItem(
         entries = BraveChainEnum.entries
             .filter { isChainPriorityOn || it != BraveChainEnum.Always }
             .associateWith { stringResource(it.stringRes) },
-        title = stringResource(R.string.p_brave_chains)
+        title = stringResource(R.string.p_brave_chains),
     )
 
     ListItem(
@@ -117,7 +117,7 @@ private fun BraveChainsItem(
             .fillMaxWidth()
             .clickable { braveChainDialog.show() },
         supportingContent = { Text(stringResource(shownBraveChains.stringRes)) },
-        colors = FGAListItemColors()
+        colors = FGAListItemColors(),
     ) {
         Text(stringResource(R.string.p_brave_chains))
     }
@@ -128,7 +128,7 @@ private fun CheckboxItem(
     title: String,
     state: MutableState<Boolean>,
     modifier: Modifier = Modifier,
-    summary: String? = null
+    summary: String? = null,
 ) {
     var checked by state
 
@@ -139,23 +139,21 @@ private fun CheckboxItem(
         trailingContent = {
             Checkbox(
                 checked = checked,
-                onCheckedChange = { checked = it }
+                onCheckedChange = { checked = it },
             )
         },
-        colors = FGAListItemColors()
+        colors = FGAListItemColors(),
     ) {
         Text(title)
     }
 }
 
 @Composable
-private fun ServantPriority(
-    priorities: SnapshotStateList<TeamSlot>
-) {
+private fun ServantPriority(priorities: SnapshotStateList<TeamSlot>) {
     Text(
         stringResource(R.string.p_servant_priority).uppercase(),
         modifier = Modifier
-            .padding(bottom = 5.dp, top = 16.dp)
+            .padding(bottom = 5.dp, top = 16.dp),
     )
 
     DragSort(
@@ -171,27 +169,25 @@ private fun ServantPriority(
                         4 -> R.color.colorArtsResist
                         5 -> R.color.colorQuickResist
                         else -> R.color.colorBusterResist
-                    }
+                    },
                 ),
                 contentColor = Color.White,
-                text = "  ${it.position}  "
+                text = "  ${it.position}  ",
             )
         },
         modifier = Modifier.fillMaxWidth(),
-        fillWidth = true
+        fillWidth = true,
     )
 
     ReorderHint()
 }
 
 @Composable
-private fun ChainPriority(
-    priorities: SnapshotStateList<ChainPriorityItem>
-) {
+private fun ChainPriority(priorities: SnapshotStateList<ChainPriorityItem>) {
     Text(
         stringResource(R.string.p_chain_priority).uppercase(),
         modifier = Modifier
-            .padding(bottom = 10.dp, top = 10.dp)
+            .padding(bottom = 10.dp, top = 10.dp),
     )
 
     DragSort(
@@ -207,16 +203,16 @@ private fun ChainPriority(
                             ChainTypeEnum.Buster -> R.color.colorBuster
                             ChainTypeEnum.Mighty -> R.color.colorPrimaryDark
                             ChainTypeEnum.Avoid -> R.color.colorAvoid
-                        }
+                        },
                     ),
                     contentColor = Color.White,
-                    text = stringResource(it.type.stringRes)
+                    text = stringResource(it.type.stringRes),
                 )
             } else {
                 DragSortItemStyle(
                     backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    text = stringResource(it.type.stringRes)
+                    text = stringResource(it.type.stringRes),
                 )
             }
         },
@@ -225,13 +221,13 @@ private fun ChainPriority(
         onClick = { index ->
             val item = priorities[index]
             priorities[index] = item.copy(isEnabled = !item.isEnabled)
-        }
+        },
     )
 
     Text(
         stringResource(R.string.chain_priority_hint),
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(horizontal = 16.dp)
+        modifier = Modifier.padding(horizontal = 16.dp),
     )
 }
 
@@ -240,6 +236,6 @@ private fun ReorderHint() {
     Text(
         stringResource(R.string.card_priority_hint_move_item),
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(horizontal = 16.dp)
+        modifier = Modifier.padding(horizontal = 16.dp),
     )
 }

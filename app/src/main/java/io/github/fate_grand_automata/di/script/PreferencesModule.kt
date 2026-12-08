@@ -18,23 +18,19 @@ import io.github.lib_automata.dagger.ScriptScope
 class PreferencesModule {
     @ScriptScope
     @Provides
-    fun provideBattleConfig(prefs: IPreferences): IBattleConfig =
-        prefs.selectedBattleConfig
+    fun provideBattleConfig(prefs: IPreferences): IBattleConfig = prefs.selectedBattleConfig
 
     @ScriptScope
     @Provides
-    fun provideSupportPrefs(battleConfig: IBattleConfig): ISupportPreferences =
-        battleConfig.support
+    fun provideSupportPrefs(battleConfig: IBattleConfig): ISupportPreferences = battleConfig.support
 
     @ScriptScope
     @Provides
-    fun provideCommonSupportPrefs(prefs: IPreferences): ISupportPreferencesCommon =
-        prefs.support
+    fun provideCommonSupportPrefs(prefs: IPreferences): ISupportPreferencesCommon = prefs.support
 
     @ScriptScope
     @Provides
-    fun provideSpamConfig(battleConfig: IBattleConfig): SpamConfigPerTeamSlot =
-        SpamConfigPerTeamSlot(battleConfig.spam)
+    fun provideSpamConfig(battleConfig: IBattleConfig): SpamConfigPerTeamSlot = SpamConfigPerTeamSlot(battleConfig.spam)
 
     @ScriptScope
     @Provides
@@ -43,11 +39,9 @@ class PreferencesModule {
 
     @ScriptScope
     @Provides
-    fun provideCardPriority(battleConfig: IBattleConfig): CardPriorityPerWave =
-        battleConfig.cardPriority
+    fun provideCardPriority(battleConfig: IBattleConfig): CardPriorityPerWave = battleConfig.cardPriority
 
     @ScriptScope
     @Provides
-    fun provideServantPriority(battleConfig: IBattleConfig): ServantPriorityPerWave =
-        battleConfig.servantPriority
+    fun provideServantPriority(battleConfig: IBattleConfig): ServantPriorityPerWave = battleConfig.servantPriority
 }

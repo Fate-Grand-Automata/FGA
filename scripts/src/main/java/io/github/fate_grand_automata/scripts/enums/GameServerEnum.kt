@@ -39,7 +39,7 @@ object GameServers {
         GameServer.Jp.BetterFGO,
         GameServer.Cn,
         GameServer.Tw,
-        GameServer.Kr
+        GameServer.Kr,
     )
 
     private val packagesByServer = mapOf(
@@ -55,10 +55,10 @@ object GameServers {
             "com.bilibili.fgo.vivo",
             "com.bilibili.fgo.m4399",
             "com.tencent.tmgp.fgo", // Tencent MyApp
-            "com.bilibili.uo.fatego" // migration server
+            "com.bilibili.uo.fatego", // migration server
         ),
         GameServer.Tw to listOf("com.komoe.fgomycard", "com.xiaomeng.fategrandorder"),
-        GameServer.Kr to listOf("com.netmarble.fgok")
+        GameServer.Kr to listOf("com.netmarble.fgok"),
     )
 
     val packageNames = packagesByServer

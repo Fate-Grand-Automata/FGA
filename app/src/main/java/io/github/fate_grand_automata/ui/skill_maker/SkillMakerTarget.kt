@@ -69,45 +69,45 @@ fun SkillMakerTarget(
     onNpType3: () -> Unit,
     onChoice2: (SkillSlot) -> Unit,
     onChoice3: (SkillSlot) -> Unit,
-    onTransform: () -> Unit
+    onTransform: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         FGATitle(
-            stringResource(R.string.skill_maker_target_header)
+            stringResource(R.string.skill_maker_target_header),
         )
 
         Box(
             modifier = Modifier
                 .weight(2f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.Center)
+                    .align(Alignment.Center),
             ) {
                 TargetButton(
                     onClick = { onSkillTarget(ServantTarget.A) },
                     color = colorResource(R.color.colorServant1),
-                    text = stringResource(R.string.skill_maker_target_servant, 1)
+                    text = stringResource(R.string.skill_maker_target_servant, 1),
                 )
 
                 TargetButton(
                     onClick = { onSkillTarget(ServantTarget.B) },
                     color = colorResource(R.color.colorServant2),
-                    text = stringResource(R.string.skill_maker_target_servant, 2)
+                    text = stringResource(R.string.skill_maker_target_servant, 2),
                 )
 
                 TargetButton(
                     onClick = { onSkillTarget(ServantTarget.C) },
                     color = colorResource(R.color.colorServant3),
-                    text = stringResource(R.string.skill_maker_target_servant, 3)
+                    text = stringResource(R.string.skill_maker_target_servant, 3),
                 )
             }
         }
@@ -115,19 +115,18 @@ fun SkillMakerTarget(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Button(
                 onClick = { onSkillTarget(null) },
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
                     .padding(bottom = 4.dp)
-                    .align(Alignment.TopCenter)
+                    .align(Alignment.TopCenter),
             ) {
                 Text(stringResource(R.string.skill_maker_target_none))
             }
         }
-
 
         val state = rememberLazyListState()
 
@@ -155,20 +154,20 @@ fun SkillMakerTarget(
 
         Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Column {
                 if (slot != null) {
                     Row(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .fillMaxWidth(),
                     ) {
                         Text(
                             stringResource(R.string.skill_maker_special_targets_warning).uppercase(),
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.Center,
-                            textDecoration = TextDecoration.Underline
+                            textDecoration = TextDecoration.Underline,
                         )
                     }
 
@@ -176,7 +175,7 @@ fun SkillMakerTarget(
                         state = state,
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .fillMaxWidth(),
                     ) {
                         if (slot == SkillSlot.Third) {
                             item {
@@ -185,7 +184,7 @@ fun SkillMakerTarget(
                                     text = stringResource(R.string.skill_maker_change_np_type_2),
                                     hint = stringResource(R.string.skill_maker_change_np_type_2_hint),
                                     image = R.drawable.skill_maker_np_type_2,
-                                    servants = changeNp2TypeSlot3Text()
+                                    servants = changeNp2TypeSlot3Text(),
                                 )
                             }
                         }
@@ -197,7 +196,7 @@ fun SkillMakerTarget(
                                     text = stringResource(R.string.skill_maker_change_np_type_3),
                                     hint = stringResource(R.string.skill_maker_change_np_type_3_hint),
                                     image = R.drawable.skill_maker_np_type_3,
-                                    servants = changeNp3TypeSlot2Text()
+                                    servants = changeNp3TypeSlot2Text(),
                                 )
                             }
                         }
@@ -214,7 +213,7 @@ fun SkillMakerTarget(
                                     SkillSlot.First -> choice2Slot1Text()
                                     SkillSlot.Second -> choice2Slot2Text()
                                     else -> choice2Slot3Text()
-                                }
+                                },
                             )
                         }
 
@@ -230,7 +229,7 @@ fun SkillMakerTarget(
                                     servants = when (slot) {
                                         SkillSlot.First -> choice3Slot1Text()
                                         else -> choice3Slot3Text()
-                                    }
+                                    },
                                 )
                             }
                         }
@@ -241,7 +240,7 @@ fun SkillMakerTarget(
                                     text = stringResource(R.string.skill_maker_transform),
                                     hint = stringResource(R.string.skill_maker_transform_hint),
                                     image = R.drawable.skill_maker_transform,
-                                    servants = transformSlot3Text()
+                                    servants = transformSlot3Text(),
                                 )
                             }
                         }
@@ -266,12 +265,12 @@ fun SkillMakerTarget(
                     },
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 ) {
                     Icon(
                         imageVector = Icons.Default.KeyboardDoubleArrowLeft,
-                        contentDescription = "Go to the first item"
+                        contentDescription = "Go to the first item",
                     )
                 }
             }
@@ -290,12 +289,12 @@ fun SkillMakerTarget(
                     },
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 ) {
                     Icon(
                         imageVector = Icons.Default.KeyboardDoubleArrowRight,
-                        contentDescription = "Go to the last item"
+                        contentDescription = "Go to the last item",
                     )
                 }
             }
@@ -304,13 +303,7 @@ fun SkillMakerTarget(
 }
 
 @Composable
-private fun ButtonWithHint(
-    onClick: () -> Unit,
-    text: String,
-    hint: String,
-    image: Int,
-    servants: String
-) {
+private fun ButtonWithHint(onClick: () -> Unit, text: String, hint: String, image: Int, servants: String) {
     val dialog = FgaDialog()
 
     dialog.build(
@@ -319,24 +312,24 @@ private fun ButtonWithHint(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
         ) {
             Text(
                 text = hint.uppercase(),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             ) {
                 Text(
-                    servants
+                    servants,
                 )
 
                 AsyncImage(
@@ -346,7 +339,7 @@ private fun ButtonWithHint(
                     modifier = Modifier
                         .padding(4.dp)
                         .weight(1f)
-                        .fillMaxHeight(0.7f)
+                        .fillMaxHeight(0.7f),
                 )
             }
         }
@@ -356,37 +349,34 @@ private fun ButtonWithHint(
             showCancel = false,
             onSubmit = {
                 dialog.hide()
-            }
+            },
         )
-
     }
-
 
     Row(
         horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Button(
             onClick = onClick,
-            contentPadding = PaddingValues(7.dp)
+            contentPadding = PaddingValues(7.dp),
         ) {
             Text(
-                text = text
+                text = text,
             )
         }
 
         IconButton(
             onClick = {
                 dialog.show()
-            }
+            },
         ) {
             Icon(
                 imageVector = Icons.Default.Info,
-                contentDescription = "Info"
+                contentDescription = "Info",
             )
         }
     }
-
 }
 
 @Composable
@@ -407,9 +397,7 @@ fun TestSkillMakerTargetSlot3() = TestSkillMaker(slot = SkillSlot.Third)
 fun TestSkillMakerNoSlot() = TestSkillMaker(slot = null)
 
 @Composable
-private fun TestSkillMaker(
-    slot: SkillSlot?
-) {
+private fun TestSkillMaker(slot: SkillSlot?) {
     FGATheme {
         SkillMakerTarget(
             slot = slot,
@@ -418,7 +406,7 @@ private fun TestSkillMaker(
             onNpType3 = {},
             onChoice2 = {},
             onTransform = {},
-            onChoice3 = {}
+            onChoice3 = {},
         )
     }
 }

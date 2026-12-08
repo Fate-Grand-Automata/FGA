@@ -12,7 +12,7 @@ class FineTuneItem(
     val valueRange: IntRange = 0..100,
     val step: Int = 1,
     val valueRepresentation: (Int) -> String = { it.toString() },
-    @param:StringRes val hint: Int
+    @param:StringRes val hint: Int,
 ) {
     fun reset() {
         pref.resetToDefault()
@@ -24,9 +24,8 @@ class FineTuneItem(
      * Anchored on zero rather than on the range start, so a range that doesn't begin on a multiple
      * still yields round numbers.
      */
-    fun snapToStep(raw: Float) =
-        ((raw / step).roundToInt() * step)
-            .coerceIn(valueRange.first, valueRange.last)
+    fun snapToStep(raw: Float) = ((raw / step).roundToInt() * step)
+        .coerceIn(valueRange.first, valueRange.last)
 
     /**
      * Moves an explicitly stored value onto a position the slider can actually show.
@@ -42,7 +41,4 @@ class FineTuneItem(
     }
 }
 
-class FineTuneGroup(
-    @param:StringRes val name: Int,
-    val items: List<FineTuneItem>
-)
+class FineTuneGroup(@param:StringRes val name: Int, val items: List<FineTuneItem>)

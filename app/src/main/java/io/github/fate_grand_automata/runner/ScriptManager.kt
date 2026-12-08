@@ -40,8 +40,8 @@ import io.github.fate_grand_automata.util.ImageLoader
 import io.github.fate_grand_automata.util.KnownException
 import io.github.fate_grand_automata.util.ScriptMessages
 import io.github.fate_grand_automata.util.ScriptState
-import io.github.fate_grand_automata.util.displayMessage
 import io.github.fate_grand_automata.util.StorageProvider
+import io.github.fate_grand_automata.util.displayMessage
 import io.github.fate_grand_automata.util.messageAndStackTrace
 import io.github.fate_grand_automata.util.set
 import io.github.fate_grand_automata.util.showOverlayDialog
@@ -73,7 +73,7 @@ class ScriptManager @Inject constructor(
     private val clipboardManager: ClipboardManager,
     private val messageBox: ScriptRunnerMessageBox,
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
-    private val launcherResponseHandler: ScriptLauncherResponseHandler
+    private val launcherResponseHandler: ScriptLauncherResponseHandler,
 ) {
     var scriptState: ScriptState = ScriptState.Stopped
         private set
@@ -92,57 +92,51 @@ class ScriptManager @Inject constructor(
         }
     }
 
-    private suspend fun showBattleExit(
-        context: Context,
-        exception: AutoBattle.ExitException
-    ) = showExitDialog(context) { onClose ->
-        BattleExit(
-            exception = exception,
-            prefs = preferences,
-            prefsCore = prefsCore,
-            onClose = onClose,
-            onCopy = {
-                clipboardManager.set(context, exception)
-            }
-        )
-    }
+    private suspend fun showBattleExit(context: Context, exception: AutoBattle.ExitException) =
+        showExitDialog(context) { onClose ->
+            BattleExit(
+                exception = exception,
+                prefs = preferences,
+                prefsCore = prefsCore,
+                onClose = onClose,
+                onCopy = {
+                    clipboardManager.set(context, exception)
+                },
+            )
+        }
 
-    private suspend fun showSkillExit(
-        context: Context,
-        exception: AutoSkillUpgrade.ExitException
-    ) = showExitDialog(context) { onClose ->
-        SkillExit(
-            exception = exception,
-            onClose = onClose,
-            onCopy = { clipboardManager.set(context, exception) }
-        )
-    }
+    private suspend fun showSkillExit(context: Context, exception: AutoSkillUpgrade.ExitException) =
+        showExitDialog(context) { onClose ->
+            SkillExit(
+                exception = exception,
+                onClose = onClose,
+                onCopy = { clipboardManager.set(context, exception) },
+            )
+        }
 
     /**
      * Shows [content] in an overlay dialog and suspends until the dialog is dismissed.
      * @param content receives a callback that dismisses the dialog
      */
-    private suspend fun showExitDialog(
-        context: Context,
-        content: @Composable (onClose: () -> Unit) -> Unit
-    ) = withContext(Dispatchers.Main) {
-        suspendCancellableCoroutine<Unit> { continuation ->
-            var dialog: DialogInterface? = null
+    private suspend fun showExitDialog(context: Context, content: @Composable (onClose: () -> Unit) -> Unit) =
+        withContext(Dispatchers.Main) {
+            suspendCancellableCoroutine<Unit> { continuation ->
+                var dialog: DialogInterface? = null
 
-            val composeView = FakedComposeView(context) {
-                content { dialog?.dismiss() }
-            }
+                val composeView = FakedComposeView(context) {
+                    content { dialog?.dismiss() }
+                }
 
-            dialog = showOverlayDialog(context) {
-                setView(composeView.view)
+                dialog = showOverlayDialog(context) {
+                    setView(composeView.view)
 
-                setOnDismissListener {
-                    composeView.close()
-                    continuation.resume(Unit)
+                    setOnDismissListener {
+                        composeView.close()
+                        continuation.resume(Unit)
+                    }
                 }
             }
         }
-    }
 
     private fun onScriptExit(e: Exception) = scope.launch {
         uiStateHolder.uiState = ScriptRunnerUIState.Idle
@@ -174,7 +168,7 @@ class ScriptManager @Inject constructor(
                         val msg = context.getString(R.string.cannot_stop_recording)
                         Timber.e(e, msg)
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(service, "${msg}: ${e.message}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(service, "$msg: ${e.message}", Toast.LENGTH_SHORT).show()
                         }
                     }
 
@@ -214,7 +208,7 @@ class ScriptManager @Inject constructor(
                     is AutoGiftBox.ExitReason.CannotSelectAnyMore -> context.getString(
                         R.string.picked_exp_stacks,
                         reason.pickedStacks,
-                        reason.pickedGoldEmbers
+                        reason.pickedGoldEmbers,
                     )
 
                     AutoGiftBox.ExitReason.NoEmbersFound -> context.getString(R.string.no_embers_found)
@@ -243,6 +237,7 @@ class ScriptManager @Inject constructor(
 
                 showBattleExit(service, e)
             }
+
             is AutoServantLevel.ExitException -> {
                 val msg = when (val reason = e.reason) {
                     AutoServantLevel.ExitReason.NoServantSelected ->
@@ -261,6 +256,7 @@ class ScriptManager @Inject constructor(
 
                     AutoServantLevel.ExitReason.RedirectAscension ->
                         context.getString(R.string.servant_enhancement_redirect_ascension_success)
+
                     AutoServantLevel.ExitReason.RedirectGrail ->
                         context.getString(R.string.servant_enhancement_redirect_grail_success)
 
@@ -284,7 +280,9 @@ class ScriptManager @Inject constructor(
 
             is AutoCEBomb.ExitException -> {
                 val msg = when (e.reason) {
-                    AutoCEBomb.ExitReason.NoSuitableTargetCEFound -> context.getString(R.string.error_no_suitable_target_ce_found)
+                    AutoCEBomb.ExitReason.NoSuitableTargetCEFound -> context.getString(
+                        R.string.error_no_suitable_target_ce_found,
+                    )
                 }
 
                 messages.notify(msg)
@@ -312,20 +310,21 @@ class ScriptManager @Inject constructor(
         uiStateHolder.isPlayButtonEnabled = true
     }
 
-    private fun getEntryPoint(entryPoint: ScriptEntryPoint): EntryPoint =
-        when (preferences.scriptMode) {
-            ScriptModeEnum.Battle -> entryPoint.battle()
-            ScriptModeEnum.FP -> entryPoint.fp()
-            ScriptModeEnum.Lottery -> entryPoint.lottery()
-            ScriptModeEnum.PresentBox -> entryPoint.giftBox()
-            ScriptModeEnum.SupportImageMaker -> entryPoint.supportImageMaker()
-            ScriptModeEnum.CEBomb -> entryPoint.ceBomb()
-            ScriptModeEnum.ServantLevel -> entryPoint.servantLevel()
-            ScriptModeEnum.Skill -> entryPoint.skill()
-        }
+    private fun getEntryPoint(entryPoint: ScriptEntryPoint): EntryPoint = when (preferences.scriptMode) {
+        ScriptModeEnum.Battle -> entryPoint.battle()
+        ScriptModeEnum.FP -> entryPoint.fp()
+        ScriptModeEnum.Lottery -> entryPoint.lottery()
+        ScriptModeEnum.PresentBox -> entryPoint.giftBox()
+        ScriptModeEnum.SupportImageMaker -> entryPoint.supportImageMaker()
+        ScriptModeEnum.CEBomb -> entryPoint.ceBomb()
+        ScriptModeEnum.ServantLevel -> entryPoint.servantLevel()
+        ScriptModeEnum.Skill -> entryPoint.skill()
+    }
 
     enum class PauseAction {
-        Pause, Resume, Toggle
+        Pause,
+        Resume,
+        Toggle,
     }
 
     fun pause(action: PauseAction): Boolean {
@@ -385,11 +384,7 @@ class ScriptManager @Inject constructor(
         return true
     }
 
-    fun startScript(
-        context: Context,
-        screenshotService: ScreenshotService,
-        componentBuilder: ScriptComponentBuilder
-    ) {
+    fun startScript(context: Context, screenshotService: ScreenshotService, componentBuilder: ScriptComponentBuilder) {
         val isGameServerKnown = updateGameServer()
 
         if (scriptState !is ScriptState.Stopped) {
@@ -406,8 +401,8 @@ class ScriptManager @Inject constructor(
                         R.string.error_game_server_not_detected,
                         context.getString(R.string.p_more_options),
                         context.getString(R.string.p_script_mode_battle),
-                        context.getString(R.string.p_game_server)
-                    )
+                        context.getString(R.string.p_game_server),
+                    ),
                 )
             }
 
@@ -459,7 +454,7 @@ class ScriptManager @Inject constructor(
                 delay(500.milliseconds)
                 runEntryPoint(
                     screenshotService = screenshotService,
-                    entryPointProvider = { getEntryPoint(hiltEntryPoint) }
+                    entryPointProvider = { getEntryPoint(hiltEntryPoint) },
                 )
             } else {
                 // onScriptExit never runs on this path
@@ -488,12 +483,14 @@ class ScriptManager @Inject constructor(
                 withContext(Dispatchers.Main) {
                     screenshotService.startRecording()
                 }
-            } else null
+            } else {
+                null
+            }
         } catch (e: Exception) {
             val msg = context.getString(R.string.cannot_start_recording)
             Timber.e(e, msg)
             withContext(Dispatchers.Main) {
-                Toast.makeText(service, "${msg}: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(service, "$msg: ${e.message}", Toast.LENGTH_SHORT).show()
             }
 
             null
@@ -516,7 +513,7 @@ class ScriptManager @Inject constructor(
     private suspend fun scriptPicker(
         context: Context,
         detectedMode: ScriptModeEnum,
-        skillUpgradeState: SkillUpgradeState
+        skillUpgradeState: SkillUpgradeState,
     ) = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine<ScriptLauncherResponse> { continuation ->
 
@@ -531,7 +528,7 @@ class ScriptManager @Inject constructor(
                     },
                     prefs = preferences,
                     prefsCore = prefsCore,
-                    skillUpgradeState = skillUpgradeState
+                    skillUpgradeState = skillUpgradeState,
                 )
             }
 

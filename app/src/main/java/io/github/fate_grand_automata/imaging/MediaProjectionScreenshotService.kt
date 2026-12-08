@@ -29,7 +29,7 @@ class MediaProjectionScreenshotService(
     private val imageSize: Size,
     private val screenDensity: Int,
     private val storageProvider: StorageProvider,
-    private val colorManager: ColorManager
+    private val colorManager: ColorManager,
 ) : ScreenshotService {
     private val bufferMat = Mat()
     private val grayscaleMat = Mat()
@@ -69,7 +69,7 @@ class MediaProjectionScreenshotService(
                 // Only the first frame is waited on, so stop posting to the looper after it.
                 reader.setOnImageAvailableListener(null, null)
             },
-            null
+            null,
         )
     }
 
@@ -83,8 +83,13 @@ class MediaProjectionScreenshotService(
         this.registerCallback(mediaProjectionCallback, null)
     }.createVirtualDisplay(
         "ScreenCapture",
-        imageSize.width, imageSize.height, screenDensity,
-        0, imageReader.surface, null, null
+        imageSize.width,
+        imageSize.height,
+        screenDensity,
+        0,
+        imageReader.surface,
+        null,
+        null,
     )
 
     override fun takeScreenshot(): Pattern = synchronized(lock) {

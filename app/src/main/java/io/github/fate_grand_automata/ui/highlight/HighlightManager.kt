@@ -12,9 +12,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @ServiceScoped
-class HighlightManager @Inject constructor(
-    private val prefsCore: PrefsCore
-) {
+class HighlightManager @Inject constructor(private val prefsCore: PrefsCore) {
     private val regionsToHighlight = mutableMapOf<Region, HighlightColor>()
 
     /**

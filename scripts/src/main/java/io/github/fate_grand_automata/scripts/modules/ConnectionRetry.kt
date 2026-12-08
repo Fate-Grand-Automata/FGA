@@ -7,11 +7,8 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
 @ScriptScope
-class ConnectionRetry @Inject constructor(
-    api: IFgoAutomataApi
-) : IFgoAutomataApi by api {
-    fun needsToRetry() =
-        images[Images.Retry] in locations.retryRegion
+class ConnectionRetry @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
+    fun needsToRetry() = images[Images.Retry] in locations.retryRegion
 
     fun retry() {
         locations.retryRegion.click()

@@ -14,7 +14,7 @@ import kotlin.test.Test
 class SupportNameResourcesTest {
     private val supportAssets = File(
         System.getProperty("fga.supportAssets")
-            ?: error("fga.supportAssets is set by app/build.gradle.kts")
+            ?: error("fga.supportAssets is set by app/build.gradle.kts"),
     )
 
     private val servantAssets = supportAssets.resolve("servant")
@@ -43,7 +43,7 @@ class SupportNameResourcesTest {
     fun `every servant asset has a localized name`() {
         assertThat(
             servantAssets - SupportNameResources.servantNameResIds.keys,
-            "servant folders missing from SupportNameResources, which would display untranslated"
+            "servant folders missing from SupportNameResources, which would display untranslated",
         ).isEmpty()
     }
 
@@ -51,7 +51,7 @@ class SupportNameResourcesTest {
     fun `every localized servant name has an asset`() {
         assertThat(
             SupportNameResources.servantNameResIds.keys - servantAssets,
-            "servants mapped in SupportNameResources with no matching asset folder"
+            "servants mapped in SupportNameResources with no matching asset folder",
         ).isEmpty()
     }
 
@@ -59,7 +59,7 @@ class SupportNameResourcesTest {
     fun `every CE asset has a localized name`() {
         assertThat(
             ceAssets - SupportNameResources.ceNameResIds.keys,
-            "CE images missing from SupportNameResources, which would display untranslated"
+            "CE images missing from SupportNameResources, which would display untranslated",
         ).isEmpty()
     }
 
@@ -67,7 +67,7 @@ class SupportNameResourcesTest {
     fun `every localized CE name has an asset`() {
         assertThat(
             SupportNameResources.ceNameResIds.keys - ceAssets,
-            "CEs mapped in SupportNameResources with no matching asset image"
+            "CEs mapped in SupportNameResources with no matching asset image",
         ).isEmpty()
     }
 }

@@ -18,10 +18,9 @@ import kotlin.collections.mapValues
 import kotlin.time.Duration.Companion.milliseconds
 
 @ScriptScope
-class ServantTracker @Inject constructor(
-    api: IFgoAutomataApi,
-    private val battleConfig: IBattleConfig
-) : IFgoAutomataApi by api, AutoCloseable {
+class ServantTracker @Inject constructor(api: IFgoAutomataApi, private val battleConfig: IBattleConfig) :
+    IFgoAutomataApi by api,
+    AutoCloseable {
 
     private val servantQueue = mutableListOf<TeamSlot>()
     private val _deployed = mutableMapOf<FieldSlot, TeamSlot>()
@@ -51,7 +50,7 @@ class ServantTracker @Inject constructor(
     fun nextRun() {
         servantQueue.clear()
         servantQueue.addAll(
-            listOf(TeamSlot.D, TeamSlot.E, TeamSlot.F)
+            listOf(TeamSlot.D, TeamSlot.E, TeamSlot.F),
         )
 
         _deployed.clear()
@@ -59,8 +58,8 @@ class ServantTracker @Inject constructor(
             mapOf(
                 FieldSlot.A to TeamSlot.A,
                 FieldSlot.B to TeamSlot.B,
-                FieldSlot.C to TeamSlot.C
-            )
+                FieldSlot.C to TeamSlot.C,
+            ),
         )
 
         // Every run starts with all Servants in the form they entered the field in
@@ -73,10 +72,7 @@ class ServantTracker @Inject constructor(
         nextRun()
     }
 
-    data class TeamSlotData(
-        val checkImage: MutableList<Pattern>,
-        val skills: List<Pattern>
-    ) : AutoCloseable {
+    data class TeamSlotData(val checkImage: MutableList<Pattern>, val skills: List<Pattern>) : AutoCloseable {
         override fun close() {
             checkImage.forEach { it.close() }
             skills.forEach { it.close() }
@@ -97,12 +93,10 @@ class ServantTracker @Inject constructor(
     fun getNpCardType(teamSlot: TeamSlot): CardTypeEnum =
         changedNpCardTypes[teamSlot] ?: formNpCardType(teamSlot) ?: CardTypeEnum.Unknown
 
-    private fun formNpCardType(teamSlot: TeamSlot): CardTypeEnum? =
-        formNpCardTypes(teamSlot)[teamSlot]
+    private fun formNpCardType(teamSlot: TeamSlot): CardTypeEnum? = formNpCardTypes(teamSlot)[teamSlot]
 
     private fun formNpCardTypes(teamSlot: TeamSlot) =
         if (teamSlot in transformedServants) transformedNpCardTypes else npCardTypes
-
 
     override fun close() {
         checkImages.values.forEach { it.close() }
@@ -110,13 +104,12 @@ class ServantTracker @Inject constructor(
         checkImages.clear()
     }
 
-
     private fun init(teamSlot: TeamSlot, slot: FieldSlot) {
         messages.log(
             ScriptLog.ServantEnteredSlot(
                 servant = teamSlot,
-                slot = slot
-            )
+                slot = slot,
+            ),
         )
 
         var isSupport = false
@@ -128,12 +121,12 @@ class ServantTracker @Inject constructor(
                 checkImages[teamSlot] = TeamSlotData(
                     checkImage = mutableListOf(
                         locations.battle.servantChangeCheckRegion(slot)
-                            .getPattern("Servant $teamSlot")
+                            .getPattern("Servant $teamSlot"),
                     ),
                     skills = slot.skills().mapIndexed { index, it ->
                         locations.battle.imageRegion(it)
                             .getPattern("Servant $teamSlot S${index + 1}")
-                    }
+                    },
                 )
             }
         }
@@ -189,12 +182,13 @@ class ServantTracker @Inject constructor(
      * @return The NP type shown in the details dialog, or null if nothing was captured or no type matched.
      */
     private fun initFaceCard(teamSlot: TeamSlot, slot: FieldSlot, addAnotherImage: Boolean = false): CardTypeEnum? {
-        if (prefs.skipServantFaceCardCheck || (!addAnotherImage && teamSlot in faceCardImages))
+        if (prefs.skipServantFaceCardCheck || (!addAnotherImage && teamSlot in faceCardImages)) {
             return null
+        }
 
         val (image, npImage) = readDetailsDialog(slot) {
             locations.battle.servantDetailsFaceCardRegion.getPattern("Face $teamSlot") to
-                    locations.battle.servantNpCardTypeRegion.getPattern("NP type $teamSlot")
+                locations.battle.servantNpCardTypeRegion.getPattern("NP type $teamSlot")
         }
 
         faceCardImages.getOrPut(teamSlot) { mutableListOf() }
@@ -244,9 +238,13 @@ class ServantTracker @Inject constructor(
                 val type = locations.battle.servantNpCardTypeRegion.getPattern("NP type $teamSlot")
                     .use { detectNpCardType(teamSlot, it) }
                 // Read the small banner digit on the same frame only if the splash was unreadable.
-                val turns = if (type == null) parseNpChangeTurns(
-                    locations.battle.servantNpChangeTurnsRegion.detectText(upscale = true)
-                ) else null
+                val turns = if (type == null) {
+                    parseNpChangeTurns(
+                        locations.battle.servantNpChangeTurnsRegion.detectText(upscale = true),
+                    )
+                } else {
+                    null
+                }
                 type to turns
             }
         }
@@ -327,8 +325,8 @@ class ServantTracker @Inject constructor(
                 messages.log(
                     ScriptLog.ServantEnteredSlot(
                         servant = TeamSlot.Unknown,
-                        slot = slot
-                    )
+                        slot = slot,
+                    ),
                 )
             }
         }
@@ -417,8 +415,8 @@ class ServantTracker @Inject constructor(
                 ScriptLog.CardsBelongToServant(
                     cards,
                     servant,
-                    isSupport = servant == supportSlot
-                )
+                    isSupport = servant == supportSlot,
+                ),
             )
         }
 
@@ -496,12 +494,10 @@ class ServantTracker @Inject constructor(
      * Checks if the given [slot] is a Support Servant. Will always return `false` if "Treat Support like own Servant" is enabled.
      */
     private fun isSupport(slot: FieldSlot) = !prefs.treatSupportLikeOwnServant &&
-            images[Images.ServantCheckSupport] in locations.battle.servantChangeSupportCheckRegion(slot)
+        images[Images.ServantCheckSupport] in locations.battle.servantChangeSupportCheckRegion(slot)
 
-    fun TeamSlot.toFieldSlot(): FieldSlot? {
-        return deployed
-            .entries
-            .firstOrNull { (_, teamSlot) -> teamSlot == this }
-            ?.key
-    }
+    fun TeamSlot.toFieldSlot(): FieldSlot? = deployed
+        .entries
+        .firstOrNull { (_, teamSlot) -> teamSlot == this }
+        ?.key
 }

@@ -24,7 +24,7 @@ object BraveChainHandler {
 
         // Prefer readable cards when there is a choice, and keep stunned cards at the end of the hand.
         val orderedCards = cards.sortedWith(
-            compareBy<ParsedCard> { it.isStunned }.thenBy { it.type == CardTypeEnum.Unknown }
+            compareBy<ParsedCard> { it.isStunned }.thenBy { it.type == CardTypeEnum.Unknown },
         )
         // A Brave Chain only needs the Servant's slot. Count every selectable card with a known slot,
         // including unreadable colors, and let the shared count include a single NP by its slot.
@@ -48,15 +48,17 @@ object BraveChainHandler {
         return braveCards + remainingCards
     }
 
-    private fun isBraveChainAllowed (
+    private fun isBraveChainAllowed(
         braveChainEnum: BraveChainEnum,
         npUsage: NPUsage = NPUsage.none,
-        cardsPerFieldSlotMap: Map<FieldSlot, Int>
+        cardsPerFieldSlotMap: Map<FieldSlot, Int>,
     ): Boolean {
         if (
-            braveChainEnum == BraveChainEnum.Avoid
-            || cardsPerFieldSlotMap.values.isEmpty()
-        ) return false
+            braveChainEnum == BraveChainEnum.Avoid ||
+            cardsPerFieldSlotMap.values.isEmpty()
+        ) {
+            return false
+        }
 
         if (npUsage.nps.size == 1) {
             // Permit brave chain with NP only
@@ -71,5 +73,4 @@ object BraveChainHandler {
 
         return highestTotalCardCount >= 3
     }
-
 }

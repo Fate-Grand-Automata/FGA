@@ -158,7 +158,6 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.DivineLens -> R.string.mat_divine_lens
         MaterialEnum.HolyWaterOfDestiny -> R.string.mat_holy_water_of_destiny
         MaterialEnum.ReliquaryOfDepartedSoul -> R.string.mat_reliquary_of_departed_soul
-
         MaterialEnum.MonumentSaber -> R.string.mat_monument_saber
         MaterialEnum.MonumentArcher -> R.string.mat_monument_archer
         MaterialEnum.MonumentLancer -> R.string.mat_monument_lancer
@@ -166,7 +165,6 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.MonumentCaster -> R.string.mat_monument_caster
         MaterialEnum.MonumentAssassin -> R.string.mat_monument_asssassin
         MaterialEnum.MonumentBerserker -> R.string.mat_monument_berserker
-
         MaterialEnum.PieceSaber -> R.string.mat_piece_saber
         MaterialEnum.PieceArcher -> R.string.mat_piece_archer
         MaterialEnum.PieceLancer -> R.string.mat_piece_lancer
@@ -174,7 +172,6 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.PieceCaster -> R.string.mat_piece_caster
         MaterialEnum.PieceAssassin -> R.string.mat_piece_asssassin
         MaterialEnum.PieceBerserker -> R.string.mat_piece_berserker
-
         MaterialEnum.SkillGoldSaber -> R.string.mat_skill_gold_saber
         MaterialEnum.SkillGoldArcher -> R.string.mat_skill_gold_archer
         MaterialEnum.SkillGoldLancer -> R.string.mat_skill_gold_lancer
@@ -182,7 +179,6 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.SkillGoldCaster -> R.string.mat_skill_gold_caster
         MaterialEnum.SkillGoldAssassin -> R.string.mat_skill_gold_asssassin
         MaterialEnum.SkillGoldBerserker -> R.string.mat_skill_gold_berserker
-
         MaterialEnum.SkillRedSaber -> R.string.mat_skill_red_saber
         MaterialEnum.SkillRedArcher -> R.string.mat_skill_red_archer
         MaterialEnum.SkillRedLancer -> R.string.mat_skill_red_lancer
@@ -190,7 +186,6 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.SkillRedCaster -> R.string.mat_skill_red_caster
         MaterialEnum.SkillRedAssassin -> R.string.mat_skill_red_asssassin
         MaterialEnum.SkillRedBerserker -> R.string.mat_skill_red_berserker
-
         MaterialEnum.SkillBlueSaber -> R.string.mat_skill_blue_saber
         MaterialEnum.SkillBlueArcher -> R.string.mat_skill_blue_archer
         MaterialEnum.SkillBlueLancer -> R.string.mat_skill_blue_lancer

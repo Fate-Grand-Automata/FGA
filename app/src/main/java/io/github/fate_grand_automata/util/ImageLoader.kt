@@ -22,7 +22,7 @@ class ImageLoader @Inject constructor(
     val storageProvider: IStorageProvider,
     val prefs: IPreferences,
     @param:ApplicationContext val context: Context,
-    private val colorManager: ColorManager
+    private val colorManager: ColorManager,
 ) : IImageLoader {
     private fun createPattern(gameServer: GameServer, FileName: String): Pattern {
         val gameServerPath = gameServer.simple
@@ -33,9 +33,11 @@ class ImageLoader @Inject constructor(
         // load image from En by default or from current game server if a custom image exists
         val gameServerWithImage = if (assets.list(gameServerPath)?.contains(FileName) == true) {
             gameServerPath
-        } else GameServers.default.simple
+        } else {
+            GameServers.default.simple
+        }
 
-        val inputStream = assets.open("$gameServerWithImage/${FileName}")
+        val inputStream = assets.open("$gameServerWithImage/$FileName")
 
         inputStream.use {
             return DroidCvPattern(it, colorManager.isColor, filePath)
@@ -69,9 +71,8 @@ class ImageLoader @Inject constructor(
     /**
      * When image is not available for the current server, use the image from NA server.
      */
-    private fun loadPatternWithFallback(path: String, gameServer: GameServer?): Pattern {
-        return createPattern(gameServer ?: currentGameServer, path)
-    }
+    private fun loadPatternWithFallback(path: String, gameServer: GameServer?): Pattern =
+        createPattern(gameServer ?: currentGameServer, path)
 
     override fun clearImageCache() = synchronized(regionCachedPatterns) {
         for (pattern in regionCachedPatterns.values) {
@@ -105,22 +106,22 @@ class ImageLoader @Inject constructor(
         }
     }
 
-    override fun loadSupportPattern(kind: SupportImageKind, name: String): List<Pattern> = synchronized(supportCachedPatterns) {
-        return supportCachedPatterns.getOrPut(key("$kind:$name")) {
-            fileLoader(kind, name)
+    override fun loadSupportPattern(kind: SupportImageKind, name: String): List<Pattern> =
+        synchronized(supportCachedPatterns) {
+            return supportCachedPatterns.getOrPut(key("$kind:$name")) {
+                fileLoader(kind, name)
+            }
         }
-    }
 
-    override fun loadMaterial(material: MaterialEnum) =
-        regionCachedPatterns.getOrPut(key("materials/$material")) {
-            DroidCvPattern(
-                Utils.loadResource(context, material.drawable, Imgcodecs.IMREAD_GRAYSCALE),
-                tag = "MAT:$material"
-            )
-        }
+    override fun loadMaterial(material: MaterialEnum) = regionCachedPatterns.getOrPut(key("materials/$material")) {
+        DroidCvPattern(
+            Utils.loadResource(context, material.drawable, Imgcodecs.IMREAD_GRAYSCALE),
+            tag = "MAT:$material",
+        )
+    }
 }
 
-class SupportImageNotFoundException(kind: SupportImageKind, name: String) : 
+class SupportImageNotFoundException(kind: SupportImageKind, name: String) :
     Exception("Support image not found for kind: $kind, name: $name")
 
 val MaterialEnum.drawable
@@ -139,7 +140,6 @@ val MaterialEnum.drawable
         MaterialEnum.UnforgettableAshes -> R.drawable.mat_ashes
         MaterialEnum.ObsidianEdge -> R.drawable.mat_obsidian_edge
         MaterialEnum.VestigeOfMadness -> R.drawable.mat_vestige
-
         MaterialEnum.Seed -> R.drawable.mat_seed
         MaterialEnum.GhostLantern -> R.drawable.mat_ghost_lantern
         MaterialEnum.OctupletCrystal -> R.drawable.mat_octuplet_crystal
@@ -167,7 +167,6 @@ val MaterialEnum.drawable
         MaterialEnum.UniversalCube -> R.drawable.mat_universal_cube
         MaterialEnum.DivineLens -> R.drawable.mat_divine_lens
         MaterialEnum.HolyWaterOfDestiny -> R.drawable.mat_holy_water_of_destiny
-
         MaterialEnum.Claw -> R.drawable.mat_claw
         MaterialEnum.Heart -> R.drawable.mat_heart
         MaterialEnum.DragonScale -> R.drawable.mat_scale
@@ -189,7 +188,6 @@ val MaterialEnum.drawable
         MaterialEnum.GoldenCauldron -> R.drawable.mat_golden_cauldron
         MaterialEnum.MoonlightNucleus -> R.drawable.mat_moonlight_nucleus
         MaterialEnum.ReliquaryOfDepartedSoul -> R.drawable.mat_reliquary
-
         MaterialEnum.MonumentSaber -> R.drawable.mat_monument_saber
         MaterialEnum.MonumentArcher -> R.drawable.mat_monument_archer
         MaterialEnum.MonumentLancer -> R.drawable.mat_monument_lancer
@@ -197,7 +195,6 @@ val MaterialEnum.drawable
         MaterialEnum.MonumentCaster -> R.drawable.mat_monument_caster
         MaterialEnum.MonumentAssassin -> R.drawable.mat_monument_assassin
         MaterialEnum.MonumentBerserker -> R.drawable.mat_monument_berserker
-
         MaterialEnum.PieceSaber -> R.drawable.mat_piece_saber
         MaterialEnum.PieceArcher -> R.drawable.mat_piece_archer
         MaterialEnum.PieceLancer -> R.drawable.mat_piece_lancer
@@ -205,7 +202,6 @@ val MaterialEnum.drawable
         MaterialEnum.PieceCaster -> R.drawable.mat_piece_caster
         MaterialEnum.PieceAssassin -> R.drawable.mat_piece_assassin
         MaterialEnum.PieceBerserker -> R.drawable.mat_piece_berserker
-
         MaterialEnum.SkillGoldSaber -> R.drawable.mat_skill_gold_saber
         MaterialEnum.SkillGoldArcher -> R.drawable.mat_skill_gold_archer
         MaterialEnum.SkillGoldLancer -> R.drawable.mat_skill_gold_lancer
@@ -213,7 +209,6 @@ val MaterialEnum.drawable
         MaterialEnum.SkillGoldCaster -> R.drawable.mat_skill_gold_caster
         MaterialEnum.SkillGoldAssassin -> R.drawable.mat_skill_gold_assassin
         MaterialEnum.SkillGoldBerserker -> R.drawable.mat_skill_gold_berserker
-
         MaterialEnum.SkillRedSaber -> R.drawable.mat_skill_red_saber
         MaterialEnum.SkillRedArcher -> R.drawable.mat_skill_red_archer
         MaterialEnum.SkillRedLancer -> R.drawable.mat_skill_red_lancer
@@ -221,7 +216,6 @@ val MaterialEnum.drawable
         MaterialEnum.SkillRedCaster -> R.drawable.mat_skill_red_caster
         MaterialEnum.SkillRedAssassin -> R.drawable.mat_skill_red_assassin
         MaterialEnum.SkillRedBerserker -> R.drawable.mat_skill_red_berserker
-
         MaterialEnum.SkillBlueSaber -> R.drawable.mat_skill_blue_saber
         MaterialEnum.SkillBlueArcher -> R.drawable.mat_skill_blue_archer
         MaterialEnum.SkillBlueLancer -> R.drawable.mat_skill_blue_lancer

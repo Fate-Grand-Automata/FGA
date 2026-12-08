@@ -95,9 +95,12 @@ fun Modifier.scrollbar(
                 targetValue = if (scrolling) visibleAlpha else hiddenAlpha,
                 animationSpec = tween(
                     delayMillis = if (scrolling) 0 else fadeOutAnimationDelayMs,
-                    durationMillis = if (scrolling) fadeInAnimationDurationMs
-                    else fadeOutAnimationDurationMs
-                )
+                    durationMillis = if (scrolling) {
+                        fadeInAnimationDurationMs
+                    } else {
+                        fadeOutAnimationDurationMs
+                    },
+                ),
             )
         }
     }
@@ -149,10 +152,13 @@ fun Modifier.scrollbar(
                     when {
                         // When the scrollbar is horizontal and aligned to the bottom:
                         horizontal && alignEnd -> Offset(padding.toPx(), size.height - thickness.toPx())
+
                         // When the scrollbar is horizontal and aligned to the top:
                         horizontal && !alignEnd -> Offset(padding.toPx(), 0f)
+
                         // When the scrollbar is vertical and aligned to the end:
                         alignEnd -> Offset(size.width - thickness.toPx(), padding.toPx())
+
                         // When the scrollbar is vertical and aligned to the start:
                         else -> Offset(0f, padding.toPx())
                     },
@@ -173,10 +179,13 @@ fun Modifier.scrollbar(
                     when {
                         // When the scrollbar is horizontal and aligned to the bottom:
                         horizontal && alignEnd -> Offset(knobPosition, size.height - thickness.toPx())
+
                         // When the scrollbar is horizontal and aligned to the top:
                         horizontal && !alignEnd -> Offset(knobPosition, 0f)
+
                         // When the scrollbar is vertical and aligned to the end:
                         alignEnd -> Offset(size.width - thickness.toPx(), knobPosition)
+
                         // When the scrollbar is vertical and aligned to the start:
                         else -> Offset(0f, knobPosition)
                     },

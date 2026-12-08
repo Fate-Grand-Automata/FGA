@@ -22,7 +22,7 @@ class ChainPriorityPerWaveTest {
             ChainPriorityItem(Buster, isEnabled = false),
             ChainPriorityItem(Arts),
             ChainPriorityItem(Quick),
-            ChainPriorityItem(Avoid, isEnabled = false)
+            ChainPriorityItem(Avoid, isEnabled = false),
         )
         assertThat(priority.enabledAtWave(0)).containsExactly(Mighty, Arts, Quick)
     }

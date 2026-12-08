@@ -11,11 +11,7 @@ import io.github.fate_grand_automata.SupportImageKind
 import io.github.fate_grand_automata.util.StorageProvider
 import java.io.File
 
-class SupportImgEntry(
-    val imgPath: File,
-    val kind: SupportImageKind,
-    val frame: View,
-) {
+class SupportImgEntry(val imgPath: File, val kind: SupportImageKind, val frame: View) {
     val checkBox: CheckBox = frame.findViewById(R.id.support_img_check)
     val imgView: ImageView = frame.findViewById(R.id.support_img)
     val textBox: EditText = frame.findViewById(R.id.support_img_txt)
