@@ -5,9 +5,9 @@ import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
+import io.github.fate_grand_automata.scripts.modules.MAX_SKILL_LEVEL
 import io.github.fate_grand_automata.scripts.modules.SkillLevel
 import io.github.fate_grand_automata.scripts.modules.SkillLevelReader
-import io.github.fate_grand_automata.scripts.modules.MAX_SKILL_LEVEL
 import io.github.lib_automata.EntryPoint
 import io.github.lib_automata.ExitManager
 import io.github.lib_automata.ScriptAbortException
@@ -37,8 +37,9 @@ class AutoSkillUpgrade @Inject constructor(
     private val skillLevelReader: SkillLevelReader,
     state: SkillUpgradeState,
     exitManager: ExitManager,
-    api: IFgoAutomataApi
-) : EntryPoint(exitManager), IFgoAutomataApi by api {
+    api: IFgoAutomataApi,
+) : EntryPoint(exitManager),
+    IFgoAutomataApi by api {
 
     sealed class ExitReason(val cause: Exception? = null) {
         data object Done : ExitReason()
@@ -68,7 +69,7 @@ class AutoSkillUpgrade @Inject constructor(
         OutOfQP,
 
         /** The run ended before this skill was finished, e.g. QP ran out on an earlier skill. */
-        NotFinished
+        NotFinished,
     }
 
     /**
@@ -77,12 +78,7 @@ class AutoSkillUpgrade @Inject constructor(
      * @param startLevel null if the skill is locked or its level couldn't be read
      * @param endLevel the last level read from the screen, null if [startLevel] is
      */
-    data class Summary(
-        val startLevel: Int?,
-        val endLevel: Int?,
-        val targetLevel: Int,
-        val result: SkillResult
-    )
+    data class Summary(val startLevel: Int?, val endLevel: Int?, val targetLevel: Int, val result: SkillResult)
 
     /**
      * Thrown at the end of every run, with why it ended and what happened to each skill.
@@ -103,7 +99,7 @@ class AutoSkillUpgrade @Inject constructor(
             startLevel = startLevel,
             endLevel = startLevel,
             targetLevel = target,
-            result = initialResult(current, target)
+            result = initialResult(current, target),
         )
     }.toMutableList()
 
@@ -127,7 +123,9 @@ class AutoSkillUpgrade @Inject constructor(
      */
     private fun initialResult(current: SkillLevel, target: Int) = when (current) {
         SkillLevel.Locked -> SkillResult.Locked
+
         SkillLevel.Unreadable -> SkillResult.Unreadable
+
         is SkillLevel.Known -> when {
             current.level >= MAX_SKILL_LEVEL -> SkillResult.AlreadyMaxed
             target <= current.level -> SkillResult.NotSelected
@@ -149,7 +147,7 @@ class AutoSkillUpgrade @Inject constructor(
             val result = upgradeSkill(
                 skillNumber = index + 1,
                 startLevel = summary.startLevel,
-                targetLevel = summary.targetLevel
+                targetLevel = summary.targetLevel,
             )
             // upgradeSkill() updates endLevel, so this must not copy the Summary read before it
             summaries[index] = summaries[index].copy(result = result)
@@ -173,24 +171,24 @@ class AutoSkillUpgrade @Inject constructor(
          *
          * @param level null if OCR couldn't read it, e.g. during the level-up animation
          */
-        data class SkillMenu(
-            val level: Int?,
-            val isOutOfMaterials: Boolean,
-            val isOutOfQP: Boolean
-        ) : Screen()
+        data class SkillMenu(val level: Int?, val isOutOfMaterials: Boolean, val isOutOfQP: Boolean) : Screen()
 
         data object Other : Screen()
     }
 
     private fun detectScreen(skillNumber: Int): Screen = when {
         connectionRetry.needsToRetry() -> Screen.ConnectionError
+
         enhancementScreen.isNothingSelected() -> Screen.ServantEmpty
+
         isTemporaryServantWarning() -> Screen.TemporaryServantDialog
+
         enhancementScreen.isOkButtonIn(locations.skill.confirmationDialogRegion) -> Screen.ConfirmationDialog
+
         enhancementScreen.isSkillEnhancementMenu() -> Screen.SkillMenu(
             level = (skillLevelReader.read(skillNumber) as? SkillLevel.Known)?.level,
             isOutOfMaterials = isOutOfMaterials(),
-            isOutOfQP = isOutOfQP()
+            isOutOfQP = isOutOfQP(),
         )
 
         else -> Screen.Other
@@ -256,8 +254,11 @@ class AutoSkillUpgrade @Inject constructor(
                     val level = screen.level
                     val isTrusted = when {
                         level == null -> false
+
                         level == expectedLevel -> true
+
                         level < minimumTrustedLevel -> false
+
                         else -> {
                             if (level == unexpectedLevel) {
                                 unexpectedLevelReads++
@@ -304,9 +305,8 @@ class AutoSkillUpgrade @Inject constructor(
      * On some servers, e.g. CN, this warning's button is the OK button instead of "Execute".
      * The skill confirmation dialog's OK button sits lower, outside this region.
      */
-    private fun isTemporaryServantWarning() =
-        enhancementScreen.isTemporaryServantWarning() ||
-                enhancementScreen.isOkButtonIn(locations.tempServantEnhancementRegion)
+    private fun isTemporaryServantWarning() = enhancementScreen.isTemporaryServantWarning() ||
+        enhancementScreen.isOkButtonIn(locations.tempServantEnhancementRegion)
 
     /**
      * The warning shown above the skills when the selected skill lacks materials.
@@ -317,6 +317,5 @@ class AutoSkillUpgrade @Inject constructor(
     /**
      * The warning shown above the skills when there isn't enough QP for the selected skill.
      */
-    private fun isOutOfQP() =
-        images[Images.SkillInsufficientQP] in locations.skill.insufficientQPRegion
+    private fun isOutOfQP() = images[Images.SkillInsufficientQP] in locations.skill.insufficientQPRegion
 }

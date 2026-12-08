@@ -4,9 +4,7 @@ import io.github.fate_grand_automata.prefs.core.SupportPrefsCore
 import io.github.fate_grand_automata.prefs.core.map
 import io.github.fate_grand_automata.scripts.prefs.ISupportPreferences
 
-internal class SupportPreferences(
-    val prefs: SupportPrefsCore
-) : ISupportPreferences {
+internal class SupportPreferences(val prefs: SupportPrefsCore) : ISupportPreferences {
     override val friendNames by prefs.friendNames
         .map { it.toList() }
 

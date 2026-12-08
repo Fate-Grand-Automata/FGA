@@ -25,11 +25,10 @@ abstract class ScriptsModule {
     companion object {
         @ScriptScope
         @Provides
-        fun provideGameAreaManager(platformImpl: PlatformImpl): GameAreaManager =
-            FgoGameAreaManager(
-                gameSizeWithBorders = platformImpl.windowRegion.size,
-                offset = { platformImpl.windowRegion.location }
-            )
+        fun provideGameAreaManager(platformImpl: PlatformImpl): GameAreaManager = FgoGameAreaManager(
+            gameSizeWithBorders = platformImpl.windowRegion.size,
+            offset = { platformImpl.windowRegion.location },
+        )
     }
 
     @ScriptScope

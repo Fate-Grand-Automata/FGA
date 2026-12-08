@@ -21,9 +21,7 @@ sealed interface SkillLevel {
  * Reads the "Lv. N/10" label under a skill on the Skill Enhancement screen.
  */
 @ScriptScope
-class SkillLevelReader @Inject constructor(
-    api: IFgoAutomataApi,
-) : IFgoAutomataApi by api {
+class SkillLevelReader @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
 
     /**
      * Reads the level of one skill from the current screen.

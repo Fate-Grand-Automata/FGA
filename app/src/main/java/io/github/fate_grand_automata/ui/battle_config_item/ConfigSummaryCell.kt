@@ -26,7 +26,7 @@ fun ConfigSummaryCell(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -34,7 +34,7 @@ fun ConfigSummaryCell(
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             label.uppercase(),
@@ -49,8 +49,8 @@ fun ConfigSummaryCell(
             autoSize = TextAutoSize.StepBased(
                 minFontSize = 7.sp,
                 maxFontSize = 11.sp,
-                stepSize = 0.5.sp
-            )
+                stepSize = 0.5.sp,
+            ),
         )
 
         content()
@@ -72,7 +72,7 @@ fun ConfigSummaryValue(text: String) {
         autoSize = TextAutoSize.StepBased(
             minFontSize = 9.sp,
             maxFontSize = 14.sp,
-            stepSize = 0.5.sp
-        )
+            stepSize = 0.5.sp,
+        ),
     )
 }

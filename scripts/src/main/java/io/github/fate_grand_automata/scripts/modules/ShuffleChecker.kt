@@ -10,18 +10,16 @@ import javax.inject.Inject
 
 @ScriptScope
 class ShuffleChecker @Inject constructor() {
-    fun shouldShuffle(
-        mode: ShuffleCardsEnum,
-        cards: List<ParsedCard>,
-        npUsage: NPUsage
-    ): Boolean = when (mode) {
+    fun shouldShuffle(mode: ShuffleCardsEnum, cards: List<ParsedCard>, npUsage: NPUsage): Boolean = when (mode) {
         ShuffleCardsEnum.None -> false
+
         ShuffleCardsEnum.NoEffective -> {
             val effectiveCardCount = cards
                 .count { it.affinity == CardAffinityEnum.Weak }
 
             effectiveCardCount == 0
         }
+
         ShuffleCardsEnum.NoNPMatching -> {
             if (npUsage.nps.isEmpty()) {
                 false

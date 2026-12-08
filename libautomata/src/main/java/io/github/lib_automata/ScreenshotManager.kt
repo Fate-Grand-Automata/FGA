@@ -11,7 +11,7 @@ import javax.inject.Inject
 class ScreenshotManager @Inject constructor(
     private val gameAreaManager: GameAreaManager,
     private val screenshotService: ScreenshotService,
-    private val scale: Scale
+    private val scale: Scale,
 ) : AutoCloseable {
     var usePreviousSnap = false
 
@@ -21,9 +21,8 @@ class ScreenshotManager @Inject constructor(
      * Takes a screenshot, crops it to the game area and then scales it to the image scale so
      * it can be used for image comparisons.
      */
-    private fun getScaledScreenshot(): Pattern =
-        screenshotService.takeScreenshot()
-            .crop(gameAreaManager.gameArea * (scale.screenToImage ?: 1.0))
+    private fun getScaledScreenshot(): Pattern = screenshotService.takeScreenshot()
+        .crop(gameAreaManager.gameArea * (scale.screenToImage ?: 1.0))
 
     /**
      * Takes a screenshot and sets [usePreviousSnap] to `true`. All following [getScreenshot]

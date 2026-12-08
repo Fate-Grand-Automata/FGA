@@ -23,10 +23,13 @@ object AvoidChainHandler {
         // Try to ensure unknown is handled
         val nonUnknownCards = AttackUtils.getValidNonUnknownCards(cards)
         if (!AttackUtils.isChainable(
-            cards = nonUnknownCards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-        )) return null
+                cards = nonUnknownCards,
+                npUsage = npUsage,
+                npTypes = npTypes,
+            )
+        ) {
+            return null
+        }
 
         if (npUsage.nps.size == 2) {
             // No matter what is returned, it will be valid for sure
@@ -68,11 +71,17 @@ object AvoidChainHandler {
 
         // Let selectCards evaluate the remaining combinations using the NP counts as its starting state.
         val npFieldSlotCounts =
-            if (avoidBraveChains) npUsage.nps.groupingBy { it.toFieldSlot() }.eachCount()
-            else emptyMap()
+            if (avoidBraveChains) {
+                npUsage.nps.groupingBy { it.toFieldSlot() }.eachCount()
+            } else {
+                emptyMap()
+            }
         val npCardTypeCounts =
-            if (avoidCardChains) npTypes.values.groupingBy { it }.eachCount()
-            else emptyMap()
+            if (avoidCardChains) {
+                npTypes.values.groupingBy { it }.eachCount()
+            } else {
+                emptyMap()
+            }
 
         val selectedCards = selectCards(
             candidates = cardsToUse,
@@ -124,16 +133,21 @@ object AvoidChainHandler {
             val wouldMakeColorChain = cardTypeCount >= 2
             val wouldMakeMightyChain = cardTypeCount == 0 && cardTypeCounts.size >= 2
 
-            card !in selected
-                && !(avoidBraveChains && wouldMakeBraveChain)
-                && !(avoidCardChains && (wouldMakeColorChain || wouldMakeMightyChain))
+            card !in selected &&
+                !(avoidBraveChains && wouldMakeBraveChain) &&
+                !(avoidCardChains && (wouldMakeColorChain || wouldMakeMightyChain))
         }
 
         val previousFieldSlot = selected.lastOrNull()?.fieldSlot
         // sortedBy is stable, so priority order is kept within each group
         val orderedCards =
-            if (preferDifferentServant && previousFieldSlot != null) allowedCards.sortedBy { it.fieldSlot == previousFieldSlot }
-            else allowedCards
+            if (preferDifferentServant &&
+                previousFieldSlot != null
+            ) {
+                allowedCards.sortedBy { it.fieldSlot == previousFieldSlot }
+            } else {
+                allowedCards
+            }
 
         for (card in orderedCards) {
             val fieldSlot = card.fieldSlot
@@ -142,8 +156,11 @@ object AvoidChainHandler {
                 cardsNeeded = cardsNeeded,
                 selected = selected + card,
                 fieldSlotCounts =
-                    if (fieldSlot == null) fieldSlotCounts
-                    else fieldSlotCounts + (fieldSlot to fieldSlotCounts.getOrElse(fieldSlot) { 0 } + 1),
+                if (fieldSlot == null) {
+                    fieldSlotCounts
+                } else {
+                    fieldSlotCounts + (fieldSlot to fieldSlotCounts.getOrElse(fieldSlot) { 0 } + 1)
+                },
                 cardTypeCounts = cardTypeCounts + (card.type to cardTypeCounts.getOrElse(card.type) { 0 } + 1),
                 avoidBraveChains = avoidBraveChains,
                 avoidCardChains = avoidCardChains,

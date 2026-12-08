@@ -13,10 +13,9 @@ class SupportModeDecider @Inject constructor(
     private val firstSupportSelection: FirstSupportSelection,
     private val preferredSupportSelection: PreferredSupportSelection,
 ) {
-    fun decide(selectionMode: SupportSelectionModeEnum): SupportSelectionProvider =
-        when (selectionMode) {
-            SupportSelectionModeEnum.First -> firstSupportSelection
-            SupportSelectionModeEnum.Manual -> ManualSupportSelection
-            SupportSelectionModeEnum.Preferred -> preferredSupportSelection
-        }
+    fun decide(selectionMode: SupportSelectionModeEnum): SupportSelectionProvider = when (selectionMode) {
+        SupportSelectionModeEnum.First -> firstSupportSelection
+        SupportSelectionModeEnum.Manual -> ManualSupportSelection
+        SupportSelectionModeEnum.Preferred -> preferredSupportSelection
+    }
 }

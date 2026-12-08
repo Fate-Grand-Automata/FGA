@@ -8,16 +8,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 
 @Composable
-fun DimmedIcon(
-    icon: VectorIcon,
-    modifier: Modifier = Modifier,
-    contentDescription: String = "icon"
-) {
+fun DimmedIcon(icon: VectorIcon, modifier: Modifier = Modifier, contentDescription: String = "icon") {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
         Icon(
             icon.asPainter(),
             contentDescription = contentDescription,
-            modifier = modifier
+            modifier = modifier,
         )
     }
 }

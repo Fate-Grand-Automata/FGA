@@ -13,11 +13,9 @@ class CardPriority private constructor(scores: List<CardScore>) : List<CardScore
 
         fun from(scores: List<CardScore>) = CardPriority(scores)
 
-        private fun raiseParseError(msg: String): Nothing {
-            throw AutoBattle.BattleExitException(
-                AutoBattle.ExitReason.CardPriorityParseError(msg)
-            )
-        }
+        private fun raiseParseError(msg: String): Nothing = throw AutoBattle.BattleExitException(
+            AutoBattle.ExitReason.CardPriorityParseError(msg),
+        )
 
         fun of(priority: String): CardPriority {
             val scores = priority
@@ -27,27 +25,37 @@ class CardPriority private constructor(scores: List<CardScore>) : List<CardScore
                     when (it.length) {
                         1 -> "$DUMMY_NORMAL_AFFINITY_CHAR$it"
                         2 -> it
-                        else -> raiseParseError("$CARD_PRIORITY_ERROR_STRING${it}': Invalid card length.")
+                        else -> raiseParseError("$CARD_PRIORITY_ERROR_STRING$it': Invalid card length.")
                     }
                 }
                 .map {
                     val cardType = when (it[1]) {
                         'B' -> CardTypeEnum.Buster
+
                         'A' -> CardTypeEnum.Arts
+
                         'Q' -> CardTypeEnum.Quick
-                        else -> raiseParseError("$CARD_PRIORITY_ERROR_STRING${it[1]}': Only 'B', 'A' and 'Q' are valid card types.")
+
+                        else -> raiseParseError(
+                            "$CARD_PRIORITY_ERROR_STRING${it[1]}': Only 'B', 'A' and 'Q' are valid card types.",
+                        )
                     }
 
                     val cardAffinity = when (it[0]) {
                         'W' -> CardAffinityEnum.Weak
+
                         'R' -> CardAffinityEnum.Resist
+
                         DUMMY_NORMAL_AFFINITY_CHAR -> CardAffinityEnum.Normal
-                        else -> raiseParseError("$CARD_PRIORITY_ERROR_STRING${it[0]}': Only 'W', and 'R' are valid card affinities.")
+
+                        else -> raiseParseError(
+                            "$CARD_PRIORITY_ERROR_STRING${it[0]}': Only 'W', and 'R' are valid card affinities.",
+                        )
                     }
 
                     CardScore(
                         cardType,
-                        cardAffinity
+                        cardAffinity,
                     )
                 }
                 .toList()

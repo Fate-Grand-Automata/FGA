@@ -10,7 +10,7 @@ import javax.inject.Inject
 class Support @Inject constructor(
     private val decider: SupportModeDecider,
     private val loop: SupportSelectionLoop,
-    private val supportPrefs: ISupportPreferences
+    private val supportPrefs: ISupportPreferences,
 ) {
     companion object {
         const val SUPPORT_REGION_TOOL_SIMILARITY = 0.75

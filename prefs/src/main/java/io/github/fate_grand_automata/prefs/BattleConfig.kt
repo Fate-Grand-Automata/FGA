@@ -5,10 +5,7 @@ import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.prefs.core.map
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 
-internal class BattleConfig(
-    override val id: String,
-    prefsCore: PrefsCore
-) : IBattleConfig {
+internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBattleConfig {
     val prefs = prefsCore.forBattleConfig(id)
 
     override var name by prefs.name
@@ -42,7 +39,7 @@ internal class BattleConfig(
                 null -> BattleConfigCore.Server.NotSet
                 else -> BattleConfigCore.Server.Set(it)
             }
-        }
+        },
     )
 
     override val addRaidTurnDelay by prefs.addRaidTurnDelay
@@ -53,8 +50,7 @@ internal class BattleConfig(
 
     override fun export(): Map<String, *> = prefs.export()
 
-    override fun import(map: Map<String, *>) =
-        prefs.import(map)
+    override fun import(map: Map<String, *>) = prefs.import(map)
 
     override fun equals(other: Any?): Boolean {
         if (other is IBattleConfig) {

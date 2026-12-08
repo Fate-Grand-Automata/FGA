@@ -15,15 +15,15 @@ import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.ServantPriorityPerWave
 import io.github.fate_grand_automata.scripts.modules.FaceCardPriority
-import io.github.fate_grand_automata.scripts.modules.attack.MightyChainHandler
 import io.github.fate_grand_automata.scripts.modules.attack.AttackPriorityHandler
 import io.github.fate_grand_automata.scripts.modules.attack.AvoidChainHandler
 import io.github.fate_grand_automata.scripts.modules.attack.BraveChainHandler
 import io.github.fate_grand_automata.scripts.modules.attack.ColorChainHandler
+import io.github.fate_grand_automata.scripts.modules.attack.MightyChainHandler
 import kotlin.test.Test
 
 class CardChainPriorityIntegrationTest {
-    fun getDefaultBraveChainResult (
+    fun getDefaultBraveChainResult(
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
         rearrange: Boolean = false,
@@ -41,7 +41,7 @@ class CardChainPriorityIntegrationTest {
         )
     }
 
-    fun getDefaultMightyChainResult (
+    fun getDefaultMightyChainResult(
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
         rearrange: Boolean = false,
@@ -61,7 +61,7 @@ class CardChainPriorityIntegrationTest {
         )
     }
 
-    fun getDefaultColorChainResult (
+    fun getDefaultColorChainResult(
         cardType: CardTypeEnum,
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
@@ -83,58 +83,52 @@ class CardChainPriorityIntegrationTest {
         )
     }
 
-    fun getDefaultBusterChainResult (
+    fun getDefaultBusterChainResult(
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
         rearrange: Boolean = false,
         npUsage: NPUsage = NPUsage.none,
         npTypes: Map<FieldSlot, CardTypeEnum> = emptyMap(),
-    ): List<ParsedCard> {
-        return getDefaultColorChainResult(
-            cardType = CardTypeEnum.Buster,
-            cards = cards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-            braveChainEnum = braveChainEnum,
-            rearrange = rearrange,
-        )
-    }
+    ): List<ParsedCard> = getDefaultColorChainResult(
+        cardType = CardTypeEnum.Buster,
+        cards = cards,
+        npUsage = npUsage,
+        npTypes = npTypes,
+        braveChainEnum = braveChainEnum,
+        rearrange = rearrange,
+    )
 
-    fun getDefaultArtsChainResult (
+    fun getDefaultArtsChainResult(
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
         rearrange: Boolean = false,
         npUsage: NPUsage = NPUsage.none,
         npTypes: Map<FieldSlot, CardTypeEnum> = emptyMap(),
-    ): List<ParsedCard> {
-        return getDefaultColorChainResult(
-            cardType = CardTypeEnum.Arts,
-            cards = cards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-            braveChainEnum = braveChainEnum,
-            rearrange = rearrange,
-        )
-    }
+    ): List<ParsedCard> = getDefaultColorChainResult(
+        cardType = CardTypeEnum.Arts,
+        cards = cards,
+        npUsage = npUsage,
+        npTypes = npTypes,
+        braveChainEnum = braveChainEnum,
+        rearrange = rearrange,
+    )
 
-    fun getDefaultQuickChainResult (
+    fun getDefaultQuickChainResult(
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
         rearrange: Boolean = false,
         npUsage: NPUsage = NPUsage.none,
         npTypes: Map<FieldSlot, CardTypeEnum> = emptyMap(),
-    ): List<ParsedCard> {
-        return getDefaultColorChainResult(
-            cardType = CardTypeEnum.Quick,
-            cards = cards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-            braveChainEnum = braveChainEnum,
-            rearrange = rearrange,
-        )
-    }
+    ): List<ParsedCard> = getDefaultColorChainResult(
+        cardType = CardTypeEnum.Quick,
+        cards = cards,
+        npUsage = npUsage,
+        npTypes = npTypes,
+        braveChainEnum = braveChainEnum,
+        rearrange = rearrange,
+    )
 
-    fun getDefaultAvoidChainResult (
+    fun getDefaultAvoidChainResult(
         cards: List<ParsedCard>,
         braveChainEnum: BraveChainEnum,
         rearrange: Boolean = false,
@@ -164,7 +158,15 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         // Expect SB,KQ,NA,NA,SQ - 12345 - ABCDE
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -193,7 +195,15 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         // Expect avoid SB,KQ,SQ,NA,NA - 12534 - ABECD
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -205,7 +215,7 @@ class CardChainPriorityIntegrationTest {
             chainPriority = ChainTypeEnum.defaultOrder.filter { it != ChainTypeEnum.Mighty },
         ).map { it.card }
 
-        assertThat(picked).isEqualTo(cards.map{ it.card })
+        assertThat(picked).isEqualTo(cards.map { it.card })
     }
 
     @Test
@@ -214,11 +224,19 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.B, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -230,7 +248,15 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         // Expect 1SB,2KQ,3NA,5SQ,4NA - 15324 - AECBD
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.E, CommandCard.Face.C, CommandCard.Face.B, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -239,11 +265,19 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.E, CommandCard.Face.B, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.E,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -252,12 +286,12 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.A), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.A), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
         ).map { it.card }
 
         // Unable to Brave Chain with Kama. Will ignore and return result of withNp
@@ -271,13 +305,13 @@ class CardChainPriorityIntegrationTest {
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 1 and 2 because of NP
@@ -292,12 +326,20 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
-            )
+                FieldSlot.A to CardTypeEnum.Quick,
+            ),
         ).map { it.card }
 
         // Expect 1SB,3NA,2KQ,4NA,5SQ - 13245 - ACBDE
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.B, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -308,13 +350,21 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
+                FieldSlot.A to CardTypeEnum.Quick,
             ),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 1 and 2 because of NP
-        assertThat(picked).containsExactly(CommandCard.Face.C, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.C,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -342,13 +392,13 @@ class CardChainPriorityIntegrationTest {
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         assertThat(picked).isEqualTo(pickedDefault)
@@ -362,8 +412,8 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
             npTypes = mapOf(
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
@@ -383,13 +433,21 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
             npTypes = mapOf(
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         ).map { it.card }
 
         // No mighty chain. Expect NP Brave Chain output
         // Expect 1SB,5SQ,2KQ,3NA,4NA - 15234 - AEBCD
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.E, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.E,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -400,15 +458,15 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
             npTypes = mapOf(
-                FieldSlot.B to CardTypeEnum.Quick
+                FieldSlot.B to CardTypeEnum.Quick,
             ),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
@@ -423,13 +481,21 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
             npTypes = mapOf(
-                FieldSlot.B to CardTypeEnum.Quick
+                FieldSlot.B to CardTypeEnum.Quick,
             ),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
-        assertThat(picked).containsExactly(CommandCard.Face.E, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.E,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -438,12 +504,20 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
         ).map { it.card }
 
         // Attempt to Brave chain with Nero NP
         // Expect 3NA,4NA,1SB,2KQ,5SQ - 34125 - CDABE
-        assertThat(picked).containsExactly(CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -453,11 +527,19 @@ class CardChainPriorityIntegrationTest {
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 1 and 2 because of NP
-        assertThat(picked).containsExactly(CommandCard.Face.D, CommandCard.Face.C, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.D,
+            CommandCard.Face.C,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -468,12 +550,20 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
             npTypes = mapOf(
-                FieldSlot.C to CardTypeEnum.Arts
-            )
+                FieldSlot.C to CardTypeEnum.Arts,
+            ),
         ).map { it.card }
 
         // Expect 3NA,4NA,1SB,2KQ,5SQ - 34125 - CDABE
-        assertThat(picked).containsExactly(CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -484,7 +574,7 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
             npTypes = mapOf(
-                FieldSlot.C to CardTypeEnum.Arts
+                FieldSlot.C to CardTypeEnum.Arts,
             ),
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
@@ -504,13 +594,21 @@ class CardChainPriorityIntegrationTest {
             braveChainEnum = BraveChainEnum.WithNP,
             npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
             npTypes = mapOf(
-                FieldSlot.C to CardTypeEnum.Arts
+                FieldSlot.C to CardTypeEnum.Arts,
             ),
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 1 and 2 because of NP
-        assertThat(picked).containsExactly(CommandCard.Face.D, CommandCard.Face.C, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.D,
+            CommandCard.Face.C,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -523,7 +621,15 @@ class CardChainPriorityIntegrationTest {
 
         // Expect same result as input
         // Expect BQABQ / 12345 / ABCDE
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -532,11 +638,19 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.B, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -548,7 +662,15 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         // Expect 1SB,5SQ,3NA,4NA,2KQ / 15342 / AECDB
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.E, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.B)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.B,
+        )
     }
 
     @Test
@@ -557,11 +679,19 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.E, CommandCard.Face.D, CommandCard.Face.B)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.E,
+            CommandCard.Face.D,
+            CommandCard.Face.B,
+        )
     }
 
     @Test
@@ -573,7 +703,15 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         // Expect QABQB / 53124 / ECABD
-        assertThat(picked).containsExactly(CommandCard.Face.E, CommandCard.Face.C, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -585,7 +723,7 @@ class CardChainPriorityIntegrationTest {
             chainPriority = listOf(ChainTypeEnum.Buster, ChainTypeEnum.Mighty),
             npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
             npTypes = mapOf(
-                FieldSlot.B to CardTypeEnum.Buster
+                FieldSlot.B to CardTypeEnum.Buster,
             ),
         ).map { it.card }
 
@@ -604,11 +742,19 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
         // Same as above but swap position 2 and 3)
-        assertThat(picked).containsExactly(CommandCard.Face.E, CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.B, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.E,
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+        )
     }
 
     // Scenario for when 2 card types are found but not the 3rd
@@ -652,12 +798,12 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.B, CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.B, CommandCard.NP.C), 0),
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.B, CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.B, CommandCard.NP.C), 0),
         ).map { it.card }
 
         // Should fall back to default behaviour
@@ -673,8 +819,8 @@ class CardChainPriorityIntegrationTest {
             npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.C), 0),
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-                FieldSlot.C to CardTypeEnum.Arts
-            )
+                FieldSlot.C to CardTypeEnum.Arts,
+            ),
         ).map { it.card }
 
         // Fall back to Mighty chain
@@ -684,12 +830,20 @@ class CardChainPriorityIntegrationTest {
             npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         ).map { it.card }
 
         // Expect SB,KQ,NA,NA,SQ - 12345 - ABCDE
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
         // Default behaviour check
         assertThat(picked).isEqualTo(pickedDefault)
     }
@@ -705,7 +859,7 @@ class CardChainPriorityIntegrationTest {
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
         ).map { it.card }
 
         // Should fall back to default behaviour
@@ -721,8 +875,8 @@ class CardChainPriorityIntegrationTest {
             npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         ).map { it.card }
 
         // Fall back to Quick chain
@@ -732,8 +886,8 @@ class CardChainPriorityIntegrationTest {
             npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         ).map { it.card }
 
         // Should fall back to default behaviour
@@ -751,12 +905,12 @@ class CardChainPriorityIntegrationTest {
                 FieldSlot.A to CardTypeEnum.Quick,
                 FieldSlot.B to CardTypeEnum.Quick,
                 FieldSlot.C to CardTypeEnum.Arts,
-            )
+            ),
         ).map { it.card }
         val pickedDefault = getDefaultBraveChainResult(
             cards = cards,
             braveChainEnum = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B, CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B, CommandCard.NP.C), 0),
         ).map { it.card }
 
         // Should fall back to default behaviour
@@ -775,7 +929,7 @@ class CardChainPriorityIntegrationTest {
             npUsage = NPUsage(setOf(CommandCard.NP.A), 1),
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-            )
+            ),
         ).map { it.card }
 
         // Uses Mighty Chain
@@ -785,7 +939,7 @@ class CardChainPriorityIntegrationTest {
             npUsage = NPUsage(setOf(CommandCard.NP.A), 1),
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-            )
+            ),
         ).map { it.card }
 
         assertThat(picked).isEqualTo(pickedDefault)
@@ -836,7 +990,11 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(cards).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.E, CommandCard.Face.B, CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.E,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
         )
     }
 
@@ -854,7 +1012,11 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(cards, rearrange = true).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.E, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.E,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
         )
     }
 
@@ -873,7 +1035,11 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(cards, rearrange = true).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.D, CommandCard.Face.C, CommandCard.Face.E,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+            CommandCard.Face.C,
+            CommandCard.Face.E,
         )
     }
 
@@ -887,16 +1053,24 @@ class CardChainPriorityIntegrationTest {
             fourth.copy(type = CardTypeEnum.Unknown, affinity = CardAffinityEnum.Resist),
             fifth.copy(type = CardTypeEnum.Unknown, affinity = CardAffinityEnum.Normal, isStunned = true),
         )
-        val priority = FaceCardPriority(CardPriorityPerWave.of("WB, WA, WA, B, A, Q, RB, RA, RQ"), ServantPriorityPerWave.default)
+        val priority =
+            FaceCardPriority(CardPriorityPerWave.of("WB, WA, WA, B, A, Q, RB, RA, RQ"), ServantPriorityPerWave.default)
         val ranked = priority.sort(cards, stage = 0, useServantPriority = false)
         assertThat(ranked.map { it.card }).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.B, CommandCard.Face.E,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
         )
 
         val picked = AttackPriorityHandler.pick(cards, priorityOrder = ranked).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.E,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
         )
     }
 
@@ -906,8 +1080,11 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(cards, braveChainEnum = BraveChainEnum.Always).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E,
-            CommandCard.Face.C, CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
         )
     }
 
@@ -927,8 +1104,11 @@ class CardChainPriorityIntegrationTest {
         val picked = AttackPriorityHandler.pick(cards, braveChainEnum = BraveChainEnum.Always).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.B,
-            CommandCard.Face.E, CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.A,
         )
     }
 
@@ -947,8 +1127,11 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E,
-            CommandCard.Face.C, CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
         )
     }
 
@@ -971,8 +1154,11 @@ class CardChainPriorityIntegrationTest {
                 ).map { it.card }
 
                 assertThat(picked, "$braveChain, $npType NP").containsExactly(
-                    CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E,
-                    CommandCard.Face.C, CommandCard.Face.D,
+                    CommandCard.Face.A,
+                    CommandCard.Face.B,
+                    CommandCard.Face.E,
+                    CommandCard.Face.C,
+                    CommandCard.Face.D,
                 )
             }
         }
@@ -989,8 +1175,11 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.B, CommandCard.Face.A, CommandCard.Face.E,
-            CommandCard.Face.C, CommandCard.Face.D,
+            CommandCard.Face.B,
+            CommandCard.Face.A,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
         )
     }
 
@@ -1005,8 +1194,11 @@ class CardChainPriorityIntegrationTest {
         ).map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E,
-            CommandCard.Face.C, CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
         )
     }
 
@@ -1023,8 +1215,11 @@ class CardChainPriorityIntegrationTest {
             ).map { it.card }
 
             assertThat(picked, "$backupType backup").containsExactly(
-                CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E,
-                CommandCard.Face.C, CommandCard.Face.D,
+                CommandCard.Face.A,
+                CommandCard.Face.B,
+                CommandCard.Face.E,
+                CommandCard.Face.C,
+                CommandCard.Face.D,
             )
         }
     }
@@ -1049,7 +1244,10 @@ class CardChainPriorityIntegrationTest {
         for (cardsBeforeNP in 0..1) {
             val picked = AttackPriorityHandler.pick(
                 cards = AttackLineUps.MightyOutlier.lineup1,
-                attackPriorityOrder = listOf(AttackPriorityEnum.CardChainPriority, AttackPriorityEnum.BraveChainPriority),
+                attackPriorityOrder = listOf(
+                    AttackPriorityEnum.CardChainPriority,
+                    AttackPriorityEnum.BraveChainPriority,
+                ),
                 chainPriority = listOf(ChainTypeEnum.Mighty),
                 braveChainEnum = BraveChainEnum.WithNP,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), cardsBeforeNP),
@@ -1058,8 +1256,11 @@ class CardChainPriorityIntegrationTest {
             ).map { it.card }
 
             assertThat(picked, "$cardsBeforeNP cards before NP").containsExactly(
-                CommandCard.Face.B, CommandCard.Face.A, CommandCard.Face.E,
-                CommandCard.Face.C, CommandCard.Face.D,
+                CommandCard.Face.B,
+                CommandCard.Face.A,
+                CommandCard.Face.E,
+                CommandCard.Face.C,
+                CommandCard.Face.D,
             )
         }
     }

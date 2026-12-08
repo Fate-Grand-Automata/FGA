@@ -22,8 +22,7 @@ class AutomataApplication : Application() {
     }
 
     private class FgaTree : Timber.DebugTree() {
-        override fun isLoggable(tag: String?, priority: Int): Boolean {
-            return if (BuildConfig.DEBUG) true else priority > Log.INFO
-        }
+        override fun isLoggable(tag: String?, priority: Int): Boolean =
+            if (BuildConfig.DEBUG) true else priority > Log.INFO
     }
 }

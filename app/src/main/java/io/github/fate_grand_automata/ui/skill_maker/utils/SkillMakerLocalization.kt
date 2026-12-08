@@ -23,7 +23,6 @@ val ChangeNp2Type.targetBStringRes
         ChangeNp2Type.BBDubai -> R.string.skill_maker_bb_dubai_target_2
     }
 
-
 val ChangeNp3Type.stringRes
     get() = when (this) {
         ChangeNp3Type.Generic -> R.string.skill_maker_change_np_type_3
@@ -47,7 +46,6 @@ val ChangeNp3Type.targetCStringRes
         ChangeNp3Type.Generic -> R.string.skill_maker_option_3
         ChangeNp3Type.SpaceIshtar -> R.string.skill_maker_buster
     }
-
 
 val Choice3Type.stringRes
     get() = when (this) {
@@ -81,7 +79,6 @@ val Choice3Type.choice3StringRes
         Choice3Type.Soujuurou, Choice3Type.VanGogh -> R.string.skill_maker_buster
         Choice3Type.Charlotte -> R.string.skill_maker_charlotte_choice_3
     }
-
 
 val Choice2Type.stringRes
     get() = when (this) {

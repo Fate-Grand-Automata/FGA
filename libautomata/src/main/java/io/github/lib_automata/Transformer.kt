@@ -36,10 +36,8 @@ interface Transformer {
     fun fromImage(region: Region): Region
 }
 
-class RealTransformer @Inject constructor(
-    private val gameAreaManager: GameAreaManager,
-    private val scale: Scale
-) : Transformer {
+class RealTransformer @Inject constructor(private val gameAreaManager: GameAreaManager, private val scale: Scale) :
+    Transformer {
     override fun toScreen(location: Location): Location {
         val scaledPoint = location * scale.scriptToScreen
         val gameArea = gameAreaManager.gameArea
@@ -54,9 +52,7 @@ class RealTransformer @Inject constructor(
         return Region(scaledPoint, scaledSize)
     }
 
-    override fun toImage(region: Region) =
-        region * scale.scriptToImage
+    override fun toImage(region: Region) = region * scale.scriptToImage
 
-    override fun fromImage(region: Region) =
-        region * (1 / scale.scriptToImage)
+    override fun fromImage(region: Region) = region * (1 / scale.scriptToImage)
 }

@@ -12,55 +12,43 @@ private sealed class ScaleBy(val rate: Double) : Comparable<ScaleBy> {
     class Width(rate: Double) : ScaleBy(rate)
     class Height(rate: Double) : ScaleBy(rate)
 
-    override fun compareTo(other: ScaleBy) =
-        rate.compareTo(other.rate)
+    override fun compareTo(other: ScaleBy) = rate.compareTo(other.rate)
 }
 
-private fun decideScaleMethod(originalSize: Size, desiredSize: Size) =
-    minOf(
-        ScaleBy.Width(desiredSize.width / originalSize.width.toDouble()),
-        ScaleBy.Height(desiredSize.height / originalSize.height.toDouble())
-    )
+private fun decideScaleMethod(originalSize: Size, desiredSize: Size) = minOf(
+    ScaleBy.Width(desiredSize.width / originalSize.width.toDouble()),
+    ScaleBy.Height(desiredSize.height / originalSize.height.toDouble()),
+)
 
-private fun calculateBorderThickness(outer: Int, inner: Int) =
-    ((outer - inner).absoluteValue / 2.0).roundToInt()
+private fun calculateBorderThickness(outer: Int, inner: Int) = ((outer - inner).absoluteValue / 2.0).roundToInt()
 
-private fun calculateGameAreaWithoutBorders(
-    scriptSize: Size,
-    screenSize: Size,
-    scaleRate: Double
-): Region {
+private fun calculateGameAreaWithoutBorders(scriptSize: Size, screenSize: Size, scaleRate: Double): Region {
     val scaledScriptSize = scriptSize * scaleRate
 
     return Region(
         calculateBorderThickness(
             screenSize.width,
-            scaledScriptSize.width
+            scaledScriptSize.width,
         ), // Offset(X)
         calculateBorderThickness(
             screenSize.height,
-            scaledScriptSize.height
+            scaledScriptSize.height,
         ), // Offset(Y)
         scaledScriptSize.width, // Game Width (without borders)
-        scaledScriptSize.height // Game Height (without borders)
+        scaledScriptSize.height, // Game Height (without borders)
     )
 }
 
 /**
  * Checks if a region is wider than x:y
  */
-fun Size.widerThan(x: Int, y: Int) =
-    width / height.toDouble() > x.toDouble() / y
+fun Size.widerThan(x: Int, y: Int) = width / height.toDouble() > x.toDouble() / y
 
 // Looks like only wider than 18:9 uses dynamic scaling, rest stays in 16:9
 // Thanks to SeibahMaster from GamePress
-fun Size.isWide() =
-    widerThan(18, 9)
+fun Size.isWide() = widerThan(18, 9)
 
-class FgoGameAreaManager(
-    private val gameSizeWithBorders: Size,
-    private val offset: () -> Location
-) : GameAreaManager {
+class FgoGameAreaManager(private val gameSizeWithBorders: Size, private val offset: () -> Location) : GameAreaManager {
     companion object {
         private val imageSize = Size(1280, 720)
         private val scriptSize = Size(2560, 1440)
@@ -68,7 +56,7 @@ class FgoGameAreaManager(
 
     private val scaleBy = decideScaleMethod(
         scriptSize,
-        gameSizeWithBorders
+        gameSizeWithBorders,
     )
 
     override val scriptDimension = when (scaleBy) {
@@ -90,13 +78,15 @@ class FgoGameAreaManager(
             isUltraWide -> calculateGameAreaWithoutBorders(
                 Size(3360, 1440),
                 gameSizeWithBorders,
-                scaleBy.rate
+                scaleBy.rate,
             )
+
             isWide -> Region(Location(), gameSizeWithBorders)
+
             else -> calculateGameAreaWithoutBorders(
                 scriptSize,
                 gameSizeWithBorders,
-                scaleBy.rate
+                scaleBy.rate,
             )
         }
     }

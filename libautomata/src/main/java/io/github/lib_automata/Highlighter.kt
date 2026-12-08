@@ -9,17 +9,13 @@ interface Highlighter {
         val DEFAULT_DURATION = 0.3.seconds
     }
 
-    operator fun invoke(
-        region: Region,
-        color: HighlightColor,
-        duration: Duration = DEFAULT_DURATION
-    )
+    operator fun invoke(region: Region, color: HighlightColor, duration: Duration = DEFAULT_DURATION)
 }
 
 class RealHighlighter @Inject constructor(
     private val exitManager: ExitManager,
     private val platformImpl: PlatformImpl,
-    private val transform: Transformer
+    private val transform: Transformer,
 ) : Highlighter {
     override fun invoke(region: Region, color: HighlightColor, duration: Duration) {
         exitManager.checkExitRequested()

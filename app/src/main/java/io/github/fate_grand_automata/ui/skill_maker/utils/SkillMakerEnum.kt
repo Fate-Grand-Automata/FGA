@@ -5,7 +5,8 @@ import io.github.fate_grand_automata.ui.skill_maker.SkillSlot
 enum class ChangeNp2Type {
     Generic,
     Emiya,
-    BBDubai;
+    BBDubai,
+    ;
 
     companion object {
         val slot3 = setOf(Emiya, BBDubai)
@@ -14,7 +15,8 @@ enum class ChangeNp2Type {
 
 enum class ChangeNp3Type {
     Generic,
-    SpaceIshtar;
+    SpaceIshtar,
+    ;
 
     companion object {
         val slot2 = setOf(SpaceIshtar)
@@ -26,7 +28,8 @@ enum class Choice2Type(val slot: SkillSlot) {
     Kukulkan(SkillSlot.ANY),
     Dante(SkillSlot.Second),
     SummerShiki(SkillSlot.Second),
-    UDKBarghest(SkillSlot.Third);
+    UDKBarghest(SkillSlot.Third),
+    ;
 
     companion object {
         fun mustSelect(current: SkillSlot) = current == SkillSlot.Second
@@ -44,13 +47,13 @@ enum class Choice2Type(val slot: SkillSlot) {
     }
 }
 
-
 enum class Choice3Type(val slot: SkillSlot) {
     Generic(SkillSlot.ANY),
     VanGogh(SkillSlot.First),
     Hakuno(SkillSlot.Third),
     Soujuurou(SkillSlot.Third),
-    Charlotte(SkillSlot.Third);
+    Charlotte(SkillSlot.Third),
+    ;
 
     companion object {
         fun inSlot(slot: SkillSlot) = entries.filter { it != Generic && it.slot.matches(slot) }
@@ -63,7 +66,8 @@ enum class Choice3Type(val slot: SkillSlot) {
 
 enum class TransformType(val slot: SkillSlot) {
     Melusine(SkillSlot.Third),
-    Ptolemy(SkillSlot.Third);
+    Ptolemy(SkillSlot.Third),
+    ;
 
     companion object {
         val slot3 = entries.filter { it.slot.matches(SkillSlot.Third) }

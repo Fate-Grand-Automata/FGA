@@ -24,15 +24,18 @@ internal object CardChainPriorityHandler {
         // Try to ensure unknown is handled
         val nonUnknownCards = AttackUtils.getValidNonUnknownCards(cards)
         if (!AttackUtils.isChainable(
-            cards = nonUnknownCards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-        )) {
+                cards = nonUnknownCards,
+                npUsage = npUsage,
+                npTypes = npTypes,
+            )
+        ) {
             return Plan(nonUnknownCards + (cards - nonUnknownCards), chainType = null)
         }
 
-        val cardCountPerFieldSlotMap = cardCountPerFieldSlotMap ?: AttackUtils.getCardsPerFieldSlotMap(nonUnknownCards, npUsage)
-        val cardCountPerCardTypeMap = cardCountPerCardTypeMap ?: AttackUtils.getCardsPerCardTypeMap(nonUnknownCards, npTypes)
+        val cardCountPerFieldSlotMap =
+            cardCountPerFieldSlotMap ?: AttackUtils.getCardsPerFieldSlotMap(nonUnknownCards, npUsage)
+        val cardCountPerCardTypeMap =
+            cardCountPerCardTypeMap ?: AttackUtils.getCardsPerCardTypeMap(nonUnknownCards, npTypes)
 
         // If forceBraveChain, set the braveChainEnum directly here
         val braveChainEnum = if (forceBraveChain) BraveChainEnum.Always else braveChainEnum
@@ -48,9 +51,11 @@ internal object CardChainPriorityHandler {
                     cardCountPerFieldSlotMap = cardCountPerFieldSlotMap,
                     forceBraveChain = forceBraveChain,
                 )
+
                 ChainTypeEnum.Arts,
                 ChainTypeEnum.Buster,
-                ChainTypeEnum.Quick -> ColorChainHandler.pick(
+                ChainTypeEnum.Quick,
+                -> ColorChainHandler.pick(
                     cardType = when (chain) {
                         ChainTypeEnum.Buster -> CardTypeEnum.Buster
                         ChainTypeEnum.Arts -> CardTypeEnum.Arts
@@ -65,6 +70,7 @@ internal object CardChainPriorityHandler {
                     cardCountPerFieldSlotMap = cardCountPerFieldSlotMap,
                     forceBraveChain = forceBraveChain,
                 )
+
                 ChainTypeEnum.Avoid -> AvoidChainHandler.pick(
                     cards = nonUnknownCards,
                     npUsage = npUsage,

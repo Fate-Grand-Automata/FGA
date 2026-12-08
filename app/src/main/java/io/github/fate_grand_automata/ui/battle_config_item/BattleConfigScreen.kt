@@ -59,15 +59,13 @@ import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.toSp
 
 @Composable
-fun BattleConfigScreen(
-    vm: BattleConfigScreenViewModel,
-    navigate: (BattleConfigDestination) -> Unit
-) {
+fun BattleConfigScreen(vm: BattleConfigScreenViewModel, navigate: (BattleConfigDestination) -> Unit) {
     val context = LocalContext.current
 
-    val battleConfigExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        vm.export(context, uri)
-    }
+    val battleConfigExport =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            vm.export(context, uri)
+        }
 
     BattleConfigContent(
         config = vm.battleConfigCore,
@@ -81,7 +79,7 @@ fun BattleConfigScreen(
             vm.delete()
             navigate(BattleConfigDestination.Back)
         },
-        navigate = navigate
+        navigate = navigate,
     )
 }
 
@@ -101,15 +99,15 @@ private fun BattleConfigContent(
     onExport: () -> Unit,
     onCopy: () -> Unit,
     onDelete: () -> Unit,
-    navigate: (BattleConfigDestination) -> Unit
+    navigate: (BattleConfigDestination) -> Unit,
 ) {
     Box(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize(),
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             val deleteConfirmDialog = FgaDialog()
             deleteConfirmDialog.build {
@@ -118,7 +116,7 @@ private fun BattleConfigContent(
 
                 buttons(
                     onSubmit = onDelete,
-                    okLabel = stringResource(R.string.battle_config_item_delete_confirm_ok)
+                    okLabel = stringResource(R.string.battle_config_item_delete_confirm_ok),
                 )
             }
 
@@ -131,14 +129,14 @@ private fun BattleConfigContent(
                         IconButton(onClick = { actionsExpanded = true }) {
                             Icon(
                                 Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.p_more_options)
+                                contentDescription = stringResource(R.string.p_more_options),
                             )
                         }
 
                         DropdownMenu(
                             expanded = actionsExpanded,
                             onDismissRequest = { actionsExpanded = false },
-                            containerColor = FGAMenuContainerColor()
+                            containerColor = FGAMenuContainerColor(),
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.battle_config_item_export)) },
@@ -146,7 +144,7 @@ private fun BattleConfigContent(
                                 onClick = {
                                     actionsExpanded = false
                                     onExport()
-                                }
+                                },
                             )
 
                             DropdownMenuItem(
@@ -155,35 +153,35 @@ private fun BattleConfigContent(
                                 onClick = {
                                     actionsExpanded = false
                                     onCopy()
-                                }
+                                },
                             )
 
                             DropdownMenuItem(
                                 text = {
                                     Text(
                                         stringResource(R.string.battle_config_item_delete),
-                                        color = MaterialTheme.colorScheme.error
+                                        color = MaterialTheme.colorScheme.error,
                                     )
                                 },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.Delete,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error
+                                        tint = MaterialTheme.colorScheme.error,
                                     )
                                 },
                                 onClick = {
                                     actionsExpanded = false
                                     deleteConfirmDialog.show()
-                                }
+                                },
                             )
                         }
                     }
-                }
+                },
             )
 
             LazyColumn(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             ) {
                 item {
                     Card(
@@ -191,14 +189,14 @@ private fun BattleConfigContent(
                             .padding(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     ) {
                         Column {
                             config.name.EditTextPreference(
                                 title = stringResource(R.string.p_battle_config_name),
                                 validate = { it.isNotBlank() },
-                                singleLine = true
+                                singleLine = true,
                             )
 
                             HorizontalDivider()
@@ -207,7 +205,7 @@ private fun BattleConfigContent(
 
                             config.notes.EditTextPreference(
                                 title = stringResource(R.string.p_battle_config_notes),
-                                summary = { it.ifBlank { notesHint } }
+                                summary = { it.ifBlank { notesHint } },
                             )
                         }
                     }
@@ -220,13 +218,13 @@ private fun BattleConfigContent(
                             .padding(bottom = 16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     ) {
                         SkillCommandGroup(
                             config = config,
                             vm = vm,
-                            openSkillMaker = { navigate(BattleConfigDestination.SkillMaker) }
+                            openSkillMaker = { navigate(BattleConfigDestination.SkillMaker) },
                         )
                     }
                 }
@@ -238,14 +236,14 @@ private fun BattleConfigContent(
                             .padding(bottom = 5.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     ) {
                         Column {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
-                                    .height(IntrinsicSize.Min)
+                                    .height(IntrinsicSize.Min),
                             ) {
                                 config.materials.Materials(Modifier.weight(1f))
 
@@ -254,21 +252,24 @@ private fun BattleConfigContent(
                                 val spam by config.spam.remember()
                                 val spamEnabled = remember(spam) {
                                     spam.any { servant ->
-                                        servant.np.spam != SpamEnum.None
-                                                || servant.skills.any { it.spam != SpamEnum.None }
+                                        servant.np.spam != SpamEnum.None ||
+                                            servant.skills.any { it.spam != SpamEnum.None }
                                     }
                                 }
 
                                 ConfigSummaryCell(
                                     label = stringResource(R.string.p_spam_spam),
                                     onClick = { navigate(BattleConfigDestination.Spam) },
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.weight(1f),
                                 ) {
                                     ConfigSummaryValue(
                                         stringResource(
-                                            if (spamEnabled) R.string.config_state_on
-                                            else R.string.config_state_off
-                                        )
+                                            if (spamEnabled) {
+                                                R.string.config_state_on
+                                            } else {
+                                                R.string.config_state_off
+                                            },
+                                        ),
                                     )
                                 }
 
@@ -293,7 +294,7 @@ private fun BattleConfigContent(
                                 Preference(
                                     title = { Text(stringResource(R.string.p_battle_config_card_priority)) },
                                     summary = { CardPrioritySummary(it) },
-                                    onClick = { navigate(BattleConfigDestination.CardPriority) }
+                                    onClick = { navigate(BattleConfigDestination.CardPriority) },
                                 )
                             }
                         }
@@ -306,7 +307,7 @@ private fun BattleConfigContent(
                     SupportGroup(
                         config = config.support,
                         goToPreferred = { navigate(BattleConfigDestination.PreferredSupport) },
-                        maxSkillText = maxSkillText
+                        maxSkillText = maxSkillText,
                     )
                 }
 
@@ -327,26 +328,26 @@ private val CardScore.color: Color
 private fun CardPrioritySummary(cardPriority: CardPriorityPerWave) {
     Column(
         modifier = Modifier
-            .padding(vertical = 5.dp)
+            .padding(vertical = 5.dp),
     ) {
         cardPriority.forEachIndexed { wave, priorities ->
             Row(
                 modifier = Modifier
                     .padding(vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     "W${wave + 1}: ",
                     modifier = Modifier
                         .padding(end = 16.dp),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
 
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
                 ) {
                     val priorityString = buildAnnotatedString {
                         priorities.forEachIndexed { index, it ->
@@ -357,14 +358,14 @@ private fun CardPrioritySummary(cardPriority: CardPriorityPerWave) {
                                         fontWeight = MaterialTheme.typography.bodyMedium.fontWeight,
                                         fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                                         letterSpacing = MaterialTheme.typography.bodyMedium.letterSpacing,
-                                    )
+                                    ),
                                 ) {
                                     append(",")
                                 }
                                 withStyle(
                                     style = SpanStyle(
-                                        letterSpacing = 4.dp.toSp()
-                                    )
+                                        letterSpacing = 4.dp.toSp(),
+                                    ),
                                 ) {
                                     append(" ")
                                 }
@@ -379,9 +380,9 @@ private fun CardPrioritySummary(cardPriority: CardPriorityPerWave) {
                                     shadow = Shadow(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         offset = Offset(1f, 1f),
-                                        blurRadius = 0f
-                                    )
-                                )
+                                        blurRadius = 0f,
+                                    ),
+                                ),
                             ) {
                                 append(it.toString())
                             }
@@ -390,7 +391,7 @@ private fun CardPrioritySummary(cardPriority: CardPriorityPerWave) {
                     Text(
                         text = priorityString,
                         modifier = Modifier.padding(horizontal = 5.dp),
-                        textAlign = TextAlign.Justify
+                        textAlign = TextAlign.Justify,
                     )
                 }
             }

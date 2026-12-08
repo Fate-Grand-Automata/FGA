@@ -15,10 +15,8 @@ import io.github.lib_automata.PlatformPrefs
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
-class PreferencesImpl @Inject constructor(
-    val prefs: PrefsCore,
-    private val completedRunsHolder: CompletedRunsHolder,
-) : IPreferences {
+class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val completedRunsHolder: CompletedRunsHolder) :
+    IPreferences {
     override var scriptMode by prefs.scriptMode
 
     override var gameServer = GameServers.default
@@ -43,7 +41,6 @@ class PreferencesImpl @Inject constructor(
         }
         set(value) {
             lastPerServerConfigPref = value
-
         }
 
     private var lastConfig: IBattleConfig? = null
@@ -55,7 +52,9 @@ class PreferencesImpl @Inject constructor(
 
                 if (it != null && it.id == currentSelectedKey) {
                     it
-                } else forBattleConfig(currentSelectedKey)
+                } else {
+                    forBattleConfig(currentSelectedKey)
+                }
             }
 
             lastConfig = config
@@ -130,13 +129,12 @@ class PreferencesImpl @Inject constructor(
     override val servant: IServantEnhancementPreferences =
         ServantEnhancementPrefs(prefs.servantEnhancement)
 
-    override fun forBattleConfig(id: String): IBattleConfig =
-        autoSkillMap.getOrPut(id) {
-            BattleConfig(
-                id,
-                prefs
-            )
-        }
+    override fun forBattleConfig(id: String): IBattleConfig = autoSkillMap.getOrPut(id) {
+        BattleConfig(
+            id,
+            prefs,
+        )
+    }
 
     override fun addBattleConfig(id: String): IBattleConfig {
         battleConfigList = battleConfigList
@@ -155,7 +153,6 @@ class PreferencesImpl @Inject constructor(
             .toMutableSet()
             .apply { remove(id) }
 
-
         serverPrefsMap.values.forEach {
             if (it.selectedAutoSkillKey == id) {
                 it.selectedAutoSkillKey = ""
@@ -169,19 +166,16 @@ class PreferencesImpl @Inject constructor(
         serverPrefsMap.getOrPut(server.simple) {
             PerServerConfigPrefs(
                 GameServers.deserialize(server.simple)!!,
-                prefs
+                prefs,
             )
         }
 
-    override fun addPerServerConfigPref(server: GameServer): IPerServerConfigPrefs {
-        return getPerServerConfigPref(server)
-    }
+    override fun addPerServerConfigPref(server: GameServer): IPerServerConfigPrefs = getPerServerConfigPref(server)
 
     override fun isOnboardingRequired(): Boolean =
         prefs.onboardingCompletedVersion.get() < PrefsCore.CURRENT_ONBOARDING_VERSION
 
-    override fun completedOnboarding() =
-        prefs.onboardingCompletedVersion.set(PrefsCore.CURRENT_ONBOARDING_VERSION)
+    override fun completedOnboarding() = prefs.onboardingCompletedVersion.set(PrefsCore.CURRENT_ONBOARDING_VERSION)
 
     override fun updateCompletedRuns(runs: Int) {
         completedRunsHolder.update(runs)

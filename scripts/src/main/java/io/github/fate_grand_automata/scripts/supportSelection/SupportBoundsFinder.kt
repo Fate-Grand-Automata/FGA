@@ -11,21 +11,18 @@ import javax.inject.Inject
 value class SupportBounds(val region: Region)
 
 @ScriptScope
-class SupportBoundsFinder @Inject constructor(
-    api: IFgoAutomataApi
-) : IFgoAutomataApi by api {
-    fun all(): List<SupportBounds> =
-        locations.support.confirmSetupButtonRegion
-            .findAll(
-                images[Images.SupportConfirmSetupButton],
-                Support.SUPPORT_REGION_TOOL_SIMILARITY
+class SupportBoundsFinder @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
+    fun all(): List<SupportBounds> = locations.support.confirmSetupButtonRegion
+        .findAll(
+            images[Images.SupportConfirmSetupButton],
+            Support.SUPPORT_REGION_TOOL_SIMILARITY,
+        )
+        .map {
+            SupportBounds(
+                locations.support.defaultBounds
+                    .copy(y = it.region.y - 70),
             )
-            .map {
-                SupportBounds(
-                    locations.support.defaultBounds
-                        .copy(y = it.region.y - 70)
-                )
-            }.sortedBy {
-                it.region
-            }
+        }.sortedBy {
+            it.region
+        }
 }

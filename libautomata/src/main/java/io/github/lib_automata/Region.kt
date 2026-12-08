@@ -15,37 +15,31 @@ data class Region(val x: Int, val y: Int, val width: Int, val height: Int) : Com
         location.x,
         location.y,
         size.width,
-        size.height
+        size.height,
     )
 
     /**
      * Creates a copy of this [Region] where [x], [y], [width], and [height] have been multiplied with the
      * given number.
      */
-    operator fun times(scale: Double): Region {
-        return Region(
-            (x * scale).roundToInt(),
-            (y * scale).roundToInt(),
-            (width * scale).roundToInt(),
-            (height * scale).roundToInt()
-        )
-    }
+    operator fun times(scale: Double): Region = Region(
+        (x * scale).roundToInt(),
+        (y * scale).roundToInt(),
+        (width * scale).roundToInt(),
+        (height * scale).roundToInt(),
+    )
 
     /**
      * Creates a new [Region] with the same [width] and [height], but [x] and [y] are increased by the
      * [location]'s x and y value.
      */
-    operator fun plus(location: Location): Region {
-        return Region(this.location + location, size)
-    }
+    operator fun plus(location: Location): Region = Region(this.location + location, size)
 
     /**
      * Creates a new [Region] with the same [width] and [height], but [x] and [y] are decreased by the
      * [location]'s x and y value.
      */
-    operator fun minus(location: Location): Region {
-        return Region(this.location - location, size)
-    }
+    operator fun minus(location: Location): Region = Region(this.location - location, size)
 
     /**
      * Returns the upper left corner position as [Location].
@@ -89,13 +83,10 @@ data class Region(val x: Int, val y: Int, val width: Int, val height: Int) : Com
     /**
      * Checks if the given [region] is fully contained in this [Region].
      */
-    operator fun contains(region: Region): Boolean {
-        return x <= region.x
-                && y <= region.y
-                && right >= region.right
-                && bottom >= region.bottom
-    }
+    operator fun contains(region: Region): Boolean = x <= region.x &&
+        y <= region.y &&
+        right >= region.right &&
+        bottom >= region.bottom
 
-    override fun compareTo(other: Region) =
-        location.compareTo(other.location)
+    override fun compareTo(other: Region) = location.compareTo(other.location)
 }

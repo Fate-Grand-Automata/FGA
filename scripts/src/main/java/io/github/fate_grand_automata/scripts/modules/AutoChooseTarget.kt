@@ -9,10 +9,8 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
 @ScriptScope
-class AutoChooseTarget @Inject constructor(
-    api: IFgoAutomataApi,
-    private val state: BattleState
-) : IFgoAutomataApi by api {
+class AutoChooseTarget @Inject constructor(api: IFgoAutomataApi, private val state: BattleState) :
+    IFgoAutomataApi by api {
     private fun isPriorityTarget(enemy: EnemyTarget): Boolean {
         val region = locations.battle.dangerRegion(enemy)
 

@@ -1,11 +1,11 @@
 package io.github.fate_grand_automata.ui.fine_tune
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -35,21 +35,21 @@ import io.github.fate_grand_automata.ui.prefs.remember
 fun FineTuneItem.FineTuneSetter() {
     val defaultString = stringResource(
         R.string.p_fine_tune_default_value,
-        valueRepresentation(pref.defaultValue)
+        valueRepresentation(pref.defaultValue),
     )
 
     val hintDialog = FgaDialog()
     hintDialog.build {
         title(
             text = stringResource(name),
-            icon = icon
+            icon = icon,
         )
 
         message("$defaultString\n\n${stringResource(hint)}")
 
         buttons(
             onSubmit = { reset() },
-            okLabel = stringResource(R.string.reset_to_default)
+            okLabel = stringResource(R.string.reset_to_default),
         )
     }
 
@@ -58,17 +58,17 @@ fun FineTuneItem.FineTuneSetter() {
             ListItem(
                 supportingContent = { Text(defaultString) },
                 modifier = Modifier.weight(1f),
-                colors = FGAListItemColors()
+                colors = FGAListItemColors(),
             ) {
                 Text(stringResource(name))
             }
 
             IconButton(
-                onClick = { hintDialog.show() }
+                onClick = { hintDialog.show() },
             ) {
                 DimmedIcon(
                     icon(R.drawable.ic_info),
-                    contentDescription = "Info"
+                    contentDescription = "Info",
                 )
             }
         }
@@ -77,16 +77,13 @@ fun FineTuneItem.FineTuneSetter() {
 
         ValueSlider(
             value = value,
-            onValueChange = { value = it }
+            onValueChange = { value = it },
         )
     }
 }
 
 @Composable
-private fun FineTuneItem.ValueSlider(
-    value: Int,
-    onValueChange: (Int) -> Unit
-) {
+private fun FineTuneItem.ValueSlider(value: Int, onValueChange: (Int) -> Unit) {
     /*
      * The slider moves continuously but only writes on release, so a drag doesn't hit storage on
      * every frame. Re-keying on `value` snaps the thumb to what was committed.
@@ -99,7 +96,7 @@ private fun FineTuneItem.ValueSlider(
              * rejects a negative count for a range narrower than two steps.
              */
             steps = ((valueRange.last - valueRange.first) / step - 1).coerceAtLeast(0),
-            trackRange = valueRange.first.toFloat()..valueRange.last.toFloat()
+            trackRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
         )
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -109,7 +106,7 @@ private fun FineTuneItem.ValueSlider(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
     ) {
         Slider(
             state = sliderState,
@@ -123,7 +120,7 @@ private fun FineTuneItem.ValueSlider(
                 SliderDefaults.Thumb(
                     interactionSource = interactionSource,
                     colors = colors,
-                    thumbSize = DpSize(4.dp, 24.dp)
+                    thumbSize = DpSize(4.dp, 24.dp),
                 )
             },
             /*
@@ -134,10 +131,10 @@ private fun FineTuneItem.ValueSlider(
                 SliderDefaults.Track(
                     sliderState = state,
                     colors = colors,
-                    drawTick = { _, _ -> }
+                    drawTick = { _, _ -> },
                 )
             },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
 
         Text(
@@ -146,7 +143,7 @@ private fun FineTuneItem.ValueSlider(
             modifier = Modifier
                 .padding(start = 16.dp)
                 .widthIn(min = 64.dp),
-            textAlign = TextAlign.End
+            textAlign = TextAlign.End,
         )
     }
 }
