@@ -42,9 +42,7 @@ class MirrorDisplay private constructor(private val onRelease: () -> Unit) {
             val token = createWithSurfaceControl(surface, width, height)
             Log.i(LOG_TAG, "Mirroring the screen with SurfaceControl")
 
-            MirrorDisplay {
-                surfaceControlMethod("destroyDisplay", IBinder::class.java).invoke(null, token)
-            }
+            MirrorDisplay { destroyDisplay(token) }
         }
 
         private fun createWithDisplayManager(surface: Surface, width: Int, height: Int): VirtualDisplay {
@@ -81,26 +79,37 @@ class MirrorDisplay private constructor(private val onRelease: () -> Unit) {
             val token = surfaceControlMethod("createDisplay", String::class.java, Boolean::class.javaPrimitiveType)
                 .invoke(null, DISPLAY_NAME, secure) as IBinder
 
-            surfaceControlMethod("openTransaction").invoke(null)
             try {
-                surfaceControlMethod("setDisplaySurface", IBinder::class.java, Surface::class.java)
-                    .invoke(null, token, surface)
+                surfaceControlMethod("openTransaction").invoke(null)
+                try {
+                    surfaceControlMethod("setDisplaySurface", IBinder::class.java, Surface::class.java)
+                        .invoke(null, token, surface)
 
-                surfaceControlMethod(
-                    "setDisplayProjection",
-                    IBinder::class.java,
-                    Int::class.javaPrimitiveType,
-                    Rect::class.java,
-                    Rect::class.java,
-                ).invoke(null, token, 0, screen, Rect(0, 0, width, height))
+                    surfaceControlMethod(
+                        "setDisplayProjection",
+                        IBinder::class.java,
+                        Int::class.javaPrimitiveType,
+                        Rect::class.java,
+                        Rect::class.java,
+                    ).invoke(null, token, 0, screen, Rect(0, 0, width, height))
 
-                surfaceControlMethod("setDisplayLayerStack", IBinder::class.java, Int::class.javaPrimitiveType)
-                    .invoke(null, token, layerStack)
-            } finally {
-                surfaceControlMethod("closeTransaction").invoke(null)
+                    surfaceControlMethod("setDisplayLayerStack", IBinder::class.java, Int::class.javaPrimitiveType)
+                        .invoke(null, token, layerStack)
+                } finally {
+                    surfaceControlMethod("closeTransaction").invoke(null)
+                }
+            } catch (e: Throwable) {
+                // Otherwise the half-set-up display lives on until the Shizuku process exits
+                runCatching { destroyDisplay(token) }
+                    .onFailure { e.addSuppressed(it) }
+                throw e
             }
 
             return token
+        }
+
+        private fun destroyDisplay(token: IBinder) {
+            surfaceControlMethod("destroyDisplay", IBinder::class.java).invoke(null, token)
         }
 
         /**

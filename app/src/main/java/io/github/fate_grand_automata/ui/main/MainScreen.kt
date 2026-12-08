@@ -186,7 +186,8 @@ private fun toggleOverlayService(
     }
 
     if (vm.prefsCore.useShizuku.get()) {
-        if (!isShizukuReady()) {
+        // Only starting needs Shizuku; a running service must stay stoppable after Shizuku died
+        if (!ScriptRunnerService.serviceStarted.value && !isShizukuReady()) {
             Toast.makeText(context, R.string.error_shizuku_unavailable, Toast.LENGTH_LONG).show()
             return
         }

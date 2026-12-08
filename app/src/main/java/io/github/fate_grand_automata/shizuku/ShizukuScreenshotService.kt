@@ -45,14 +45,17 @@ class ShizukuScreenshotService(
         delegate?.let { return it }
 
         val created = createDelegate()
+        delegate = created
 
-        // close() doesn't take the lock, so it can run while the delegate is being created
+        /*
+         * close() doesn't take the lock. Checking after publishing means it either sees the
+         * delegate or is seen here. Both may close it, which the delegates allow.
+         */
         if (closed) {
             created.close()
             throw KnownException(KnownException.Reason.ShizukuUnavailable)
         }
 
-        delegate = created
         created
     }
 

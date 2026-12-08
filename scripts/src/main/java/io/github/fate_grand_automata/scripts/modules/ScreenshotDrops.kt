@@ -22,22 +22,28 @@ class ScreenshotDrops @Inject constructor(
 
         val drops = mutableListOf<Pattern>()
 
-        for (i in 0..1) {
-            useColor {
-                if (prefs.screenshotDropsUnmodified) {
-                    drops.add(screenshotService.takeScreenshot().copy())
+        try {
+            for (i in 0..1) {
+                useColor {
+                    if (prefs.screenshotDropsUnmodified) {
+                        drops.add(screenshotService.takeScreenshot().copy())
+                    } else {
+                        drops.add(locations.scriptArea.getPattern())
+                    }
+                }
+
+                // check if we need to scroll to see more drops
+                if (i == 0 && images[Images.DropScrollbar] in locations.resultDropScrollbarRegion) {
+                    // scroll to end
+                    locations.resultDropScrollEndClick.click()
                 } else {
-                    drops.add(locations.scriptArea.getPattern())
+                    break
                 }
             }
-
-            // check if we need to scroll to see more drops
-            if (i == 0 && images[Images.DropScrollbar] in locations.resultDropScrollbarRegion) {
-                // scroll to end
-                locations.resultDropScrollEndClick.click()
-            } else {
-                break
-            }
+        } catch (e: Exception) {
+            // Storage only takes ownership of the copies once they are handed over
+            drops.forEach { it.close() }
+            throw e
         }
 
         storageProvider.dropScreenshot(drops)

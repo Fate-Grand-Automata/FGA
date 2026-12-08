@@ -169,10 +169,10 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
         val sdf = SimpleDateFormat("yyyy-MM-dd-hh-mm-ss", Locale.getDefault())
         val timeString = sdf.format(Date())
 
-        for ((i, pattern) in patterns.withIndex()) {
-            val dropFileName = "$timeString.$i.png"
+        try {
+            for ((i, pattern) in patterns.withIndex()) {
+                val dropFileName = "$timeString.$i.png"
 
-            pattern.use {
                 val file = dropsFolder.createFile(mimePng, dropFileName)
                     ?: throw KnownException(KnownException.Reason.CouldNotCreateDropScreenshotFile)
 
@@ -180,6 +180,9 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
                     pattern.save(stream)
                 }
             }
+        } finally {
+            // Also the copies after a failed one, which the loop never reached
+            patterns.forEach { it.close() }
         }
     }
 

@@ -46,8 +46,8 @@ class ScriptRunnerServiceController @Inject constructor(
         Timber.i("Script runner service destroyed")
 
         scriptManager.stopScript()
-        // onScriptExit runs on `scope`, which is cancelled below, so free the run's resources here
-        scriptManager.releaseRunResources()
+        // A stopping script frees its resources on its own thread; otherwise nothing else will
+        scriptManager.releaseRunResourcesUnlessRunning()
         screenshotServiceHolder.close()
         shizukuConnection.disconnect()
 
