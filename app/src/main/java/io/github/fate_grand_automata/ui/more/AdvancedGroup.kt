@@ -62,9 +62,14 @@ fun LazyListScope.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
         val rootForScreenshots by prefs.useRootForScreenshots.remember()
         val useShizuku by prefs.useShizuku.remember()
 
-        // Recording needs MediaProjection
-        val enabled = !rootForScreenshots && !useShizuku &&
-            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU
+        val enabled = when {
+            useShizuku -> true
+
+            rootForScreenshots -> false
+
+            // MediaProjection recording only works before Android 13
+            else -> android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU
+        }
         if (!enabled) {
             prefs.recordScreen.resetToDefault()
         }

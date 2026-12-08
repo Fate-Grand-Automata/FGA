@@ -10,7 +10,7 @@
 
 Force-stop FGA or restart your phone and see if that fixes it. This is a quick fix for battery optimization issues.
 
-If FGA worked before and doesn't now, or keeps asking for Accessibility even though it's ON, see [#314](https://github.com/Fate-Grand-Automata/FGA/issues/314).
+If FGA worked before and doesn't work now, or keeps asking for Accessibility even though it's ON, see [#314](https://github.com/Fate-Grand-Automata/FGA/issues/314).
 
 Having trouble on an emulator? See [Running on Emulators](Running-on-Emulators).
 
@@ -93,7 +93,7 @@ It's the **CEs** limit in the dialog after pressing PLAY. See [Limits](Battle#li
 Don't use other screen recorders together with FGA. If you do and FGA stops working properly, force-stop FGA.
 
 For bug reports, use FGA's own recorder: `More options` → `Advanced` → `Record Screen`.
-It isn't available on Android 13 and later, with root screenshots, or with [Shizuku](Shizuku). See [this video](https://youtu.be/iIjZPjDcZeM) for recording on Android 13 and later without root.
+It isn't available on Android 13 and later (unless you use [Shizuku](Shizuku)), or with root screenshots. See [this video](https://youtu.be/iIjZPjDcZeM) for recording on Android 13 and later without Shizuku or root.
 
 # Other questions
 

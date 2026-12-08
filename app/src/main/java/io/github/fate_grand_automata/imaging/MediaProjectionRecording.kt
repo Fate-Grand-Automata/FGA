@@ -2,10 +2,7 @@ package io.github.fate_grand_automata.imaging
 
 import android.content.Context
 import android.hardware.display.VirtualDisplay
-import android.media.CamcorderProfile
-import android.media.MediaRecorder
 import android.media.projection.MediaProjection
-import android.os.Build
 import android.os.ParcelFileDescriptor
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.lib_automata.Size
@@ -21,13 +18,7 @@ class MediaProjectionRecording(
     private val screenDensity: Int,
     private val storageProvider: StorageProvider,
 ) : AutoCloseable {
-    private val mediaRecorder =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            MediaRecorder(context)
-        } else {
-            @Suppress("DEPRECATION")
-            MediaRecorder()
-        }
+    private val mediaRecorder = createMediaRecorder(context)
 
     private var outputFile: ParcelFileDescriptor? = null
 
@@ -65,24 +56,11 @@ class MediaProjectionRecording(
 
     private fun initializeRecorder() {
         // Keep the descriptor around: MediaRecorder writes into it until stop() and it's on us to
-        // close it afterwards.
+        // close it afterward.
         val fileDescriptor = storageProvider.recordingFileDescriptor
         outputFile = fileDescriptor
 
-        with(mediaRecorder) {
-            setVideoSource(MediaRecorder.VideoSource.SURFACE)
-
-            // Copy properties not related to audio
-            val profile = CamcorderProfile.get(CamcorderProfile.QUALITY_HIGH)
-            setOutputFormat(profile.fileFormat)
-            setVideoEncoder(profile.videoCodec)
-            setVideoEncodingBitRate(profile.videoBitRate)
-            setVideoFrameRate(profile.videoFrameRate)
-            setVideoSize(imageSize.width, imageSize.height)
-
-            setOutputFile(fileDescriptor.fileDescriptor)
-            prepare()
-        }
+        mediaRecorder.prepareScreenRecording(imageSize, fileDescriptor)
     }
 
     private fun createVirtualDisplay(): VirtualDisplay? = mediaProjection.createVirtualDisplay(

@@ -1,17 +1,18 @@
 package io.github.fate_grand_automata.shizuku
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
-import android.util.Log
 import android.view.InputDevice
 import android.view.InputEvent
 import android.view.MotionEvent
 import android.view.Surface
 import androidx.annotation.Keep
+import timber.log.Timber
 import java.lang.reflect.Method
 import kotlin.system.exitProcess
 
@@ -22,6 +23,7 @@ import kotlin.system.exitProcess
  * on the Android framework. Hidden APIs are not restricted in `app_process`.
  */
 @Keep
+@SuppressLint("PrivateApi")
 class ShizukuUserService(private val context: Context?) : IShizukuService.Stub() {
     /**
      * Shizuku servers older than v13 don't pass a [Context], which only disables
@@ -47,30 +49,31 @@ class ShizukuUserService(private val context: Context?) : IShizukuService.Stub()
         )
     }
 
-    private var mirror: MirrorDisplay? = null
+    /**
+     * Running mirrors by id, e.g. one for screenshots and one for screen recording.
+     */
+    private val mirrors = mutableMapOf<Int, MirrorDisplay>()
+    private var nextMirrorId = 0
 
+    @Synchronized
     override fun destroy() {
-        stopMirror()
+        mirrors.values.forEach { it.release() }
         exitProcess(0)
     }
 
     @Synchronized
-    override fun startMirror(surface: Surface, width: Int, height: Int): Boolean {
-        stopMirror()
-
-        return try {
-            mirror = MirrorDisplay.create(surface, width, height)
-            true
-        } catch (e: Throwable) {
-            Log.e(MirrorDisplay.LOG_TAG, "Could not mirror the screen", e)
-            false
-        }
+    override fun startMirror(surface: Surface, width: Int, height: Int): Int = try {
+        val id = nextMirrorId++
+        mirrors[id] = MirrorDisplay.create(surface, width, height)
+        id
+    } catch (e: Throwable) {
+        Timber.tag(MirrorDisplay.LOG_TAG).e(e, "Could not mirror the screen")
+        -1
     }
 
     @Synchronized
-    override fun stopMirror() {
-        mirror?.release()
-        mirror = null
+    override fun stopMirror(id: Int) {
+        mirrors.remove(id)?.release()
     }
 
     override fun injectTouch(action: Int, x: Float, y: Float, downTime: Long): Boolean {

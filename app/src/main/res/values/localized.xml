@@ -160,7 +160,7 @@ Copy or rename it if you want to keep it."</string>
     <string name="p_root_screenshot">"Use Root for Screenshots"</string>
     <string name="p_root_screenshot_summary">"Useful on Nox (Android 7). Toggle service after changing this."</string>
     <string name="p_use_shizuku">"Use Shizuku instead of Accessibility and screen capture"</string>
-    <string name="p_use_shizuku_summary">"Screenshots, clicks, swipes and game server auto-detection go through Shizuku, so neither the accessibility service nor the screen capture permission is needed. Screen recording is unavailable. Toggle service after changing this."</string>
+    <string name="p_use_shizuku_summary">"Screenshots, clicks, swipes and game server auto-detection go through Shizuku, so neither the accessibility service nor the screen capture permission is needed. Toggle service after changing this."</string>
     <string name="shizuku_not_running">"Shizuku is not running. Start it in the Shizuku app first."</string>
     <string name="shizuku_permission_denied">"Shizuku permission was denied"</string>
     <string name="p_auto_start_service">"Auto-start service"</string>
@@ -446,7 +446,7 @@ After pressing on the button, switch the app filter from \"Not optimized\" to \"
     <string name="p_battery_optimization_action">"Disable battery optimization"</string>
     <string name="p_battery_optimization_dontkillmyapp">"You may also need to disable more optimizations specific to your device. Guides are available on %s."</string>
     <string name="p_youtube_guide">"Youtube guide"</string>
-    <string name="p_youtube_guide_description">"It's recommended to watch the Youtube guide as it will teach you how to set up farming configurations."</string>
+    <string name="p_youtube_guide_description">"It's recommended to watch the YouTube guide as it will teach you how to set up farming configurations."</string>
     <string name="p_youtube_guide_action">"Open guide"</string>
     <string name="donate">"Donate"</string>
     <string name="support_imgs_extracting">"Extracting support images"</string>

@@ -17,9 +17,10 @@ interface IShizukuService {
     // can read while the service writes; a frame is much larger than the pipe buffer.
     oneway void screencap(in ParcelFileDescriptor output) = 3;
 
-    // Mirrors the screen into surface, scaled to width x height, until stopMirror is called.
-    // Returns false if this Android version doesn't allow it.
-    boolean startMirror(in Surface surface, int width, int height) = 4;
+    // Mirrors the screen into surface, scaled to width x height, until stopMirror is called with
+    // the returned id. Several mirrors can run at once. Returns -1 if this Android version doesn't
+    // allow it.
+    int startMirror(in Surface surface, int width, int height) = 4;
 
-    void stopMirror() = 5;
+    void stopMirror(int id) = 5;
 }

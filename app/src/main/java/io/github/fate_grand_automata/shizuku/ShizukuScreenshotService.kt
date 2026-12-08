@@ -1,7 +1,10 @@
 package io.github.fate_grand_automata.shizuku
 
+import android.content.Context
 import io.github.fate_grand_automata.imaging.ImageReaderScreenshotService
+import io.github.fate_grand_automata.imaging.ScreenMirrorRecording
 import io.github.fate_grand_automata.util.KnownException
+import io.github.fate_grand_automata.util.StorageProvider
 import io.github.lib_automata.ColorManager
 import io.github.lib_automata.Pattern
 import io.github.lib_automata.ScreenshotService
@@ -16,6 +19,8 @@ import timber.log.Timber
  * created on the main thread, where waiting for the Shizuku service to bind would deadlock.
  */
 class ShizukuScreenshotService(
+    private val context: Context,
+    private val storageProvider: StorageProvider,
     private val connection: ShizukuConnection,
     private val colorManager: ColorManager,
     private val imageSize: Size,
@@ -86,5 +91,16 @@ class ShizukuScreenshotService(
         delegate?.close()
     }
 
-    override fun startRecording(): AutoCloseable? = null
+    /**
+     * Records through a second mirror, next to the one used for screenshots.
+     *
+     * Called on the main thread, so it can't wait for the service to bind. Screen detection has
+     * always bound it by the time a recording starts.
+     */
+    override fun startRecording(): AutoCloseable {
+        val service = connection.connectedOrNull()
+            ?: throw KnownException(KnownException.Reason.ShizukuUnavailable)
+
+        return ScreenMirrorRecording(context, storageProvider, ShizukuScreenMirror(service, imageSize))
+    }
 }

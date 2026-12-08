@@ -62,6 +62,8 @@ class ScreenshotServiceHolder @Inject constructor(
         screenshotService = try {
             when {
                 prefs.useShizuku -> ShizukuScreenshotService(
+                    context,
+                    storageProvider,
                     shizukuConnection,
                     colorManager,
                     scaledSize,
