@@ -91,3 +91,8 @@ jobs:
           name: ${{ env.FGA_MAPPING_ARTIFACT_NAME }}
           path: ${{ env.FGA_MAPPING_PATH }}
 
+      # Runs last so that a formatting failure still leaves the PR with a test result and an APK.
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: ./gradlew spotlessCheck
+
