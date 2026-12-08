@@ -5,10 +5,10 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.os.Build
 import android.os.IBinder
-import android.util.Log
 import android.view.Display
 import android.view.Surface
 import android.view.SurfaceControl
+import timber.log.Timber
 import java.lang.reflect.Method
 
 /**
@@ -21,9 +21,6 @@ class MirrorDisplay private constructor(private val onRelease: () -> Unit) {
     fun release() = onRelease()
 
     companion object {
-        /** Timber isn't set up in the Shizuku process, so it logs to logcat directly. */
-        const val LOG_TAG = "FGA-Shizuku"
-
         private const val DISPLAY_NAME = "FGA"
 
         /**
@@ -33,14 +30,14 @@ class MirrorDisplay private constructor(private val onRelease: () -> Unit) {
          */
         fun create(surface: Surface, width: Int, height: Int): MirrorDisplay = try {
             val display = createWithDisplayManager(surface, width, height)
-            Log.i(LOG_TAG, "Mirroring the screen with DisplayManager")
+            Timber.i("Mirroring the screen with DisplayManager")
 
             MirrorDisplay(display::release)
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "DisplayManager mirroring failed, trying SurfaceControl", e)
+            Timber.w(e, "DisplayManager mirroring failed, trying SurfaceControl")
 
             val token = createWithSurfaceControl(surface, width, height)
-            Log.i(LOG_TAG, "Mirroring the screen with SurfaceControl")
+            Timber.i("Mirroring the screen with SurfaceControl")
 
             MirrorDisplay { destroyDisplay(token) }
         }

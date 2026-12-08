@@ -12,6 +12,7 @@ import android.view.InputEvent
 import android.view.MotionEvent
 import android.view.Surface
 import androidx.annotation.Keep
+import io.github.fate_grand_automata.util.FgaTree
 import timber.log.Timber
 import java.lang.reflect.Method
 import kotlin.system.exitProcess
@@ -19,8 +20,9 @@ import kotlin.system.exitProcess
 /**
  * Runs as the shell user in a separate process that Shizuku starts with `app_process`.
  *
- * Neither `AutomataApplication` nor Hilt exist in that process, so this class must only depend
- * on the Android framework. Hidden APIs are not restricted in `app_process`.
+ * Neither `AutomataApplication` nor Hilt exist in that process, so this class can't use
+ * injected or app-wide objects; plain classes from the APK are fine. Hidden APIs are not
+ * restricted in `app_process`.
  */
 @Keep
 @SuppressLint("PrivateApi")
@@ -35,6 +37,11 @@ class ShizukuUserService(private val context: Context?) : IShizukuService.Stub()
     private val injectInputEvent: Method
 
     init {
+        // AutomataApplication doesn't run in this process, so nothing else sets up logging
+        if (Timber.treeCount == 0) {
+            Timber.plant(FgaTree())
+        }
+
         val inputManagerClass = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             Class.forName("android.hardware.input.InputManagerGlobal")
         } else {
@@ -67,7 +74,7 @@ class ShizukuUserService(private val context: Context?) : IShizukuService.Stub()
         mirrors[id] = MirrorDisplay.create(surface, width, height)
         id
     } catch (e: Throwable) {
-        Timber.tag(MirrorDisplay.LOG_TAG).e(e, "Could not mirror the screen")
+        Timber.e(e, "Could not mirror the screen")
         -1
     }
 
