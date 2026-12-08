@@ -13,7 +13,7 @@ class Support @Inject constructor(
     private val supportPrefs: ISupportPreferences
 ) {
     companion object {
-        const val supportRegionToolSimilarity = 0.75
+        const val SUPPORT_REGION_TOOL_SIMILARITY = 0.75
     }
 
     fun selectSupport(selectionMode: SupportSelectionModeEnum = supportPrefs.selectionMode) {

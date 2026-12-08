@@ -4,7 +4,7 @@ import javax.inject.Inject
 
 interface Scale {
     companion object {
-        const val NoScaling = 1.0
+        const val NO_SCALING = 1.0
     }
 
     /**
@@ -61,18 +61,18 @@ class RealScale @Inject constructor(
             return when (sourceRegion) {
                 is CompareBy.Width -> {
                     if (targetRegion.width == sourceRegion.width) {
-                        Scale.NoScaling
+                        Scale.NO_SCALING
                     } else targetRegion.width / sourceRegion.width.toDouble()
                 }
                 is CompareBy.Height -> {
                     if (targetRegion.height == sourceRegion.height) {
-                        Scale.NoScaling
+                        Scale.NO_SCALING
                     } else targetRegion.height / sourceRegion.height.toDouble()
                 }
-                CompareBy.None -> Scale.NoScaling
+                CompareBy.None -> Scale.NO_SCALING
             }
         }
 
     override val scriptToImage: Double
-        get() = scriptToScreen * (screenToImage ?: Scale.NoScaling)
+        get() = scriptToScreen * (screenToImage ?: Scale.NO_SCALING)
 }

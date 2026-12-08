@@ -7,7 +7,7 @@ import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
 import io.github.fate_grand_automata.scripts.modules.SkillLevel
 import io.github.fate_grand_automata.scripts.modules.SkillLevelReader
-import io.github.fate_grand_automata.scripts.modules.maxSkillLevel
+import io.github.fate_grand_automata.scripts.modules.MAX_SKILL_LEVEL
 import io.github.lib_automata.EntryPoint
 import io.github.lib_automata.ExitManager
 import io.github.lib_automata.ScriptAbortException
@@ -19,12 +19,12 @@ import kotlin.time.Duration.Companion.seconds
  * Loop iterations without a level increase before a skill is given up on. Each iteration waits at
  * least 0.5s, and a normal enhancement takes a handful of them.
  */
-private const val maxIterationsWithoutProgress = 60
+private const val MAX_ITERATIONS_WITHOUT_PROGRESS = 60
 
 /**
  * Consecutive reads of the same unexpected level before it is trusted.
  */
-private const val readsToTrustUnexpectedLevel = 5
+private const val READS_TO_TRUST_UNEXPECTED_LEVEL = 5
 
 /**
  * Enhances the three normal skills of the selected Servant on the Skill Enhancement screen up to
@@ -129,7 +129,7 @@ class AutoSkillUpgrade @Inject constructor(
         SkillLevel.Locked -> SkillResult.Locked
         SkillLevel.Unreadable -> SkillResult.Unreadable
         is SkillLevel.Known -> when {
-            current.level >= maxSkillLevel -> SkillResult.AlreadyMaxed
+            current.level >= MAX_SKILL_LEVEL -> SkillResult.AlreadyMaxed
             target <= current.level -> SkillResult.NotSelected
             else -> SkillResult.NotFinished
         }
@@ -222,7 +222,7 @@ class AutoSkillUpgrade @Inject constructor(
         var iterationsWithoutProgress = 0
 
         while (true) {
-            if (++iterationsWithoutProgress > maxIterationsWithoutProgress) {
+            if (++iterationsWithoutProgress > MAX_ITERATIONS_WITHOUT_PROGRESS) {
                 throw StopException(ExitReason.NoProgress)
             }
 
@@ -234,8 +234,8 @@ class AutoSkillUpgrade @Inject constructor(
 
                 Screen.ServantEmpty -> {
                     // FGO deselects a Servant as soon as all of its skills are at the max level
-                    if (expectedLevel == maxSkillLevel && confirmedLevel < maxSkillLevel) {
-                        summaries[index] = summaries[index].copy(endLevel = maxSkillLevel)
+                    if (expectedLevel == MAX_SKILL_LEVEL && confirmedLevel < MAX_SKILL_LEVEL) {
+                        summaries[index] = summaries[index].copy(endLevel = MAX_SKILL_LEVEL)
                         return SkillResult.TargetReached
                     }
 
@@ -266,7 +266,7 @@ class AutoSkillUpgrade @Inject constructor(
                                 unexpectedLevelReads = 1
                             }
 
-                            unexpectedLevelReads >= readsToTrustUnexpectedLevel
+                            unexpectedLevelReads >= READS_TO_TRUST_UNEXPECTED_LEVEL
                         }
                     }
 

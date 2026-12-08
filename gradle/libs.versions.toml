@@ -19,6 +19,9 @@ agp_version = "9.5.2"
 
 
 ben-manes_versions = "0.67.0"
+spotless_version = "8.12.0"
+# ktlint 2.x needs Spotless support for its new Maven coordinates (io.github.ktlint.core).
+ktlint_version = "1.8.0"
 accompanist_version = "0.37.3"
 
 google_android_play_version = "2.1.0"
@@ -109,11 +112,15 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 coil = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil_version" }
 coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil_version" }
 
+# Not a dependency: Spotless downloads ktlint itself. Declared so Renovate tracks the version.
+ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint_version" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp_version" }
 android-library = { id = "com.android.library", version.ref = "agp_version" }
 
 ben-manes-versions = { id = "io.github.ben-manes.versions", version.ref = "ben-manes_versions" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless_version" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp_version" }
 
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin_version" }

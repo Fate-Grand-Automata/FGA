@@ -1,7 +1,12 @@
 package io.github.fate_grand_automata.runner
 
+import android.app.ForegroundServiceStartNotAllowedException
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
 import android.Manifest.permission.POST_NOTIFICATIONS
-import android.app.*
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -31,15 +36,15 @@ class ScriptRunnerNotification @Inject constructor(
 ) {
 
     private object Channels {
-        const val service = "service"
-        const val old = "fategrandautomata-notifications"
-        const val message = "message"
+        const val SERVICE = "service"
+        const val OLD = "fategrandautomata-notifications"
+        const val MESSAGE = "message"
     }
 
     private object Ids {
-        const val foregroundNotification = 1
+        const val FOREGROUND_NOTIFICATION = 1
 
-        const val messageNotification = 2
+        const val MESSAGE_NOTIFICATION = 2
     }
 
     init {
@@ -47,7 +52,7 @@ class ScriptRunnerNotification @Inject constructor(
             val notifyManager = NotificationManagerCompat.from(service)
 
             NotificationChannel(
-                Channels.service,
+                Channels.SERVICE,
                 "Service Running",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
@@ -58,7 +63,7 @@ class ScriptRunnerNotification @Inject constructor(
             }
 
             NotificationChannel(
-                Channels.message,
+                Channels.MESSAGE,
                 "Messages",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
@@ -70,7 +75,7 @@ class ScriptRunnerNotification @Inject constructor(
 
             try {
                 // Delete the old channel
-                notifyManager.deleteNotificationChannel(Channels.old)
+                notifyManager.deleteNotificationChannel(Channels.OLD)
             } catch (e: Exception) {
             }
         }
@@ -89,7 +94,7 @@ class ScriptRunnerNotification @Inject constructor(
             service,
             1,
             Intent(service, NotificationReceiver::class.java).apply {
-                putExtra(keyAction, actionStop)
+                putExtra(KEY_ACTION, ACTION_STOP)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -100,7 +105,7 @@ class ScriptRunnerNotification @Inject constructor(
             stopIntent
         ).build()
 
-        return NotificationCompat.Builder(service, Channels.service)
+        return NotificationCompat.Builder(service, Channels.SERVICE)
             .setOngoing(true)
             .setContentTitle(service.getString(R.string.app_name))
             .setContentText(service.getString(R.string.overlay_notification_text))
@@ -138,13 +143,13 @@ class ScriptRunnerNotification @Inject constructor(
                 }
 
                 service.startForeground(
-                    Ids.foregroundNotification,
+                    Ids.FOREGROUND_NOTIFICATION,
                     builder.build(),
                     foregroundServiceType
                 )
             } else {
                 service.startForeground(
-                    Ids.foregroundNotification,
+                    Ids.FOREGROUND_NOTIFICATION,
                     builder.build()
                 )
             }
@@ -160,7 +165,7 @@ class ScriptRunnerNotification @Inject constructor(
     }
 
     fun message(msg: String) {
-        val notification = NotificationCompat.Builder(service, Channels.message)
+        val notification = NotificationCompat.Builder(service, Channels.MESSAGE)
             .setContentTitle(service.getString(R.string.app_name))
             .setContentText(msg)
             .setSmallIcon(R.mipmap.notification_icon)
@@ -173,7 +178,7 @@ class ScriptRunnerNotification @Inject constructor(
             || ContextCompat.checkSelfPermission(service, POST_NOTIFICATIONS) == PERMISSION_GRANTED
         ) {
             // only show notification if allowed
-            NotificationManagerCompat.from(service).notify(Ids.messageNotification, notification)
+            NotificationManagerCompat.from(service).notify(Ids.MESSAGE_NOTIFICATION, notification)
         }
 
         vibrate(100.milliseconds)
@@ -195,12 +200,12 @@ class ScriptRunnerNotification @Inject constructor(
 
     fun hideMessage() {
         NotificationManagerCompat.from(service)
-            .cancel(Ids.messageNotification)
+            .cancel(Ids.MESSAGE_NOTIFICATION)
     }
 
     companion object {
-        const val actionStop = "ACTION_STOP"
-        const val keyAction = "action"
+        const val ACTION_STOP = "ACTION_STOP"
+        const val KEY_ACTION = "action"
     }
 
     @AndroidEntryPoint
@@ -213,8 +218,8 @@ class ScriptRunnerNotification @Inject constructor(
         lateinit var prefs: IPreferences
 
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.getStringExtra(keyAction)) {
-                actionStop -> ScriptRunnerService.stopService(context)
+            when (intent.getStringExtra(KEY_ACTION)) {
+                ACTION_STOP -> ScriptRunnerService.stopService(context)
             }
         }
     }

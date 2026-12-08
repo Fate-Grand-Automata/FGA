@@ -1,6 +1,6 @@
 package io.github.fate_grand_automata.scripts.enums
 
-private const val betterFgoSuffix = " BFGO"
+private const val BETTER_FGO_SUFFIX = " BFGO"
 
 sealed class GameServer constructor(val simple: String, val betterFgo: Boolean = false) {
     sealed class En constructor(betterFgo: Boolean = false) : GameServer("En", betterFgo) {
@@ -17,7 +17,7 @@ sealed class GameServer constructor(val simple: String, val betterFgo: Boolean =
     object Tw : GameServer("Tw")
     object Kr : GameServer("Kr")
 
-    fun serialize(): String = simple + (if (betterFgo) betterFgoSuffix else "")
+    fun serialize(): String = simple + (if (betterFgo) BETTER_FGO_SUFFIX else "")
 
     override fun toString(): String = serialize()
 }

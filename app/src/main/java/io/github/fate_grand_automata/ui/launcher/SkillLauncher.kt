@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.modules.SkillLevel
-import io.github.fate_grand_automata.scripts.modules.maxSkillLevel
+import io.github.fate_grand_automata.scripts.modules.MAX_SKILL_LEVEL
 import io.github.fate_grand_automata.ui.Stepper
 
 @Composable
@@ -165,7 +165,7 @@ private fun SkillRow(
 
             SkillLevel.Unreadable -> StatusText(stringResource(R.string.skill_upgrade_unreadable))
 
-            is SkillLevel.Known -> if (currentLevel.level >= maxSkillLevel) {
+            is SkillLevel.Known -> if (currentLevel.level >= MAX_SKILL_LEVEL) {
                 StatusText(stringResource(R.string.skill_upgrade_max_level))
             } else {
                 Text(
@@ -177,7 +177,7 @@ private fun SkillRow(
                 Stepper(
                     value = targetLevel,
                     onValueChange = onTargetLevelChange,
-                    valueRange = currentLevel.level..maxSkillLevel
+                    valueRange = currentLevel.level..MAX_SKILL_LEVEL
                 )
             }
         }
