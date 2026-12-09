@@ -107,11 +107,11 @@ class ScriptManager @Inject constructor(
     }
 
     /**
-     * Frees the run's resources now, unless a script is running: that one is still using them and
-     * frees them itself when it exits.
+     * Frees the run's resources now, unless a run is being prepared or a script is running: those
+     * are still using them and free them themselves when they end.
      */
     fun releaseRunResourcesUnlessRunning() {
-        if (scriptState is ScriptState.Stopped) {
+        if (scriptState is ScriptState.Stopped && !isStarting.get()) {
             releaseRunResources()
         }
     }
@@ -144,7 +144,7 @@ class ScriptManager @Inject constructor(
      */
     private suspend fun showExitDialog(context: Context, content: @Composable (onClose: () -> Unit) -> Unit) =
         withContext(Dispatchers.Main) {
-            suspendCancellableCoroutine<Unit> { continuation ->
+            suspendCancellableCoroutine { continuation ->
                 var dialog: DialogInterface? = null
 
                 val composeView = FakedComposeView(context) {
@@ -440,7 +440,14 @@ class ScriptManager @Inject constructor(
             val failure = try {
                 prepareAndRun(context, screenshotService, componentBuilder)
             } finally {
-                // On success, scriptState is already Started by now
+                /*
+                 * On success, scriptState is already Started by now and the script frees the
+                 * resources when it exits. Otherwise, this is the only place that frees them, also
+                 * when the service's scope was canceled.
+                 */
+                if (scriptState is ScriptState.Stopped) {
+                    releaseRunResources()
+                }
                 isStarting.set(false)
             }
 
@@ -454,7 +461,7 @@ class ScriptManager @Inject constructor(
     /**
      * Prepares a run, lets the user pick the script and starts it.
      *
-     * @return why the run couldn't start, or null if it started or the user cancelled
+     * @return why the run couldn't start, or null if it started or the user canceled
      */
     private suspend fun prepareAndRun(
         context: Context,
@@ -503,7 +510,6 @@ class ScriptManager @Inject constructor(
             val msg = e.displayMessage(context)
 
             uiStateHolder.isPlayButtonEnabled = true
-            releaseRunResources()
 
             return StartFailure(context.getString(R.string.unexpected_error), msg)
         }
@@ -523,9 +529,6 @@ class ScriptManager @Inject constructor(
                 screenshotService = screenshotService,
                 entryPointProvider = { getEntryPoint(hiltEntryPoint) },
             )
-        } else {
-            // onScriptExit never runs on this path
-            releaseRunResources()
         }
 
         return null
@@ -567,7 +570,7 @@ class ScriptManager @Inject constructor(
         val entryPoint = entryPointProvider().apply {
             scriptExitListener = {
                 // Runs on the script's thread once it stopped using the resources, and also when
-                // the service's scope was already cancelled
+                // the service's scope was already canceled
                 releaseRunResources()
                 onScriptExit(it)
             }
@@ -588,7 +591,7 @@ class ScriptManager @Inject constructor(
         detectedMode: ScriptModeEnum,
         skillUpgradeState: SkillUpgradeState,
     ) = withContext(Dispatchers.Main) {
-        suspendCancellableCoroutine<ScriptLauncherResponse> { continuation ->
+        suspendCancellableCoroutine { continuation ->
 
             var dialog: DialogInterface? = null
 
