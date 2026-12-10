@@ -347,8 +347,7 @@
     <string name="p_rearrange_cards_summary">"优先级高的卡后出"</string>
     <string name="p_receive_embers">"收取种火"</string>
     <string name="p_record_screen">"屏幕录像"</string>
-    <string name="p_record_screen_summary">"将在存放文件的文件夹储存 'record.mp4' 为名的屏幕录像档案
-重新命名或复制至其他位置以保留"</string>
+    <string name="p_record_screen_summary">"将在存放文件的文件夹储存 'record-YYYY-MM-DD-HH-mm-ss.mp4' 为名的屏幕录像档案"</string>
     <string name="p_refill">"自动回体"</string>
     <string name="p_refill_type_bronze">"青铜果实"</string>
     <string name="p_refill_type_copper">"赤铜果实"</string>

@@ -155,8 +155,7 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_debug_mode">"Debug mode"</string>
     <string name="p_debug_mode_summary">"Highlight the regions being matched"</string>
     <string name="p_record_screen">"Record Screen"</string>
-    <string name="p_record_screen_summary">"A file named 'record.mp4' will be saved to output folder.
-Copy or rename it if you want to keep it."</string>
+    <string name="p_record_screen_summary">"A file named 'record-YYYY-MM-DD-HH-mm-ss.mp4' will be saved to output folder."</string>
     <string name="p_root_screenshot">"Use Root for Screenshots"</string>
     <string name="p_root_screenshot_summary">"Useful on Nox (Android 7). Toggle service after changing this."</string>
     <string name="p_use_shizuku">"Use Shizuku instead of Accessibility and screen capture"</string>

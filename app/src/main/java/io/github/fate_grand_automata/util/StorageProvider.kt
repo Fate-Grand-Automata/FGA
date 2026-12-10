@@ -46,7 +46,7 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
 
     private val recordingFile: DocumentFile
         get() {
-            val sdf = SimpleDateFormat("yyyy-MM-dd-hh-mm-ss", Locale.getDefault())
+            val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
             val timeString = sdf.format(Date())
             return dirRoot.getOrCreateFile("record-$timeString.mp4")
         }

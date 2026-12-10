@@ -24,14 +24,14 @@
 
 ## Advanced
 
-| Setting                                                 | What it does                                                                                                                                                  |
-|---------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Fine-tune                                               | Timing, swipe and image matching settings. See [Fine-tune](Fine-tune).                                                                                        |
-| Debug mode                                              | Highlight the regions FGA is looking at. Useful for bug reports.                                                                                              |
-| Record Screen                                           | Record the script to `record.mp4` in the storage folder. Not available on Android 13 and later (unless you use [Shizuku](Shizuku)), or with root screenshots. |
-| Use Root for Screenshots                                | Take screenshots with root instead of screen capture. For some [emulators](Running-on-Emulators). Restart the service after changing it.                      |
-| Use Shizuku instead of Accessibility and screen capture | Tap, swipe and take screenshots through [Shizuku](Shizuku). Restart the service after changing it.                                                            |
-| Auto-start service                                      | Start the FGA service when you open the app.                                                                                                                  |
-| Game Area Mode                                          | **Default**, **Surface Duo** or **Custom**. See [Game Area detection](Game-Area-detection).                                                                   |
-| Thresholded stage counter detection                     | An alternative way to detect the wave counter. Try it if your commands are used in the wrong wave.                                                            |
-| Check for updates                                       | Offer to install new versions from Google Play. On by default.                                                                                                |
+| Setting                                                 | What it does                                                                                                                                                                      |
+|---------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Fine-tune                                               | Timing, swipe and image matching settings. See [Fine-tune](Fine-tune).                                                                                                            |
+| Debug mode                                              | Highlight the regions FGA is looking at. Useful for bug reports.                                                                                                                  |
+| Record Screen                                           | Record the script to `record-YYYY-MM-DD-HH-mm-ss.mp4` in the storage folder. Not available on Android 13 and later (unless you use [Shizuku](Shizuku)), or with root screenshots. |
+| Use Root for Screenshots                                | Take screenshots with root instead of screen capture. For some [emulators](Running-on-Emulators). Restart the service after changing it.                                          |
+| Use Shizuku instead of Accessibility and screen capture | Tap, swipe and take screenshots through [Shizuku](Shizuku). Restart the service after changing it.                                                                                |
+| Auto-start service                                      | Start the FGA service when you open the app.                                                                                                                                      |
+| Game Area Mode                                          | **Default**, **Surface Duo** or **Custom**. See [Game Area detection](Game-Area-detection).                                                                                       |
+| Thresholded stage counter detection                     | An alternative way to detect the wave counter. Try it if your commands are used in the wrong wave.                                                                                |
+| Check for updates                                       | Offer to install new versions from Google Play. On by default.                                                                                                                    |
