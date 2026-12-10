@@ -3,6 +3,7 @@ package io.github.fate_grand_automata.shizuku
 import android.content.Context
 import io.github.fate_grand_automata.imaging.ImageReaderScreenshotService
 import io.github.fate_grand_automata.imaging.ScreenMirrorRecording
+import io.github.fate_grand_automata.imaging.recordingSize
 import io.github.fate_grand_automata.util.KnownException
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.lib_automata.ColorManager
@@ -104,6 +105,6 @@ class ShizukuScreenshotService(
         val service = connection.connectedOrNull()
             ?: throw KnownException(KnownException.Reason.ShizukuUnavailable)
 
-        return ScreenMirrorRecording(context, storageProvider, ShizukuScreenMirror(service, imageSize))
+        return ScreenMirrorRecording(context, storageProvider, ShizukuScreenMirror(service, recordingSize(imageSize)))
     }
 }

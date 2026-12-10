@@ -11,6 +11,12 @@ private const val RECORDING_FRAME_RATE = 30
 // Enough for sharp UI recordings at FGA's capture size of about 720p
 private const val RECORDING_BIT_RATE = 8_000_000
 
+/**
+ * Shrinks [size] to the nearest multiple of 16 on both sides: H.264 encodes in 16×16 macroblocks,
+ * and some encoders, like Android's software encoder, crash on other sizes.
+ */
+fun recordingSize(size: Size) = Size(size.width / 16 * 16, size.height / 16 * 16)
+
 fun createMediaRecorder(context: Context): MediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
     MediaRecorder(context)
 } else {

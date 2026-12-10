@@ -57,5 +57,5 @@ class MediaProjectionMirror(
     }
 
     override fun startRecording() =
-        MediaProjectionRecording(context, mediaProjection, imageSize, screenDensity, storageProvider)
+        MediaProjectionRecording(context, mediaProjection, recordingSize(imageSize), screenDensity, storageProvider)
 }
