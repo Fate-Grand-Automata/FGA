@@ -345,8 +345,7 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_rearrange_cards_summary">"우선순위가 높은 카드를 마지막에 내서 보너스를 키움"</string>
     <string name="p_receive_embers">"종화 자동 수령"</string>
     <string name="p_record_screen">"화면 녹화"</string>
-    <string name="p_record_screen_summary">"'record.mp4'라는 파일이 지정된 폴더에 저장됩니다.
-저장하려면 복사하거나 이름을 바꿔주세요."</string>
+    <string name="p_record_screen_summary">"'record-YYYY-MM-DD-HH-mm-ss.mp4'라는 파일이 지정된 폴더에 저장됩니다."</string>
     <string name="p_refill">"AP 회복"</string>
     <string name="p_refill_type_bronze">"청동"</string>
     <string name="p_refill_type_copper">"동"</string>

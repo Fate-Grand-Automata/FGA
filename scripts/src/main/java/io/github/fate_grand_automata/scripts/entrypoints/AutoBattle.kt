@@ -16,6 +16,7 @@ import io.github.fate_grand_automata.scripts.modules.MaterialsTracker
 import io.github.fate_grand_automata.scripts.modules.PartySelection
 import io.github.fate_grand_automata.scripts.modules.Refill
 import io.github.fate_grand_automata.scripts.modules.ScreenshotDrops
+import io.github.fate_grand_automata.scripts.modules.ServantTracker
 import io.github.fate_grand_automata.scripts.modules.Support
 import io.github.fate_grand_automata.scripts.modules.Withdraw
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
@@ -53,6 +54,7 @@ class AutoBattle @Inject constructor(
     private val refill: Refill,
     private val matTracker: MaterialsTracker,
     private val ceDropsTracker: CEDropsTracker,
+    private val servantTracker: ServantTracker,
 ) : EntryPoint(exitManager),
     IFgoAutomataApi by api {
     sealed class ExitReason(val cause: Exception? = null) {
@@ -119,6 +121,9 @@ class AutoBattle @Inject constructor(
                     perServerConfigPref.shouldLimitRuns = false
                 }
             }
+
+            servantTracker.close()
+            state.close()
         }
     }
 

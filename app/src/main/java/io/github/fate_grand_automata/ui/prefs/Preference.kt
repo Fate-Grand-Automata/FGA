@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.onEach
 
 @Composable
 fun <T> Pref<T>.remember(): MutableState<T> {
-    val state = remember { mutableStateOf(defaultValue) }
+    // Starts with the stored value: code that reacts to it, like a reset of dependent prefs,
+    // must never see the default before the flow catches up.
+    val state = remember { mutableStateOf(get()) }
 
     LaunchedEffect(this) {
         asFlow()

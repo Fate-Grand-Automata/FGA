@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.launch
@@ -48,6 +49,7 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.accessibility.TapperService
 import io.github.fate_grand_automata.runner.ScriptRunnerService
 import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
+import io.github.fate_grand_automata.shizuku.isShizukuReady
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.HeadingButton
 import io.github.fate_grand_automata.ui.OnResume
@@ -57,6 +59,7 @@ import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.LanguagePref
 import io.github.fate_grand_automata.ui.prefs.ListPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
+import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
 
 @Composable
@@ -141,6 +144,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
 
     val overlayServiceStarted by ScriptRunnerService.serviceStarted
     val accessibilityServiceStarted by TapperService.serviceStarted
+    val useShizuku by vm.prefsCore.useShizuku.remember()
 
     MainScreenContent(
         navigate = {
@@ -154,6 +158,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         },
         overlayServiceStarted = overlayServiceStarted,
         toggleOverlayService = { toggleOverlayService() },
+        accessibilityServiceNeeded = !useShizuku,
         accessibilityServiceStarted = accessibilityServiceStarted,
         toggleAccessibilityService = {
             if (accessibilityServiceStarted) {
@@ -180,7 +185,13 @@ private fun toggleOverlayService(
         return
     }
 
-    if (!TapperService.serviceStarted.value) {
+    if (vm.prefsCore.useShizuku.get()) {
+        // Only starting needs Shizuku; a running service must stay stoppable after Shizuku died
+        if (!ScriptRunnerService.serviceStarted.value && !isShizukuReady()) {
+            Toast.makeText(context, R.string.error_shizuku_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+    } else if (!TapperService.serviceStarted.value) {
         showAccessibilityDisabled()
         return
     }
@@ -222,6 +233,7 @@ private fun MainScreenContent(
     navigate: (MainScreenDestinations) -> Unit,
     overlayServiceStarted: Boolean,
     toggleOverlayService: () -> Unit,
+    accessibilityServiceNeeded: Boolean,
     accessibilityServiceStarted: Boolean,
     toggleAccessibilityService: () -> Unit,
     languagePref: LanguagePref,
@@ -293,12 +305,14 @@ private fun MainScreenContent(
                 }
             }
 
-            item {
-                AccessibilityServiceBlock(
-                    serviceStarted = accessibilityServiceStarted,
-                    toggleService = toggleAccessibilityService,
-                    overlayServiceStarted = overlayServiceStarted,
-                )
+            if (accessibilityServiceNeeded) {
+                item {
+                    AccessibilityServiceBlock(
+                        serviceStarted = accessibilityServiceStarted,
+                        toggleService = toggleAccessibilityService,
+                        overlayServiceStarted = overlayServiceStarted,
+                    )
+                }
             }
         }
 

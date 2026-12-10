@@ -10,6 +10,7 @@ import io.github.fate_grand_automata.prefs.core.GameAreaMode
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
+import io.github.fate_grand_automata.shizuku.ShizukuConnection
 import io.github.fate_grand_automata.util.DisplayHelper
 import io.github.fate_grand_automata.util.ImageLoader
 import io.github.fate_grand_automata.util.ScreenOffReceiver
@@ -36,6 +37,7 @@ class ScriptRunnerServiceController @Inject constructor(
     private val displayHelper: DisplayHelper,
     private val messages: ScriptMessages,
     private val messageBox: ScriptRunnerMessageBox,
+    private val shizukuConnection: ShizukuConnection,
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
 ) {
     private val screenOffReceiver = ScreenOffReceiver()
@@ -44,9 +46,10 @@ class ScriptRunnerServiceController @Inject constructor(
         Timber.i("Script runner service destroyed")
 
         scriptManager.stopScript()
-        // onScriptExit runs on `scope`, which is cancelled below, so free the OCR engine here
-        scriptManager.releaseOcrService()
+        // A run being prepared or a stopping script frees its resources itself; otherwise nothing else will
+        scriptManager.releaseRunResourcesUnlessRunning()
         screenshotServiceHolder.close()
+        shizukuConnection.disconnect()
 
         imageLoader.clearImageCache()
 

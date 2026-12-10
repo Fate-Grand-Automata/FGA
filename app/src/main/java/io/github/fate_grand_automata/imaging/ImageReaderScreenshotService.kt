@@ -1,18 +1,15 @@
 package io.github.fate_grand_automata.imaging
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.PixelFormat
-import android.hardware.display.VirtualDisplay
 import android.media.Image
 import android.media.ImageReader
-import android.media.projection.MediaProjection
+import android.os.Handler
+import android.os.Looper
 import io.github.fate_grand_automata.util.KnownException
-import io.github.fate_grand_automata.util.StorageProvider
 import io.github.lib_automata.ColorManager
 import io.github.lib_automata.Pattern
 import io.github.lib_automata.ScreenshotService
-import io.github.lib_automata.Size
 import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.imgproc.Imgproc
@@ -21,16 +18,10 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * This class is responsible for creating screenshots using [mediaProjection].
+ * Takes screenshots from the frames that [mirror] continuously renders into an [ImageReader].
  */
-class MediaProjectionScreenshotService(
-    private val context: Context,
-    private val mediaProjection: MediaProjection,
-    private val imageSize: Size,
-    private val screenDensity: Int,
-    private val storageProvider: StorageProvider,
-    private val colorManager: ColorManager,
-) : ScreenshotService {
+class ImageReaderScreenshotService(private val colorManager: ColorManager, private val mirror: ScreenMirror) :
+    ScreenshotService {
     private val bufferMat = Mat()
     private val grayscaleMat = Mat()
     private val grayscalePattern = DroidCvPattern(grayscaleMat, ownsMat = false)
@@ -38,7 +29,12 @@ class MediaProjectionScreenshotService(
     private val colorPattern = DroidCvPattern(colorMat, ownsMat = false)
 
     @SuppressLint("WrongConstant")
-    private val imageReader = ImageReader.newInstance(imageSize.width, imageSize.height, PixelFormat.RGBA_8888, 2)
+    private val imageReader = ImageReader.newInstance(
+        mirror.imageSize.width,
+        mirror.imageSize.height,
+        PixelFormat.RGBA_8888,
+        2,
+    )
     private val closed = AtomicBoolean(false)
 
     /**
@@ -49,8 +45,8 @@ class MediaProjectionScreenshotService(
     private val lock = Any()
 
     /**
-     * Counted down as soon as the [VirtualDisplay] hands out its first frame. Registered before
-     * the display is created so no frame can slip past it.
+     * Counted down as soon as the [mirror] hands out its first frame. Registered before
+     * the mirror is started so no frame can slip past it.
      */
     private val firstFrame = CountDownLatch(1)
 
@@ -69,39 +65,26 @@ class MediaProjectionScreenshotService(
                 // Only the first frame is waited on, so stop posting to the looper after it.
                 reader.setOnImageAvailableListener(null, null)
             },
-            null,
+            // Explicit, because this may be constructed on a thread without a Looper
+            Handler(Looper.getMainLooper()),
         )
     }
 
-    private val mediaProjectionCallback = object : MediaProjection.Callback() {
-        override fun onStop() {
-            close()
-        }
-    }
-
-    private val virtualDisplay: VirtualDisplay? = mediaProjection.apply {
-        this.registerCallback(mediaProjectionCallback, null)
-    }.createVirtualDisplay(
-        "ScreenCapture",
-        imageSize.width,
-        imageSize.height,
-        screenDensity,
-        0,
-        imageReader.surface,
-        null,
-        null,
-    )
+    /**
+     * Whether [mirror] is rendering into [imageReader]. False means no frame will ever arrive.
+     */
+    val isMirroring = mirror.start(imageReader.surface) { close() }
 
     override fun takeScreenshot(): Pattern = synchronized(lock) {
         /*
-         * The projection can stop at any moment: the system revokes it, another app takes it
-         * over, or the display changes underneath us. [close] releases the Mats when that
-         * happens, and a released Mat is empty, which is what blows up in cvtColor below.
-         * A closed ImageReader hands out null images instead of throwing, so this is the only
-         * place the script gets to hear about it.
+         * The mirror can stop at any moment, e.g. the system revokes the projection or the
+         * Shizuku service dies. [close] releases the Mats when that happens, and a released Mat
+         * is empty, which is what blows up in cvtColor below. A closed ImageReader hands out
+         * null images instead of throwing, so this is the only place the script gets to hear
+         * about it.
          */
         if (closed.get()) {
-            throw KnownException(KnownException.Reason.ScreenCaptureStopped)
+            throw KnownException(mirror.stoppedReason)
         }
 
         screenshotIntoBuffer()
@@ -143,7 +126,7 @@ class MediaProjectionScreenshotService(
     }
 
     /**
-     * The [VirtualDisplay] needs a moment after being created before the system composes the
+     * The [mirror] needs a moment after being started before the system composes the
      * first frame into it. Until that happens, [ImageReader.acquireLatestImage] returns `null`
      * and [bufferMat] stays empty, which used to blow up in `cvtColor` further down.
      *
@@ -155,7 +138,7 @@ class MediaProjectionScreenshotService(
             return null
         }
 
-        if (virtualDisplay == null) {
+        if (!isMirroring) {
             throw KnownException(KnownException.Reason.NoVirtualDisplay)
         }
 
@@ -164,11 +147,11 @@ class MediaProjectionScreenshotService(
         }
 
         /*
-         * close() counts the latch down too, so revoking the projection mid-wait doesn't
+         * close() counts the latch down too, so a mirror stopping mid-wait doesn't
          * leave the script sitting here for the full timeout.
          */
         if (closed.get()) {
-            throw KnownException(KnownException.Reason.ScreenCaptureStopped)
+            throw KnownException(mirror.stoppedReason)
         }
 
         return imageReader.acquireLatestImage()
@@ -177,9 +160,8 @@ class MediaProjectionScreenshotService(
 
     override fun close() {
         /*
-         * stop() below makes the projection call onStop(), which lands right back here. Unregistering
-         * first isn't enough on its own, because close() is also reached *from* onStop() when the
-         * user revokes the projection.
+         * Closing the mirror can make it report a stop, which lands right back here. That's also
+         * how close() is reached when the mirror stops on its own.
          */
         if (!closed.compareAndSet(false, true)) {
             return
@@ -198,17 +180,13 @@ class MediaProjectionScreenshotService(
             colorMat.release()
             colorPattern.close()
 
-            virtualDisplay?.release()
+            mirror.close()
 
             imageReader.close()
-
-            mediaProjection.unregisterCallback(mediaProjectionCallback)
-            mediaProjection.stop()
         }
     }
 
-    override fun startRecording() =
-        MediaProjectionRecording(context, mediaProjection, imageSize, screenDensity, storageProvider)
+    override fun startRecording() = mirror.startRecording()
 
     companion object {
         private const val FIRST_FRAME_TIMEOUT_SECONDS = 3L

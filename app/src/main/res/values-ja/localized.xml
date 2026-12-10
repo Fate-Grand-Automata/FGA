@@ -351,8 +351,7 @@
     <string name="p_rearrange_cards_summary">"優先順位の高いカードを最後に出してボーナスを高める"</string>
     <string name="p_receive_embers">"種火を受け取る"</string>
     <string name="p_record_screen">"画面録画"</string>
-    <string name="p_record_screen_summary">"画面録画し 'record.mp4' を出力フォルダに保存します。
-複製か名前を変更して保存してください。"</string>
+    <string name="p_record_screen_summary">"画面録画し 'record-YYYY-MM-DD-HH-mm-ss.mp4' を出力フォルダに保存します。"</string>
     <string name="p_refill">"AP回復アイテム"</string>
 
     <!-- Fuzzy -->

@@ -333,8 +333,7 @@
     <string name="p_rearrange_cards_summary">"優先性高的卡後出"</string>
     <string name="p_receive_embers">"領取種火"</string>
     <string name="p_record_screen">"螢幕錄影"</string>
-    <string name="p_record_screen_summary">"將在存放資料的資料夾儲存 'record.mp4' 為名的螢幕錄影檔案
-重新命名或複製至其他位置以保留"</string>
+    <string name="p_record_screen_summary">"將在存放資料的資料夾儲存 'record-YYYY-MM-DD-HH-mm-ss.mp4' 為名的螢幕錄影檔案"</string>
     <string name="p_refill">"自動回體"</string>
 
     <!-- Fuzzy -->
