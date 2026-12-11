@@ -7,10 +7,10 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'gradle/actions@v6.4.1'
+        - 'gradle/actions@v6.5.0'
         - 'maierj/fastlane-action@v3.2.0'
-        - 'ruby/setup-ruby@v1.343.0'
-        - 'softprops/action-gh-release@v3.0.4'
+        - 'ruby/setup-ruby@v1.349.0'
+        - 'softprops/action-gh-release@v3.0.5'
     '.github/workflows/close-issues.yml':
         - 'actions-ecosystem/action-add-labels@v1.1.3'
         - 'peter-evans/close-issue@v3.0.2'
@@ -23,7 +23,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'gradle/actions@v6.4.1'
+        - 'gradle/actions@v6.5.0'
     '.github/workflows/publish-wiki.yml':
         - 'actions/checkout@v7.0.1'
         - 'andrew-chen-wang/github-wiki-action@v5.0.6'
@@ -60,9 +60,9 @@ dependencies:
         commit: 'sha1-1bbb4280446f9630e8e21a18012cbacf3b0f992e'
         owner_id: 60190294
         repo_id: 272779659
-    'gradle/actions@v6.4.1':
-        ref: 'v6.4.1'
-        commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
+    'gradle/actions@v6.5.0':
+        ref: 'v6.5.0'
+        commit: 'sha1-9de80aa3c95575db3e2f0b073e31fbed0151b9b6'
         owner_id: 124156
         repo_id: 743626948
     'maierj/fastlane-action@v3.2.0':
@@ -85,14 +85,14 @@ dependencies:
         commit: 'sha1-b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad'
         owner_id: 18365890
         repo_id: 256447541
-    'ruby/setup-ruby@v1.343.0':
-        ref: 'v1.343.0'
-        commit: 'sha1-be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18'
+    'ruby/setup-ruby@v1.349.0':
+        ref: 'v1.349.0'
+        commit: 'sha1-d04e0ade5751d863a3a446549819cebffb0a6973'
         owner_id: 210414
         repo_id: 231208785
-    'softprops/action-gh-release@v3.0.4':
-        ref: 'v3.0.4'
-        commit: 'sha1-8a0cd651e5b2365bd640854a3fa5dfc70e4875f3'
+    'softprops/action-gh-release@v3.0.5':
+        ref: 'v3.0.5'
+        commit: 'sha1-88b783939ccdbabad21b9a37510aed7fad5f2e60'
         owner_id: 2242
         repo_id: 204253808
     'thisisnacho/lock-issues@v.1.2.2':
