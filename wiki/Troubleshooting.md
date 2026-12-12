@@ -93,7 +93,7 @@ It's the **CEs** limit in the dialog after pressing PLAY. See [Limits](Battle#li
 Don't use other screen recorders together with FGA. If you do and FGA stops working properly, force-stop FGA.
 
 For bug reports, use FGA's own recorder: `More options` → `Advanced` → `Record Screen`.
-It isn't available on Android 13 and later (unless you use [Shizuku](Shizuku)), or with root screenshots. See [this video](https://youtu.be/iIjZPjDcZeM) for recording on Android 13 and later without Shizuku or root.
+It isn't available on Android 13 and later (unless you use [Shizuku](Shizuku)), or with root screenshots. On Android 13 and later, either set up Shizuku ([video guide](https://youtu.be/X3xHAr5Lg8Y)) or run FGA on an [emulator](Running-on-Emulators) and record it with your PC's screen recorder.
 
 # Other questions
 
