@@ -181,9 +181,7 @@ Nếu phiên bản FGO của bạn không được nhận diện hoặc chạy t
     <string name="p_auto_start_service">"Tự khởi động dịch vụ"</string>
     <string name="p_battery_optimization">"Tối ưu hóa pin"</string>
     <string name="p_battery_optimization_action">"Vô hiệu hóa tối ưu hóa pin"</string>
-    <string name="p_battery_optimization_description">"FGA yêu cầu cài đặt không tối ưu hóa pin, nếu không nó sẽ bất chợt ngừng hoạt động sau một thời gian.
-
-Sau khi nhấn nút, hãy chuyển bộ lọc ứng dụng từ \"Không được tối ưu hóa\" sang \"Tất cả ứng dụng\" và đặt FGA thành \"Không tối ưu hóa\"."</string>
+    <string name="p_battery_optimization_description">"FGA yêu cầu cài đặt không tối ưu hóa pin, nếu không nó sẽ bất chợt ngừng hoạt động sau một thời gian."</string>
 
     <!-- Fuzzy -->
     <string name="p_battery_optimization_dontkillmyapp">"Bạn cũng có thể cần phải tắt nhiều tối ưu hóa cụ thể hơn cho thiết bị của mình. Hướng dẫn có sẵn trên %s."</string>

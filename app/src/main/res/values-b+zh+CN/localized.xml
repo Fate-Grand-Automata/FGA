@@ -216,9 +216,7 @@
     <string name="p_auto_start_service">"自动开启服务"</string>
     <string name="p_battery_optimization">"电池优化"</string>
     <string name="p_battery_optimization_action">"关闭电池优化"</string>
-    <string name="p_battery_optimization_description">"FGA需要取消“电池优化”的限制，否则在工作一段时间后，它会随机停止运行
-
-在点击下方按钮后，将应用程序筛选器由“未优化”切换到“所有应用”，并将下方FGA设置变更为“不优化”"</string>
+    <string name="p_battery_optimization_description">"FGA需要取消“电池优化”的限制，否则在工作一段时间后，它会随机停止运行"</string>
 
     <!-- Fuzzy -->
     <string name="p_battery_optimization_dontkillmyapp">"取决于您的设备，您可能还需要禁用更多的优化设置。您可以在%s（英文页面）上找到更多教程"</string>

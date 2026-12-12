@@ -202,9 +202,7 @@
     <string name="p_auto_start_service">"自動開啟服務"</string>
     <string name="p_battery_optimization">"電池效能最佳化"</string>
     <string name="p_battery_optimization_action">"關閉電池效能最佳化（系統設定）"</string>
-    <string name="p_battery_optimization_description">"FGA 需要在關閉電池最佳化的情況下才可正常運作，否則可能會被系統關閉
-
-點選按鈕後，請選擇 FGA 並將設定調整為「不進行最佳化」"</string>
+    <string name="p_battery_optimization_description">"FGA 需要在關閉電池最佳化的情況下才可正常運作，否則可能會被系統關閉"</string>
 
     <!-- Fuzzy -->
     <string name="p_battery_optimization_dontkillmyapp">"您可能需要調整更多對於您裝置的效能最佳化選項。請參考 %s"</string>

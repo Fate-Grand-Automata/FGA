@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.ui.onboarding
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import io.github.fate_grand_automata.BuildConfig
 import io.github.fate_grand_automata.R
@@ -193,14 +195,23 @@ class DisableBatteryOptimization(vm: OnboardingViewModel) : OnboardingItem(vm) {
             text = stringResource(R.string.p_battery_optimization_description),
             style = MaterialTheme.typography.bodyLarge,
         )
+        val context = LocalContext.current
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             onFinished()
         }
 
         OutlinedButton(
             onClick = {
-                val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                launcher.launch(intent)
+                val request = Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    "package:${context.packageName}".toUri(),
+                )
+                try {
+                    launcher.launch(request)
+                } catch (_: ActivityNotFoundException) {
+                    // Some devices (e.g. Android TV) have no dialog for the request, only the list of all apps
+                    launcher.launch(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
             },
             modifier = Modifier.padding(vertical = 15.dp),
         ) {
