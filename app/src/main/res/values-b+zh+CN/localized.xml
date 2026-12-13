@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_disable">"关闭"</string>
-    <string name="accessibility_disabled">"已关闭"</string>
     <string name="accessibility_disabled_go_to_settings">"前往设定"</string>
     <string name="accessibility_disabled_message">"FGA需要使用Android无障碍服务，以在FGO中模拟点击屏幕。
 
 请在系统设定中开启无障碍服务设定。如果已经开启，请关闭后重新开启"</string>
     <string name="accessibility_disabled_title">"无障碍服务已关闭"</string>
-    <string name="accessibility_enable_in_settings">"在设置中开启"</string>
-    <string name="accessibility_enabled">"已开启"</string>
-    <string name="accessibility_service">"无障碍服务："</string>
     <string name="avg_time_per_run">"平均一场时间：%s"</string>
     <string name="battle_config_cmd_invalid">"无效的技能指令：%1$s"</string>
     <string name="battle_config_cmd_not_set">"未录制 — 请打开技能顺序编辑器"</string>
@@ -22,6 +17,7 @@
     <string name="battle_config_item_delete_confirm_title">"确认删除"</string>
     <string name="battle_config_item_export">"导出"</string>
     <string name="battle_config_item_export_failed">"导出失败"</string>
+    <string name="battle_config_list_all">"全部"</string>
     <string name="battle_config_list_delete">"删除"</string>
     <string name="battle_config_list_delete_confirm_message">"确认删除 %d 个脚本?"</string>
     <string name="battle_config_list_delete_confirm_title">"确认删除"</string>
@@ -29,6 +25,7 @@
     <string name="battle_config_list_export_failed">"导出 %d 个脚本失败"</string>
     <string name="battle_config_list_import">"导入脚本"</string>
     <string name="battle_config_list_import_failed">"导入 %d 个脚本失败"</string>
+    <string name="battle_config_list_new">"新建脚本"</string>
     <string name="battle_config_list_no_items">"目前没有脚本，请按右下角的加号新增"</string>
     <string name="battle_config_materials_none">"不统计"</string>
     <string name="battle_config_notes_hint">"添加备注"</string>
@@ -81,6 +78,7 @@
     <string name="clear">"清除"</string>
     <string name="config_state_off">"关闭"</string>
     <string name="config_state_on">"开启"</string>
+    <string name="discord_summary">"寻求帮助或报告错误"</string>
     <string name="dismiss">"关闭"</string>
     <string name="donate">"捐款"</string>
     <string name="draw_overlay_disabled_message">"请让此程序显示在其他应用程序上层，FGA需要启用此设定以显示控制按钮"</string>
@@ -99,10 +97,20 @@
     <string name="error_no_suitable_target_ce_found">"未找到合适的目标礼装"</string>
     <string name="error_no_virtual_display">"无法设置屏幕截取。请重启FGA并重新授予屏幕截取权限。"</string>
     <string name="error_screen_capture_stopped">"屏幕截取已停止。当系统或其他应用接管屏幕截取，或显示屏发生变化时会出现这种情况。请重启FGA并重新授予屏幕截取权限。"</string>
+    <string name="error_shizuku_connection_lost">"FGA与Shizuku服务的连接已断开。
+
+请在Shizuku应用中重新启动服务，然后重试。"</string>
+    <string name="error_shizuku_not_running">"Shizuku服务未运行。
+
+请前往Shizuku应用启动服务。
+
+或者，在 设置 → 进阶设置 中关闭“使用Shizuku”。"</string>
     <string name="error_support_folder_is_empty">"[%1$s] 文件夹：'%2$s' 为空！"</string>
     <string name="failed_to_determine_card">"辨认指令卡失败：%s"</string>
     <string name="fine_tune_menu_reset_to_defaults">"还原设定"</string>
     <string name="first_clear_rewards">"首通奖励！"</string>
+    <string name="help">"帮助"</string>
+    <string name="home_scripts_title">"在FGO中打开以下任一界面，然后点击Play按钮"</string>
     <string name="inventory_full">"背包已满"</string>
     <string name="lottery_currency_depleted">"奖券用尽"</string>
     <string name="mat_amnesty_bell">"赦免的小钟"</string>
@@ -203,6 +211,7 @@
     <string name="mat_wine">"奇奇神酒"</string>
     <string name="mat_young_horn">"战马的幼角"</string>
     <string name="mats_farmed">"已获得 %d 个素材"</string>
+    <string name="nav_home">"主页"</string>
     <string name="navigate_back">"返回"</string>
     <string name="no_embers_found">"无法在屏幕上找到种火，请确保经验卡的筛选已打开"</string>
     <string name="note">"注意："</string>
@@ -212,8 +221,10 @@
     <string name="overlay_notification_text">"FGA服务当前正在运行，用于显示Play按钮并在需要时截取屏幕截图。"</string>
     <string name="p_advanced">"进阶设置"</string>
     <string name="p_app_language">"语言"</string>
+    <string name="p_app_language_summary">"只更改FGA自身的界面，不影响游戏服务器"</string>
     <string name="p_auto_choose_target">"自动选取敌人"</string>
     <string name="p_auto_start_service">"自动开启服务"</string>
+    <string name="p_auto_start_service_summary">"打开FGA时自动开启服务"</string>
     <string name="p_battery_optimization">"电池优化"</string>
     <string name="p_battery_optimization_action">"关闭电池优化"</string>
     <string name="p_battery_optimization_description">"FGA需要取消“电池优化”的限制，否则在工作一段时间后，它会随机停止运行"</string>
@@ -230,7 +241,6 @@
     <string name="p_battle_config_raid_delay">"Raid战回合延迟"</string>
     <string name="p_battle_config_raid_delay_message">"为Raid战增加额外的回合延迟。"</string>
     <string name="p_battle_config_server">"区服"</string>
-    <string name="p_battle_config_summary">"设定周回脚本"</string>
     <string name="p_battle_config_support">"助战从者"</string>
     <string name="p_battle_config_support_also_check_all">"同时检查全职阶"</string>
     <string name="p_battle_config_support_bond_ce_effect_preference">"牵绊礼装效果偏好"</string>
@@ -245,7 +255,6 @@
     <string name="p_battle_config_support_pref_servants">"偏好从者"</string>
     <string name="p_battle_config_support_require_both_normal_and_reward_match">"同时匹配常规礼装槽和加成礼装（牵绊/友情点/QP/经验值）槽"</string>
     <string name="p_battle_config_support_selection_mode">"助战从者选取方式"</string>
-    <string name="p_boost_item">"加速道具"</string>
     <string name="p_check_for_updates">"检查更新"</string>
     <string name="p_check_for_updates_summary">"Google Play上有新版本时提示安装"</string>
     <string name="p_fine_tune_click_delay_hint">"连续点击时（如战斗结束时、友情点召唤和抽无限池脚本中）每次点击之间的间隔。"</string>
@@ -271,8 +280,6 @@
     <string name="p_fine_tune_wait_multiplier_hint">"按比例调整所有等待和延迟时间。调高可让整个脚本变慢，调低则可加快。"</string>
     <string name="p_servant_priority">"从者优先级"</string>
     <string name="p_chain_priority">"指令卡连携优先级"</string>
-    <string name="p_boost_item_disabled">"关闭"</string>
-    <string name="p_boost_item_skip">"跳过"</string>
     <string name="p_brave_chains">"追击连携"</string>
     <string name="p_brave_chains_avoid">"避免追击连携"</string>
     <string name="p_chain_type_quick">"迅击"</string>
@@ -297,7 +304,9 @@
     <string name="p_debug_mode">"Debug模式"</string>
     <string name="p_debug_mode_summary">"将框出对比图像的区域"</string>
     <string name="p_enable_withdraw">"启用撤退"</string>
+    <string name="p_enable_withdraw_summary">"所有从者阵亡时，撤退并继续周回，而不是停止"</string>
     <string name="p_fine_tune">"微调"</string>
+    <string name="p_fine_tune_summary">"时间、滑动和图像匹配设置"</string>
     <string name="p_fine_tune_click_delay">"双击间隔（ms）"</string>
     <string name="p_fine_tune_click_duration">"点击时间（ms）"</string>
     <string name="p_fine_tune_clicks">"点击"</string>
@@ -330,10 +339,12 @@
     <string name="p_game_area_default">"默认"</string>
     <string name="p_game_area_duo">"Surface Duo"</string>
     <string name="p_game_area_mode">"游戏区域偏移（消除黑边影响）"</string>
+    <string name="p_game_area_mode_summary">"FGO在屏幕上的位置。仅在FGO未占满屏幕时才需更改。"</string>
     <string name="p_game_server">"服务器"</string>
+    <string name="p_game_server_summary">"你所游玩的FGO服务器。“自动检测”会根据当前打开的FGO应用判断。"</string>
     <string name="p_game_server_auto_detect">"自动检测"</string>
     <string name="p_hide_sq_in_resource">"在体力资源中隐藏“圣晶石”选项"</string>
-    <string name="p_hide_sq_in_resource_summary">"启用该功能可隐藏“圣晶石”选项，避免误触"</string>
+    <string name="p_hide_sq_in_resource_summary">"开始战斗时，从体力回复选项中移除“圣晶石”，避免误选"</string>
     <string name="p_limit">"上限"</string>
     <string name="p_mats">"追踪掉落素材"</string>
     <string name="p_max_gold_ember_set_size">"金种火最大领取数（堆数）"</string>
@@ -345,7 +356,7 @@
     <string name="p_rearrange_cards_summary">"优先级高的卡后出"</string>
     <string name="p_receive_embers">"收取种火"</string>
     <string name="p_record_screen">"屏幕录像"</string>
-    <string name="p_record_screen_summary">"将在存放文件的文件夹储存 'record-YYYY-MM-DD-HH-mm-ss.mp4' 为名的屏幕录像档案"</string>
+    <string name="p_record_screen_summary">"在脚本运行时录制屏幕。每段录像都会保存在FGA的文件夹中，并以开始录制的日期和时间命名。"</string>
     <string name="p_refill">"自动回体"</string>
     <string name="p_refill_type_bronze">"青铜果实"</string>
     <string name="p_refill_type_copper">"赤铜果实"</string>
@@ -354,12 +365,12 @@
     <string name="p_refill_type_sq">"圣晶石"</string>
     <string name="p_roll_limit">"限制抽取次数"</string>
     <string name="p_root_screenshot">"以root截图"</string>
-    <string name="p_root_screenshot_summary">"对夜神模拟器（Nox with Android 7）有帮助，请在开启服务前选取此设定"</string>
+    <string name="p_root_screenshot_summary">"使用root截图，而非屏幕截取。对夜神模拟器（Nox with Android 7）有帮助。更改后请重新开启服务。"</string>
     <string name="p_runs">"执行次数"</string>
     <string name="p_screenshot_bond">"截取牵绊提升界面"</string>
-    <string name="p_screenshot_bond_summary">"实验性功能。牵绊提升时，将截图保存至 'bond' 文件夹。\n注意：其他结算界面的自动点击可能导致偶发的截图遗漏，使牵绊提升界面被跳过。"</string>
+    <string name="p_screenshot_bond_summary">"从者牵绊等级提升时，将截图保存至 'bond' 文件夹。实验性功能，可能会有遗漏。"</string>
     <string name="p_screenshot_drops">"掉落截图"</string>
-    <string name="p_screenshot_drops_summary">"存至 'drops' 文件夹"</string>
+    <string name="p_screenshot_drops_summary">"每场战斗后将掉落截图保存至 'drops' 文件夹"</string>
     <string name="p_screenshot_drops_unmodified">"保存未修改的截图"</string>
     <string name="p_screenshot_drops_unmodified_summary">"保存未修改的全屏截图，而非裁剪和重新缩放的截图"</string>
     <string name="p_script_mode_battle">"战斗"</string>
@@ -374,14 +385,15 @@
     <string name="p_shuffle_cards_when_no_np_matching">"无施放宝具从者的指令牌"</string>
     <string name="p_shuffle_cards_when_none">"不洗牌"</string>
     <string name="p_skip_servant_face_checks">"跳过从者头像检查"</string>
-    <string name="p_skip_servant_face_checks_summary">"红Chain、从者优先级、无施放宝具从者的指令牌时洗牌等功能将不会起效"</string>
+    <string name="p_skip_servant_face_checks_summary">"不在战斗开始时打开每位从者的详情来识别其指令卡。速度更快，但红Chain、从者优先级、无施放宝具从者的指令牌时洗牌等功能将不会起效。"</string>
     <string name="p_spam_danger">"危险敌人时施放"</string>
     <string name="p_spam_none">"无"</string>
     <string name="p_spam_spam">"能放就放"</string>
     <string name="p_spam_summary">"选择危险敌人时施放选项需开启自动选取敌人"</string>
     <string name="p_stop_on_ce_get">"获得礼装时自动停止"</string>
-    <string name="p_stop_on_ce_get_summary">"首次通关及牵绊礼装获得时自动停止脚本"</string>
+    <string name="p_stop_on_ce_get_summary">"获得礼装（如牵绊礼装或关卡首次通关奖励）时停止。实验性功能。"</string>
     <string name="p_stop_on_first_clear_rewards">"获得首通奖励时自动停止"</string>
+    <string name="p_stop_on_first_clear_rewards_summary">"获得关卡首次通关奖励（如圣晶石或魔力棱镜）时停止"</string>
     <string name="p_stop_on_out_of_command_spell">"令咒已用尽。"</string>
     <string name="p_storage">"文件存放位置"</string>
     <string name="p_story_skip">"跳过剧情"</string>
@@ -402,8 +414,11 @@
     <string name="p_support_mode_manual">"手动选择"</string>
     <string name="p_support_mode_preferred">"偏好从者"</string>
     <string name="p_thresholded_stage_counter">"使用二值化图像检测战斗场次"</string>
+    <string name="p_thresholded_stage_counter_summary">"另一种读取战斗场次的方式。如果指令在错误的场次执行，请尝试开启。"</string>
     <string name="p_treat_support_like_own_servant">"助战从者视为自有从者"</string>
     <string name="p_treat_support_like_own_servant_summary">"从者头像检查时将不再匹配助战图标。该功能可解决助战从者带有过多buff时引发的识别问题。但当队伍中有两名相同从者时，该功能可能会破坏指令卡优先级的设定。"</string>
+    <string name="p_use_shizuku">"使用Shizuku"</string>
+    <string name="p_use_shizuku_summary">"通过Shizuku服务进行点击、滑动和截图，无需无障碍服务或屏幕截取。更改后请重新开启服务。"</string>
     <string name="p_wait_ap_regen_text">"等待体力回复"</string>
     <string name="p_welcome">"欢迎使用FGA！"</string>
     <string name="p_welcome_description">"该页面将会引导您完成最重要的设置步骤"</string>
@@ -421,9 +436,23 @@
     <string name="root_failed">"Root权限获取失败"</string>
     <string name="save">"保存"</string>
     <string name="screen_turned_off">"脚本因屏幕关闭暂停执行"</string>
+    <string name="script_battle_screen">"目标关卡位于右上方的关卡列表，或该关卡的助战选择界面"</string>
     <string name="script_exited">"脚本停止"</string>
+    <string name="script_friend_point_summon">"友情点召唤"</string>
+    <string name="script_friend_point_summon_screen">"友情点召唤界面"</string>
+    <string name="script_gift_box_screen">"筛选条件设为种火的礼物盒"</string>
+    <string name="script_group_enhancement">"强化"</string>
+    <string name="script_group_lottery_events">"无限池活动"</string>
+    <string name="script_group_quests">"关卡"</string>
+    <string name="script_group_summon">"召唤"</string>
+    <string name="script_lottery_screen">"活动的无限池抽奖界面"</string>
     <string name="script_msg_ap_ran_out">"体力用尽！"</string>
     <string name="script_paused">"暂停执行脚本"</string>
+    <string name="script_servant_enhancement_screen">"强化 → 从者强化 或 灵基再临"</string>
+    <string name="script_skill_enhancement">"技能强化"</string>
+    <string name="script_skill_enhancement_screen">"强化 → 技能强化"</string>
+    <string name="script_support_image_maker_screen">"助战选择界面或好友列表"</string>
+    <string name="scroll_down">"向下滚动"</string>
     <string name="servant_enhancement">"从者强化"</string>
     <string name="servant_enhancement_aborted">"从者强化终止"</string>
     <string name="servant_enhancement_max_level">"达到最大等级"</string>
@@ -465,6 +494,17 @@
     <string name="servant_name_u_olga_marie">"U-奥尔加玛丽"</string>
     <string name="servant_name_waver">"诸葛孔明〔埃尔梅罗Ⅱ世〕"</string>
     <string name="servert_enhancement_warning_notice">"该脚本将使用自动选择功能来选择种火。"</string>
+    <string name="settings">"设置"</string>
+    <string name="setup_accessibility">"无障碍服务"</string>
+    <string name="setup_allow">"允许"</string>
+    <string name="setup_folder">"FGA文件存放文件夹"</string>
+    <string name="setup_overlay">"显示在其他应用的上层"</string>
+    <string name="setup_shizuku">"Shizuku服务"</string>
+    <string name="setup_shizuku_not_running">"请先在Shizuku应用中启动。"</string>
+    <string name="setup_title">"开始之前"</string>
+    <string name="setup_turn_on">"开启"</string>
+    <string name="shizuku_not_running">"Shizuku服务未运行。请先在Shizuku应用中启动。"</string>
+    <string name="shizuku_permission_denied">"Shizuku权限被拒绝"</string>
     <string name="skill_maker_arts">"技击"</string>
     <string name="skill_maker_atk_cards_before_np">"宝具前垫刀"</string>
     <string name="skill_maker_atk_done">"完成"</string>
@@ -604,6 +644,7 @@
     <string name="support_imgs_extracting">"正在提取助战图片"</string>
     <string name="support_list_updated_in">"助战清单在 %s 后刷新"</string>
     <string name="support_menu_extract_default_support_images">"提取预设助战图片"</string>
+    <string name="support_menu_extract_default_support_images_summary">"将FGA自带的助战图片重新复制到文件夹中"</string>
     <string name="support_selection_manual">"已切换至手动选择助战从者"</string>
     <string name="support_selection_preferred_not_set">"使用“偏好助战”时请设定偏好从者或偏好礼装"</string>
     <string name="tapper_service_description">"此无障碍服务用于在无需root的情况下模拟点击和滑动操作。 通过检查前台应用的APK名称，该服务也能自动获取FGO的区服（美服/日服/国服/台服/韩服）。 若该服务出现故障，请尝试将其关闭后重新开启。 若仍然无法工作，您可能需要调整本设备的电池优化设定。"</string>
@@ -611,7 +652,8 @@
     <string name="times_ran_out_of">"已执行 %1$d / %2$d 次"</string>
     <string name="times_rolled">"已抽取 %d 次"</string>
     <string name="times_withdrew">"已撤退 %d 次"</string>
-    <string name="troubleshoot">"FGA有问题请先点这（GitHub链接）"</string>
+    <string name="troubleshoot">"故障排除"</string>
+    <string name="troubleshoot_summary">"常见问题的解决方法"</string>
     <string name="turns_count">"回合 %d"</string>
 
     <!-- Fuzzy -->
