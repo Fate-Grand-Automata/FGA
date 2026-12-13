@@ -29,7 +29,10 @@ sealed interface Route : NavKey {
     data object BattleConfigList : Route
 
     @Serializable
-    data object MoreOptions : Route
+    data object Settings : Route
+
+    @Serializable
+    data object Help : Route
 
     @Serializable
     data object FineTune : Route

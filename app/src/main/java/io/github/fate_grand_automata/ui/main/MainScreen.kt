@@ -2,32 +2,32 @@ package io.github.fate_grand_automata.ui.main
 
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.launch
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,8 +35,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,16 +52,12 @@ import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
 import io.github.fate_grand_automata.shizuku.isShizukuReady
 import io.github.fate_grand_automata.shizuku.shizukuUnavailableReason
 import io.github.fate_grand_automata.ui.Heading
-import io.github.fate_grand_automata.ui.HeadingButton
 import io.github.fate_grand_automata.ui.OnResume
 import io.github.fate_grand_automata.ui.StartMediaProjection
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
-import io.github.fate_grand_automata.ui.icon
-import io.github.fate_grand_automata.ui.prefs.LanguagePref
-import io.github.fate_grand_automata.ui.prefs.ListPreference
-import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
+import rikka.shizuku.Shizuku
 
 @Composable
 @OptIn(ExperimentalPermissionsApi::class)
@@ -99,13 +95,73 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         )
     }
 
+    var shizukuError by rememberSaveable { mutableStateOf<Int?>(null) }
+    val shizukuErrorDialog = FgaDialog()
+    shizukuErrorDialog.build {
+        title(stringResource(R.string.setup_shizuku))
+        shizukuError?.let { message(stringResource(it)) }
+
+        buttons(
+            onSubmit = {},
+            showCancel = false,
+        )
+    }
+
     val context = LocalContext.current
 
     val startMediaProjection = rememberLauncherForActivityResult(StartMediaProjection()) {
         vm.onStartMediaProjectionResult(context, it)
     }
 
-    val pickDirectory: () -> Unit = { dirPicker?.launch(Uri.EMPTY) }
+    // Picking the folder from the Start Service flow continues starting afterwards
+    var startAfterPickingFolder by rememberSaveable { mutableStateOf(false) }
+
+    val pickDirectory: () -> Unit = {
+        startAfterPickingFolder = true
+        dirPicker?.launch(Uri.EMPTY)
+    }
+
+    val chooseFolder: () -> Unit = {
+        startAfterPickingFolder = false
+        dirPicker?.launch(Uri.EMPTY)
+    }
+
+    // Android has no callbacks for these, so they are checked again whenever FGA comes back
+    var hasUsableFolder by remember { mutableStateOf(vm.hasUsableRootDir(context)) }
+    var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    var shizukuRunning by remember { mutableStateOf(Shizuku.pingBinder()) }
+    var shizukuReady by remember { mutableStateOf(isShizukuReady()) }
+
+    // Asking for Shizuku's permission from the Start Service flow continues starting once it's allowed
+    var startAfterShizukuPermission by rememberSaveable { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        val permissionListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
+            shizukuReady = isShizukuReady()
+
+            if (grantResult != PackageManager.PERMISSION_GRANTED) {
+                startAfterShizukuPermission = false
+            }
+        }
+
+        // Shizuku can be started or stopped while FGA stays open
+        val refreshShizuku = {
+            shizukuRunning = Shizuku.pingBinder()
+            shizukuReady = isShizukuReady()
+        }
+        val binderReceivedListener = Shizuku.OnBinderReceivedListener(refreshShizuku)
+        val binderDeadListener = Shizuku.OnBinderDeadListener(refreshShizuku)
+
+        Shizuku.addRequestPermissionResultListener(permissionListener)
+        Shizuku.addBinderReceivedListener(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
+
+        onDispose {
+            Shizuku.removeRequestPermissionResultListener(permissionListener)
+            Shizuku.removeBinderReceivedListener(binderReceivedListener)
+            Shizuku.removeBinderDeadListener(binderDeadListener)
+        }
+    }
 
     val requestNotifications: () -> Unit = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -113,6 +169,11 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         ) {
             permissionState.launchPermissionRequest()
         }
+    }
+
+    val showShizukuError = {
+        shizukuError = shizukuUnavailableReason().resId
+        shizukuErrorDialog.show()
     }
 
     fun toggleOverlayService() {
@@ -125,6 +186,11 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
             requestNotifications = requestNotifications,
             showOverlayDisabled = { overlayDisabledDialog.show() },
             showAccessibilityDisabled = { accessibilityDisabledDialog.show() },
+            showShizukuNotRunning = showShizukuError,
+            requestShizukuPermission = {
+                startAfterShizukuPermission = true
+                Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
+            },
             startMediaProjection = { startMediaProjection.launch() },
         )
     }
@@ -132,12 +198,27 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     dirPicker = rememberLauncherForActivityResult(OpenDocTreePersistable()) {
         if (it != null) {
             vm.storageProvider.setRoot(it)
+            hasUsableFolder = true
 
+            if (startAfterPickingFolder) {
+                toggleOverlayService()
+            }
+        }
+    }
+
+    LaunchedEffect(shizukuReady) {
+        if (shizukuReady && startAfterShizukuPermission) {
+            startAfterShizukuPermission = false
             toggleOverlayService()
         }
     }
 
     OnResume {
+        hasUsableFolder = vm.hasUsableRootDir(context)
+        canDrawOverlays = Settings.canDrawOverlays(context)
+        shizukuRunning = Shizuku.pingBinder()
+        shizukuReady = isShizukuReady()
+
         if (toggling || vm.autoStartService) {
             toggleOverlayService()
         }
@@ -147,30 +228,62 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     val accessibilityServiceStarted by TapperService.serviceStarted
     val useShizuku by vm.prefsCore.useShizuku.remember()
 
+    val setupSteps = buildList {
+        add(
+            SetupStep(
+                title = stringResource(R.string.setup_folder),
+                done = hasUsableFolder,
+                action = SetupAction(stringResource(R.string.p_choose_folder_action), chooseFolder),
+            ),
+        )
+
+        add(
+            SetupStep(
+                title = stringResource(R.string.setup_overlay),
+                done = canDrawOverlays,
+                action = SetupAction(stringResource(R.string.setup_allow)) {
+                    navigate(MainScreenDestinations.OverlaySettings)
+                },
+            ),
+        )
+
+        if (useShizuku) {
+            add(
+                SetupStep(
+                    title = stringResource(R.string.setup_shizuku),
+                    done = shizukuReady,
+                    hint = if (shizukuRunning) null else stringResource(R.string.setup_shizuku_not_running),
+                    action = if (shizukuRunning) {
+                        SetupAction(stringResource(R.string.setup_allow)) {
+                            Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
+                        }
+                    } else {
+                        null
+                    },
+                ),
+            )
+        } else {
+            add(
+                SetupStep(
+                    title = stringResource(R.string.setup_accessibility),
+                    done = accessibilityServiceStarted,
+                    action = SetupAction(stringResource(R.string.setup_turn_on)) {
+                        navigate(MainScreenDestinations.AccessibilitySettings)
+                    },
+                ),
+            )
+        }
+    }
+
     MainScreenContent(
-        navigate = {
-            if (it is MainScreenDestinations.BattleConfigs) {
-                if (vm.ensureRootDir(context, pickDirectory)) {
-                    navigate(it)
-                }
-            } else {
-                navigate(it)
-            }
-        },
+        navigate = navigate,
         overlayServiceStarted = overlayServiceStarted,
         toggleOverlayService = { toggleOverlayService() },
-        accessibilityServiceNeeded = !useShizuku,
-        accessibilityServiceStarted = accessibilityServiceStarted,
-        toggleAccessibilityService = {
-            if (accessibilityServiceStarted) {
-                TapperService.instance?.disableSelf()
-            } else {
-                navigate(MainScreenDestinations.AccessibilitySettings)
-            }
-        },
-        languagePref = LanguagePref(),
+        setupSteps = setupSteps,
     )
 }
+
+private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1
 
 private fun toggleOverlayService(
     context: Context,
@@ -179,6 +292,8 @@ private fun toggleOverlayService(
     requestNotifications: () -> Unit,
     showOverlayDisabled: () -> Unit,
     showAccessibilityDisabled: () -> Unit,
+    showShizukuNotRunning: () -> Unit,
+    requestShizukuPermission: () -> Unit,
     startMediaProjection: () -> Unit,
 ) {
     if (!Settings.canDrawOverlays(context)) {
@@ -189,7 +304,11 @@ private fun toggleOverlayService(
     if (vm.prefsCore.useShizuku.get()) {
         // Only starting needs Shizuku; a running service must stay stoppable after Shizuku died
         if (!ScriptRunnerService.serviceStarted.value && !isShizukuReady()) {
-            Toast.makeText(context, shizukuUnavailableReason().resId, Toast.LENGTH_LONG).show()
+            if (Shizuku.pingBinder()) {
+                requestShizukuPermission()
+            } else {
+                showShizukuNotRunning()
+            }
             return
         }
     } else if (!TapperService.serviceStarted.value) {
@@ -220,11 +339,7 @@ private fun toggleOverlayService(
 
 sealed class MainScreenDestinations {
     object Releases : MainScreenDestinations()
-    object TroubleshootingGuide : MainScreenDestinations()
-    object Discord : MainScreenDestinations()
-    object Donate : MainScreenDestinations()
-    object BattleConfigs : MainScreenDestinations()
-    object MoreOptions : MainScreenDestinations()
+    class WikiPage(val page: String) : MainScreenDestinations()
     object AccessibilitySettings : MainScreenDestinations()
     object OverlaySettings : MainScreenDestinations()
 }
@@ -234,86 +349,74 @@ private fun MainScreenContent(
     navigate: (MainScreenDestinations) -> Unit,
     overlayServiceStarted: Boolean,
     toggleOverlayService: () -> Unit,
-    accessibilityServiceNeeded: Boolean,
-    accessibilityServiceStarted: Boolean,
-    toggleAccessibilityService: () -> Unit,
-    languagePref: LanguagePref,
+    setupSteps: List<SetupStep>,
 ) {
-    Box {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize(),
-        ) {
-            item {
-                Heading(stringResource(R.string.app_name)) {
-                    HeadingButton(
-                        text = "Build: ${BuildConfig.VERSION_CODE}",
-                        onClick = { navigate(MainScreenDestinations.Releases) },
-                    )
+    val setupDone = setupSteps.all { it.done }
+    val openWikiPage: (String) -> Unit = { navigate(MainScreenDestinations.WikiPage(it)) }
 
-                    HeadingButton(
-                        text = stringResource(R.string.troubleshoot),
-                        onClick = { navigate(MainScreenDestinations.TroubleshootingGuide) },
-                    )
+    // Lets the last tiles scroll out from under the Start Service button
+    val buttonClearance = 88.dp
 
-                    HeadingButton(
-                        text = stringResource(R.string.discord),
-                        icon = icon(R.drawable.ic_discord),
-                        onClick = { navigate(MainScreenDestinations.Discord) },
-                    )
+    /*
+     * On landscape phones, foldables and tablets, the setup checklist gets its own column beside
+     * the scripts. Without the checklist, the scripts use the full width instead.
+     */
+    val sideBySide = !setupDone && LocalConfiguration.current.screenWidthDp >= 600
 
-                    HeadingButton(
-                        text = stringResource(R.string.donate),
-                        icon = icon(R.drawable.ic_donate),
-                        onClick = { navigate(MainScreenDestinations.Donate) },
-                    )
-                }
-            }
-
-            item {
-                Card(
+    Box(
+        modifier = Modifier
+            .fillMaxSize(),
+    ) {
+        if (sideBySide) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize(),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier
-                        .padding(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 16.dp),
                 ) {
-                    Column {
-                        Preference(
-                            title = stringResource(R.string.p_battle_config),
-                            summary = stringResource(R.string.p_battle_config_summary),
-                            icon = icon(R.drawable.ic_formation),
-                            onClick = { navigate(MainScreenDestinations.BattleConfigs) },
-                        )
-
-                        HorizontalDivider()
-
-                        languagePref.ListPreference(
-                            title = stringResource(R.string.p_app_language),
-                            icon = icon(Icons.Default.Language),
-                            entries = LanguagePref.availableLanguages(),
-                        )
-
-                        HorizontalDivider()
-
-                        Preference(
-                            title = stringResource(R.string.p_more_options),
-                            icon = icon(R.drawable.ic_dots_horizontal),
-                            onClick = { navigate(MainScreenDestinations.MoreOptions) },
-                        )
-                    }
+                    MainHeading(navigate)
+                    SetupChecklist(setupSteps, Modifier.padding(horizontal = 16.dp))
                 }
+
+                ScriptGuideGrid(
+                    openWikiPage = openWikiPage,
+                    contentPadding = PaddingValues(top = 16.dp, end = 16.dp, bottom = buttonClearance),
+                    header = { ScriptGuideIntro(Modifier.padding(horizontal = 4.dp)) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
             }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize(),
+            ) {
+                MainHeading(navigate)
 
-            if (accessibilityServiceNeeded) {
-                item {
-                    AccessibilityServiceBlock(
-                        serviceStarted = accessibilityServiceStarted,
-                        toggleService = toggleAccessibilityService,
-                        overlayServiceStarted = overlayServiceStarted,
-                    )
-                }
+                ScriptGuideGrid(
+                    openWikiPage = openWikiPage,
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = buttonClearance),
+                    header = {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            if (!setupDone) {
+                                SetupChecklist(setupSteps)
+                            }
+
+                            ScriptGuideIntro(Modifier.padding(horizontal = 4.dp))
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1f),
+                )
             }
         }
 
@@ -324,6 +427,23 @@ private fun MainScreenContent(
                 .align(Alignment.BottomEnd),
         )
     }
+}
+
+@Composable
+private fun MainHeading(navigate: (MainScreenDestinations) -> Unit) {
+    Heading(
+        text = stringResource(R.string.app_name),
+        trailing = {
+            Text(
+                text = "Build: ${BuildConfig.VERSION_CODE}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clickable { navigate(MainScreenDestinations.Releases) }
+                    .padding(12.dp),
+            )
+        },
+    )
 }
 
 @Composable
@@ -366,56 +486,4 @@ private fun OverlayServiceToggleButton(
         modifier = modifier
             .padding(16.dp),
     )
-}
-
-@Composable
-private fun AccessibilityServiceBlock(
-    serviceStarted: Boolean,
-    toggleService: () -> Unit,
-    overlayServiceStarted: Boolean,
-) {
-    Card(
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp, 5.dp),
-        ) {
-            Row {
-                Text(stringResource(R.string.accessibility_service))
-
-                Text(
-                    stringResource(
-                        if (serviceStarted) R.string.accessibility_enabled else R.string.accessibility_disabled,
-                    ),
-                    modifier = Modifier
-                        .padding(start = 5.dp),
-                    color = colorResource(if (serviceStarted) R.color.colorQuickResist else R.color.colorBusterResist),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-
-            TextButton(
-                onClick = toggleService,
-                // Don't allow (at least from the UI) turning OFF accessibility service when overlay service is running
-                enabled = !serviceStarted || !overlayServiceStarted,
-            ) {
-                Text(
-                    stringResource(
-                        if (serviceStarted) {
-                            R.string.accessibility_disable
-                        } else {
-                            R.string.accessibility_enable_in_settings
-                        },
-                    ),
-                )
-            }
-        }
-    }
 }

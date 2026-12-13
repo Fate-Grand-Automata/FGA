@@ -75,6 +75,13 @@ class MainScreenViewModel @Inject constructor(
     private val oncePerActivityStart = AtomicBoolean(false)
     fun activityStarted() = oncePerActivityStart.set(true)
 
+    /** Whether a folder is chosen and FGA can still access it. */
+    fun hasUsableRootDir(context: Context): Boolean {
+        val dirRoot = prefsCore.dirRoot.get()
+
+        return dirRoot.isNotBlank() && DocumentFile.fromTreeUri(context, dirRoot.toUri())?.exists() == true
+    }
+
     // Activity context is needed since we can't show AlertDialog with Application context.
     fun ensureRootDir(context: Context, pickDirectory: () -> Unit): Boolean {
         val dirRoot = prefsCore.dirRoot.get()

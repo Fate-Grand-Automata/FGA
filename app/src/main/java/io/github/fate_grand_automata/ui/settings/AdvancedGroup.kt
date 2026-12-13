@@ -1,4 +1,4 @@
-package io.github.fate_grand_automata.ui.more
+package io.github.fate_grand_automata.ui.settings
 
 import android.content.pm.PackageManager
 import androidx.compose.animation.AnimatedVisibility
@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,6 +34,7 @@ import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.root.SuperUser
 import io.github.fate_grand_automata.ui.Stepper
 import io.github.fate_grand_automata.ui.icon
+import io.github.fate_grand_automata.ui.prefs.LanguagePref
 import io.github.fate_grand_automata.ui.prefs.ListPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
@@ -41,10 +42,20 @@ import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
 import rikka.shizuku.Shizuku
 
-fun LazyListScope.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
+fun SettingsEntries.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
+    item {
+        LanguagePref().ListPreference(
+            title = stringResource(R.string.p_app_language),
+            hint = stringResource(R.string.p_app_language_summary),
+            icon = icon(Icons.Default.Language),
+            entries = LanguagePref.availableLanguages(),
+        )
+    }
+
     item {
         Preference(
             title = stringResource(R.string.p_fine_tune),
+            summary = stringResource(R.string.p_fine_tune_summary),
             icon = icon(R.drawable.ic_tune),
             onClick = goToFineTune,
         )
@@ -92,19 +103,13 @@ fun LazyListScope.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
     item {
         prefs.autoStartService.SwitchPreference(
             title = stringResource(R.string.p_auto_start_service),
+            summary = stringResource(R.string.p_auto_start_service_summary),
             icon = icon(R.drawable.ic_launch),
         )
     }
 
-    item {
-        Column {
-            prefs.gameAreaMode.ListPreference(
-                title = stringResource(R.string.p_game_area_mode),
-                icon = icon(Icons.Default.Fullscreen),
-                entries = GameAreaMode.entries
-                    .associateWith { stringResource(it.stringRes) },
-            )
-
+    item(
+        below = {
             val gameAreaMode by prefs.gameAreaMode.remember()
 
             AnimatedVisibility(gameAreaMode == GameAreaMode.Custom) {
@@ -126,12 +131,21 @@ fun LazyListScope.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
                     }
                 }
             }
-        }
+        },
+    ) {
+        prefs.gameAreaMode.ListPreference(
+            title = stringResource(R.string.p_game_area_mode),
+            hint = stringResource(R.string.p_game_area_mode_summary),
+            icon = icon(Icons.Default.Fullscreen),
+            entries = GameAreaMode.entries
+                .associateWith { stringResource(it.stringRes) },
+        )
     }
 
     item {
         prefs.stageCounterNew.SwitchPreference(
             title = stringResource(R.string.p_thresholded_stage_counter),
+            summary = stringResource(R.string.p_thresholded_stage_counter_summary),
             icon = icon(R.drawable.ic_counter),
         )
     }
