@@ -44,6 +44,9 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
     val rootDirName
         get() = dirRoot?.name
 
+    val rootUri
+        get() = dirRoot?.uri
+
     private val recordingFile: DocumentFile
         get() {
             val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())

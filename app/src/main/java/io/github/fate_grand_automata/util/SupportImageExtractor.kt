@@ -20,10 +20,9 @@ class SupportImageExtractor(val context: Context, val storageProvider: StoragePr
             SupportImageKind.Friend -> "friend"
         }
 
-    private fun extract(kind: SupportImageKind) {
+    private fun extract(kind: SupportImageKind, writer: SupportImageWriter) {
         val assetFolder = kind.assetFolder
         val assets = context.assets
-        val writer = storageProvider.supportImageWriter(kind)
 
         for (assetFileName in assets.list(assetFolder)!!) {
             val assetPath = "$assetFolder/$assetFileName"
@@ -78,10 +77,19 @@ class SupportImageExtractor(val context: Context, val storageProvider: StoragePr
         // Concurrent extractions would both create missing files, leading to "name (1).png" duplicates
         extractionLock.withLock {
             withContext(Dispatchers.IO) {
+                // Both folders are resolved up front, so picking another folder meanwhile can't split the images
+                val root = storageProvider.rootUri
+                val servantWriter = storageProvider.supportImageWriter(SupportImageKind.Servant)
+                val ceWriter = storageProvider.supportImageWriter(SupportImageKind.CE)
+
                 storageProvider.createNoMediaFile()
-                extract(SupportImageKind.Servant)
-                extract(SupportImageKind.CE)
-                storageProvider.markSupportImagesExtracted()
+                extract(SupportImageKind.Servant, servantWriter)
+                extract(SupportImageKind.CE, ceWriter)
+
+                // A folder picked meanwhile didn't receive the images
+                if (storageProvider.rootUri == root) {
+                    storageProvider.markSupportImagesExtracted()
+                }
             }
         }
 
