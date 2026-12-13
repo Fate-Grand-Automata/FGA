@@ -385,7 +385,7 @@
     <string name="p_shuffle_cards_when_no_np_matching">"无施放宝具从者的指令牌"</string>
     <string name="p_shuffle_cards_when_none">"不洗牌"</string>
     <string name="p_skip_servant_face_checks">"跳过从者头像检查"</string>
-    <string name="p_skip_servant_face_checks_summary">"不在战斗开始时打开每位从者的详情来识别其指令卡。速度更快，但红Chain、从者优先级、无施放宝具从者的指令牌时洗牌等功能将不会起效。"</string>
+    <string name="p_skip_servant_face_checks_summary">"不在战斗开始时打开每位从者的详情来识别其指令卡。速度更快，但追击连携、从者优先级、无施放宝具从者的指令牌时洗牌等功能将不会起效。"</string>
     <string name="p_spam_danger">"危险敌人时施放"</string>
     <string name="p_spam_none">"无"</string>
     <string name="p_spam_spam">"能放就放"</string>
