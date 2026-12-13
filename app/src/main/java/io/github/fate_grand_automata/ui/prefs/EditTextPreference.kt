@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.ui.prefs
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -37,6 +39,12 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.Pref
 import io.github.fate_grand_automata.ui.VectorIcon
 
+/**
+ * A text field that takes focus when shown.
+ *
+ * @param singleLine true for one line that Enter or leaving the field saves and Back cancels;
+ * false for several lines with cancel and save buttons
+ */
 @Composable
 fun PreferenceTextEditor(
     label: String,
@@ -46,6 +54,7 @@ fun PreferenceTextEditor(
     modifier: Modifier = Modifier,
     validate: (String) -> Boolean = { true },
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    singleLine: Boolean = false,
 ) {
     var textFieldValue by remember(prefill) {
         mutableStateOf(
@@ -58,6 +67,24 @@ fun PreferenceTextEditor(
     val valid = remember(textFieldValue) { validate(textFieldValue.text) }
 
     val focusRequester = remember { FocusRequester() }
+    var hadFocus by remember { mutableStateOf(false) }
+
+    // The field also loses focus when it closes, which mustn't save again or undo a cancel
+    var finished by remember { mutableStateOf(false) }
+
+    fun submit() {
+        if (valid && !finished) {
+            finished = true
+            onSubmit(textFieldValue.text)
+        }
+    }
+
+    fun cancel() {
+        finished = true
+        onCancel()
+    }
+
+    BackHandler(enabled = singleLine, onBack = ::cancel)
 
     TextField(
         value = textFieldValue,
@@ -65,9 +92,18 @@ fun PreferenceTextEditor(
         label = { Text(label, color = MaterialTheme.colorScheme.onBackground.copy(0.8f)) },
         modifier = modifier
             .fillMaxWidth()
-            .focusRequester(focusRequester),
+            .focusRequester(focusRequester)
+            .onFocusChanged { focus ->
+                // The field starts out unfocused, so only a focus it had before counts as leaving it
+                if (focus.isFocused) {
+                    hadFocus = true
+                } else if (hadFocus && singleLine) {
+                    submit()
+                }
+            },
         isError = !valid,
-        keyboardOptions = keyboardOptions,
+        singleLine = singleLine,
+        keyboardOptions = if (singleLine) keyboardOptions.copy(imeAction = ImeAction.Done) else keyboardOptions,
         textStyle = TextStyle(MaterialTheme.colorScheme.onBackground, fontSize = 16.sp),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
@@ -75,35 +111,35 @@ fun PreferenceTextEditor(
             disabledContainerColor = Color.Transparent,
         ),
         keyboardActions = KeyboardActions(
-            onDone = {
-                if (valid) {
-                    onSubmit(textFieldValue.text)
-                }
-            },
+            onDone = { submit() },
         ),
-        trailingIcon = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(
-                    onClick = onCancel,
+        trailingIcon = if (singleLine) {
+            null
+        } else {
+            {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(android.R.string.cancel),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                }
-
-                IconButton(
-                    onClick = { onSubmit(textFieldValue.text) },
-                    enabled = valid,
-                ) {
-                    StatusWrapper(enabled = valid) {
+                    IconButton(
+                        onClick = ::cancel,
+                    ) {
                         Icon(
-                            rememberVectorPainter(Icons.Default.Check),
-                            contentDescription = stringResource(android.R.string.ok),
+                            painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(android.R.string.cancel),
+                            tint = MaterialTheme.colorScheme.error,
                         )
+                    }
+
+                    IconButton(
+                        onClick = ::submit,
+                        enabled = valid,
+                    ) {
+                        StatusWrapper(enabled = valid) {
+                            Icon(
+                                rememberVectorPainter(Icons.Default.Check),
+                                contentDescription = stringResource(android.R.string.ok),
+                            )
+                        }
                     }
                 }
             }
@@ -129,10 +165,6 @@ fun Pref<String>.EditTextPreference(
     var state by remember()
     var editing by remember { mutableStateOf(false) }
 
-    val keyboardOptions = KeyboardOptions(
-        imeAction = if (singleLine) ImeAction.Done else ImeAction.Default,
-    )
-
     if (editing) {
         PreferenceTextEditor(
             label = title,
@@ -143,7 +175,7 @@ fun Pref<String>.EditTextPreference(
                 editing = false
             },
             onCancel = { editing = false },
-            keyboardOptions = keyboardOptions,
+            singleLine = singleLine,
             modifier = modifier,
         )
     } else {

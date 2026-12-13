@@ -583,6 +583,7 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="battle_config_party_default">"Default"</string>
     <string name="battle_config_materials_none">"Don't count"</string>
     <string name="battle_config_notes_hint">"Add a note"</string>
+    <string name="battle_config_name_first">"Name the config to set up the rest of it"</string>
     <string name="battle_config_cmd_not_set">"Not recorded — open the Command Editor"</string>
     <string name="battle_config_cmd_invalid">"Invalid skill command: %1$s"</string>
     <string name="save">Save</string>
