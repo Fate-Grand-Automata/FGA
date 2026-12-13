@@ -15,14 +15,17 @@ from POEditor's, marked as fuzzy so translators review it there. It skips `<stri
 entries and strings that aren't POEditor terms yet, so change those on POEditor instead. The
 workflow also resets the **`translations`** branch to `master`.
 
-**New source strings and POEditor to repo (manual).** Only the GitHub user **reconman** can
-trigger these on the POEditor website: an import of the English source strings, and an export
-of the translations onto the `translations` branch, never onto `master` directly.
+**New source strings (automatic).** POEditor imports new and changed English strings from the
+repo by itself.
 
-1. Make sure `translations` matches `master` first, so POEditor sees the current source strings
-   and the export cannot revert unrelated changes. If `master` changed without touching a
-   translation, run the upload workflow by hand (`workflow_dispatch`) to reset the branch.
-2. Trigger the import or the export on the POEditor website.
+**POEditor to repo (manual).** Only the GitHub user **reconman** can trigger an export of the
+translations on the POEditor website. It lands on the `translations` branch, never on `master`
+directly.
+
+1. Make sure `translations` matches `master` first, so the export cannot revert unrelated
+   changes. If `master` changed without touching a translation, run the upload workflow by hand
+   (`workflow_dispatch`) to reset the branch.
+2. Trigger the export on the POEditor website.
 3. **Review every export for lost translations before merging** — the export is lossy in
    practice. Pay particular attention to `<string-array>` entries, which are the most
    frequent casualty.
