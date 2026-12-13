@@ -27,7 +27,7 @@ class ShizukuScreencapSource(private val connection: ShizukuConnection) : Screen
             }
         } catch (e: EOFException) {
             Timber.e(e, "screencap output ended early")
-            throw KnownException(KnownException.Reason.ShizukuUnavailable)
+            throw KnownException(shizukuUnavailableReason())
         }
     }
 
