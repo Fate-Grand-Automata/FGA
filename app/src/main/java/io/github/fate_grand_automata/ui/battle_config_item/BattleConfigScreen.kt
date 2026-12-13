@@ -2,14 +2,20 @@ package io.github.fate_grand_automata.ui.battle_config_item
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -180,140 +186,194 @@ private fun BattleConfigContent(
                 },
             )
 
-            LazyColumn(
+            val maxSkillText by vm.maxSkillText.collectAsState("")
+
+            BoxWithConstraints(
                 modifier = Modifier.weight(1f),
             ) {
-                item {
-                    Card(
+                val cardModifier = Modifier.fillMaxWidth()
+
+                // Two columns in landscape, instead of wide cards that are mostly empty
+                if (maxWidth >= twoColumnMinWidth) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(sectionSpacing),
                         modifier = Modifier
-                            .padding(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
+                            .verticalScroll(rememberScrollState())
+                            .padding(sectionSpacing),
                     ) {
-                        Column {
-                            config.name.EditTextPreference(
-                                title = stringResource(R.string.p_battle_config_name),
-                                validate = { it.isNotBlank() },
-                                singleLine = true,
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(sectionSpacing),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            NameAndNotesCard(config, cardModifier)
+                            CommandCard(config, vm, navigate, cardModifier)
+                            SummaryCard(config, vm, navigate, cardModifier)
+                        }
+
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(sectionSpacing),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            SupportGroup(
+                                config = config.support,
+                                goToPreferred = { navigate(BattleConfigDestination.PreferredSupport) },
+                                maxSkillText = maxSkillText,
+                                modifier = cardModifier,
                             )
-
-                            HorizontalDivider()
-
-                            val notesHint = stringResource(R.string.battle_config_notes_hint)
-
-                            config.notes.EditTextPreference(
-                                title = stringResource(R.string.p_battle_config_notes),
-                                summary = { it.ifBlank { notesHint } },
-                            )
+                            ShuffleCardsGroup(config, cardModifier)
                         }
                     }
-                }
-
-                item {
-                    Card(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = 16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(sectionSpacing),
+                        verticalArrangement = Arrangement.spacedBy(sectionSpacing),
                     ) {
-                        SkillCommandGroup(
-                            config = config,
-                            vm = vm,
-                            openSkillMaker = { navigate(BattleConfigDestination.SkillMaker) },
-                        )
-                    }
-                }
-
-                item {
-                    Card(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = 5.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    ) {
-                        Column {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .height(IntrinsicSize.Min),
-                            ) {
-                                config.materials.Materials(Modifier.weight(1f))
-
-                                VerticalDivider()
-
-                                val spam by config.spam.remember()
-                                val spamEnabled = remember(spam) {
-                                    spam.any { servant ->
-                                        servant.np.spam != SpamEnum.None ||
-                                            servant.skills.any { it.spam != SpamEnum.None }
-                                    }
-                                }
-
-                                ConfigSummaryCell(
-                                    label = stringResource(R.string.p_spam_spam),
-                                    onClick = { navigate(BattleConfigDestination.Spam) },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    ConfigSummaryValue(
-                                        stringResource(
-                                            if (spamEnabled) {
-                                                R.string.config_state_on
-                                            } else {
-                                                R.string.config_state_off
-                                            },
-                                        ),
-                                    )
-                                }
-
-                                VerticalDivider()
-
-                                ServerSelection(config, Modifier.weight(1f))
-
-                                VerticalDivider()
-
-                                PartySelection(config, Modifier.weight(1f))
-
-                                VerticalDivider()
-
-                                RaidDelay(config = config, modifier = Modifier.weight(1f))
-                            }
-
-                            HorizontalDivider()
-
-                            val cardPriority by vm.cardPriority.collectAsState(null)
-
-                            cardPriority?.let {
-                                Preference(
-                                    title = { Text(stringResource(R.string.p_battle_config_card_priority)) },
-                                    summary = { CardPrioritySummary(it) },
-                                    onClick = { navigate(BattleConfigDestination.CardPriority) },
-                                )
-                            }
+                        item { NameAndNotesCard(config, cardModifier) }
+                        item { CommandCard(config, vm, navigate, cardModifier) }
+                        item { SummaryCard(config, vm, navigate, cardModifier) }
+                        item {
+                            SupportGroup(
+                                config = config.support,
+                                goToPreferred = { navigate(BattleConfigDestination.PreferredSupport) },
+                                maxSkillText = maxSkillText,
+                                modifier = cardModifier,
+                            )
                         }
+                        item { ShuffleCardsGroup(config, cardModifier) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val twoColumnMinWidth = 720.dp
+private val sectionSpacing = 16.dp
+
+@Composable
+private fun NameAndNotesCard(config: BattleConfigCore, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Column {
+            config.name.EditTextPreference(
+                title = stringResource(R.string.p_battle_config_name),
+                validate = { it.isNotBlank() },
+                singleLine = true,
+            )
+
+            HorizontalDivider()
+
+            val notesHint = stringResource(R.string.battle_config_notes_hint)
+
+            config.notes.EditTextPreference(
+                title = stringResource(R.string.p_battle_config_notes),
+                summary = { it.ifBlank { notesHint } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CommandCard(
+    config: BattleConfigCore,
+    vm: BattleConfigScreenViewModel,
+    navigate: (BattleConfigDestination) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        SkillCommandGroup(
+            config = config,
+            vm = vm,
+            openSkillMaker = { navigate(BattleConfigDestination.SkillMaker) },
+        )
+    }
+}
+
+/**
+ * Materials, Spam, Server, Party and Raid side by side, with the card priority below them.
+ */
+@Composable
+private fun SummaryCard(
+    config: BattleConfigCore,
+    vm: BattleConfigScreenViewModel,
+    navigate: (BattleConfigDestination) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .height(IntrinsicSize.Min),
+            ) {
+                config.materials.Materials(Modifier.weight(1f))
+
+                VerticalDivider()
+
+                val spam by config.spam.remember()
+                val spamEnabled = remember(spam) {
+                    spam.any { servant ->
+                        servant.np.spam != SpamEnum.None ||
+                            servant.skills.any { it.spam != SpamEnum.None }
                     }
                 }
 
-                item {
-                    val maxSkillText by vm.maxSkillText.collectAsState("")
-
-                    SupportGroup(
-                        config = config.support,
-                        goToPreferred = { navigate(BattleConfigDestination.PreferredSupport) },
-                        maxSkillText = maxSkillText,
+                ConfigSummaryCell(
+                    label = stringResource(R.string.p_spam_spam),
+                    onClick = { navigate(BattleConfigDestination.Spam) },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    ConfigSummaryValue(
+                        stringResource(
+                            if (spamEnabled) {
+                                R.string.config_state_on
+                            } else {
+                                R.string.config_state_off
+                            },
+                        ),
                     )
                 }
 
-                item {
-                    ShuffleCardsGroup(config)
-                }
+                VerticalDivider()
+
+                ServerSelection(config, Modifier.weight(1f))
+
+                VerticalDivider()
+
+                PartySelection(config, Modifier.weight(1f))
+
+                VerticalDivider()
+
+                RaidDelay(config = config, modifier = Modifier.weight(1f))
+            }
+
+            HorizontalDivider()
+
+            val cardPriority by vm.cardPriority.collectAsState(null)
+
+            cardPriority?.let {
+                Preference(
+                    title = { Text(stringResource(R.string.p_battle_config_card_priority)) },
+                    summary = { CardPrioritySummary(it) },
+                    onClick = { navigate(BattleConfigDestination.CardPriority) },
+                )
             }
         }
     }

@@ -58,13 +58,16 @@ import io.github.fate_grand_automata.util.stringRes
 import java.io.File
 
 @Composable
-fun SupportGroup(config: SupportPrefsCore, maxSkillText: String, goToPreferred: () -> Unit) {
+fun SupportGroup(
+    config: SupportPrefsCore,
+    maxSkillText: String,
+    goToPreferred: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val supportMode by config.selectionMode.remember()
 
     Card(
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 16.dp),
+        modifier = modifier,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
