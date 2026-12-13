@@ -130,7 +130,6 @@ Skills"</string>
     <string name="p_screenshot_drops_summary">"Saved to 'drops' folder"</string>
     <string name="p_screenshot_drops_unmodified">"Save unmodified screenshots"</string>
     <string name="p_screenshot_drops_unmodified_summary">"Save unmodified full-screen screenshots instead of cropped and rescaled screenshots"</string>
-    <string name="p_boost_item">"Boost Item"</string>
     <string name="p_servant_priority">"Servant Priority"</string>
     <string name="p_chain_priority">"Chain Priority"</string>
     <string name="p_brave_chains">"Brave Chains"</string>
@@ -228,8 +227,6 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_chain_type_buster">"Buster"</string>
     <string name="p_chain_type_mighty">"Mighty"</string>
     <string name="p_chain_type_avoid">"Avoid"</string>
-    <string name="p_boost_item_disabled">"Disabled"</string>
-    <string name="p_boost_item_skip">"Skip"</string>
     <string name="spam">"Spam mode"</string>
     <string name="spam_target">"Target"</string>
     <string name="spam_np">"NP:"</string>

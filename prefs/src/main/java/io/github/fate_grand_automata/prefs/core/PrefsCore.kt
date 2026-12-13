@@ -36,8 +36,6 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val stopOnCEGet = maker.bool("stop_on_ce_get")
     val stopOnFirstClearRewards = maker.bool("stop_on_first_clear_rewards")
 
-    val boostItemSelectionMode = maker.stringAsInt("selected_boost_item", -1)
-
     val useRootForScreenshots = maker.bool("use_root_screenshot")
     val useShizuku = maker.bool("use_shizuku")
     val recordScreen = maker.bool("record_screen")

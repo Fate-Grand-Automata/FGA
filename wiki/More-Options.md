@@ -13,7 +13,6 @@
 | Save unmodified screenshots     | Save full-screen screenshots of the drops instead of cropped and rescaled ones.                                                                                                                       |
 | Screenshot Bond                 | Save a screenshot of bond level-ups to the `bond` folder. Experimental, may miss some.                                                                                                                |
 | Hide SQ in AP Resources         | Hide SQ from the refill options so you don't use it by accident. On by default.                                                                                                                       |
-| Boost Item                      | For quests that offer boost items: **Disabled** (default), **Skip**, or use item 1, 2 or 3.                                                                                                           |
 | Skip servant face-card checks   | Don't open the Servant details at the start of a battle. Then [Brave Chains, Servant Priority](Card-Priority) and [Shuffle cards](Battle#shuffle-cards) don't work.                                   |
 | Treat Support like own Servants | Recognize the support's face cards like your own Servants' instead of by the "Support" icon. Helps with heavily buffed supports, but breaks card priority if the same Servant is in your party twice. |
 

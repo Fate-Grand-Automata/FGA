@@ -4,7 +4,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.NoAccounts
-import androidx.compose.material.icons.filled.OfflineBolt
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -94,14 +93,6 @@ fun LazyListScope.battleGroup(prefs: PrefsCore) {
     }
 
     item {
-        prefs.boostItemSelectionMode.SingleSelectChipPreference(
-            title = stringResource(R.string.p_boost_item),
-            icon = icon(Icons.Default.OfflineBolt),
-            entries = (-1..3).associateWith { it.boostItemString() },
-        )
-    }
-
-    item {
         prefs.skipServantFaceCardCheck.SwitchPreference(
             title = stringResource(R.string.p_skip_servant_face_checks),
             summary = stringResource(R.string.p_skip_servant_face_checks_summary),
@@ -116,11 +107,4 @@ fun LazyListScope.battleGroup(prefs: PrefsCore) {
             icon = icon(R.drawable.ic_biceps),
         )
     }
-}
-
-@Composable
-private fun Int.boostItemString() = when (this) {
-    -1 -> stringResource(R.string.p_boost_item_disabled)
-    0 -> stringResource(R.string.p_boost_item_skip)
-    else -> toString()
 }

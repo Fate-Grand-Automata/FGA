@@ -16,7 +16,6 @@ interface IPreferences {
     val withdrawEnabled: Boolean
     val stopOnCEGet: Boolean
     val stopOnFirstClearRewards: Boolean
-    val boostItemSelectionMode: Int
 
     val useRootForScreenshots: Boolean
     val useShizuku: Boolean
