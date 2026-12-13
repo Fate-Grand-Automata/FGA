@@ -16,6 +16,7 @@
     <string name="battle_config_list_import">"Import"</string>
     <string name="battle_config_list_new">"New config"</string>
     <string name="battle_config_list_all">"All"</string>
+    <string name="battle_config_list_pick_one">"Tap a config to edit it here"</string>
     <string name="battle_config_list_export_all">"Export all"</string>
     <string name="battle_config_list_delete">"Delete"</string>
     <string name="battle_config_list_export_failed">"Failed to export %d item(s)"</string>

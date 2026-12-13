@@ -35,6 +35,7 @@ import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigDestinati
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigScreen
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigScreenViewModel
 import io.github.fate_grand_automata.ui.battle_config_list.BattleConfigListScreen
+import io.github.fate_grand_automata.ui.battle_config_list.NoConfigOpen
 import io.github.fate_grand_automata.ui.card_priority.CardPriorityScreen
 import io.github.fate_grand_automata.ui.card_priority.CardPriorityViewModel
 import io.github.fate_grand_automata.ui.fine_tune.FineTuneScreen
@@ -65,7 +66,15 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
         },
     )
 
+    val wide = isWideScreen
+
     val currentTab = TopLevelDestination.of(backStack.lastOrNull() as? Route)
+        // On wide screens an open config shares the screen with the list, so its tab stays selected
+        ?: TopLevelDestination.BattleConfigs.takeIf {
+            wide &&
+                backStack.lastOrNull() is Route.BattleConfigItem &&
+                backStack.getOrNull(backStack.size - 2) == Route.BattleConfigList
+        }
 
     // Home is always at the bottom of the back stack, so Back from another tab returns to it
     fun selectTab(tab: TopLevelDestination) {
@@ -103,8 +112,6 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
             null
         }
 
-    val wide = isWideScreen
-
     val tabActionSlot = remember { TabActionSlot() }
 
     FgaScreen {
@@ -128,6 +135,7 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
                 ) {
                     FgaNavDisplay(
                         backStack = backStack,
+                        wide = wide,
                         vm = vm,
                         supportVm = supportVm,
                         modifier = Modifier
@@ -146,16 +154,23 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
 @Composable
 private fun FgaNavDisplay(
     backStack: NavBackStack<NavKey>,
+    wide: Boolean,
     vm: MainScreenViewModel,
     supportVm: SupportViewModel,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
 
+    val listDetailStrategy = remember {
+        ListDetailSceneStrategy<NavKey> { NoConfigOpen() }
+    }
+
     NavDisplay(
         modifier = modifier,
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
+        // Narrow screens show one entry at a time
+        sceneStrategies = if (wide) listOf(listDetailStrategy) else emptyList(),
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -216,10 +231,12 @@ private fun FgaNavDisplay(
                     },
                 )
             }
-            entry<Route.BattleConfigList>(metadata = tabTransitions) {
+            entry<Route.BattleConfigList>(metadata = tabTransitions + ListDetailScene.listPane()) {
                 BattleConfigListScreen(
                     vm = hiltViewModel(),
-                    navigate = { backStack.add(Route.BattleConfigItem(it)) },
+                    openConfig = (backStack.lastOrNull() as? Route.BattleConfigItem)?.id,
+                    navigate = { backStack.openBattleConfig(it) },
+                    closeConfig = { backStack.closeBattleConfig() },
                 )
             }
             entry<Route.Settings>(metadata = tabTransitions) {
@@ -236,7 +253,7 @@ private fun FgaNavDisplay(
                     vm = hiltViewModel(),
                 )
             }
-            entry<Route.BattleConfigItem> { key ->
+            entry<Route.BattleConfigItem>(metadata = ListDetailScene.detailPane()) { key ->
                 val id = key.id
 
                 BattleConfigScreen(
@@ -250,17 +267,7 @@ private fun FgaNavDisplay(
                             BattleConfigDestination.CardPriority ->
                                 backStack.add(Route.CardPriority(id))
 
-                            is BattleConfigDestination.Other -> {
-                                // replaces the current battle config screen with another one,
-                                // discarding any of its child screens (Card Priority, etc.)
-                                val listIndex =
-                                    backStack.indexOfLast { it is Route.BattleConfigList }
-                                check(listIndex >= 0) {
-                                    "Route.BattleConfigList not found below $it on the back stack"
-                                }
-                                backStack.subList(listIndex + 1, backStack.size).clear()
-                                backStack.add(Route.BattleConfigItem(it.id))
-                            }
+                            is BattleConfigDestination.Other -> backStack.openBattleConfig(it.id)
 
                             BattleConfigDestination.PreferredSupport ->
                                 backStack.add(Route.PreferredSupport(id))
@@ -302,6 +309,22 @@ private fun FgaNavDisplay(
             }
         },
     )
+}
+
+/**
+ * Opens a config above the list, in place of the config open before and any of its child screens
+ * (Card Priority, etc.). On wide screens the list stays visible beside it.
+ */
+private fun NavBackStack<NavKey>.openBattleConfig(id: String) {
+    closeBattleConfig()
+    add(Route.BattleConfigItem(id))
+}
+
+/** Removes everything above the list, such as the config open beside it on wide screens. */
+private fun NavBackStack<NavKey>.closeBattleConfig() {
+    val listIndex = indexOfLast { it is Route.BattleConfigList }
+    check(listIndex >= 0) { "Route.BattleConfigList not found on the back stack" }
+    subList(listIndex + 1, size).clear()
 }
 
 /** Switching tabs fades instead of sliding like opening a screen does. */
