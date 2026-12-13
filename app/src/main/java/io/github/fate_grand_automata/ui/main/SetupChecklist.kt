@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,26 +17,24 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.ui.FGACardColors
 
 /**
- * Something FGA needs before the service can start.
+ * Something FGA still needs before the service can start.
  *
  * @param hint shown when [action] alone doesn't explain what to do.
  * @param action the button that fixes the step, or null when the user has to fix it elsewhere.
  */
-class SetupStep(val title: String, val done: Boolean, val hint: String? = null, val action: SetupAction? = null)
+class SetupStep(val title: String, val hint: String? = null, val action: SetupAction? = null)
 
 class SetupAction(val label: String, val onClick: () -> Unit)
 
-/** Lists the [SetupStep]s that aren't done yet, so the user sees them before tapping Start Service. */
+/** Lists the [SetupStep]s still to do, so the user sees them before tapping Start Service. */
 @Composable
 fun SetupChecklist(steps: List<SetupStep>, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
+        colors = FGACardColors(),
     ) {
         Column(
             modifier = Modifier
@@ -50,7 +47,7 @@ fun SetupChecklist(steps: List<SetupStep>, modifier: Modifier = Modifier) {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
-            steps.filterNot { it.done }.forEach { SetupStepRow(it) }
+            steps.forEach { SetupStepRow(it) }
         }
     }
 }

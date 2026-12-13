@@ -196,7 +196,7 @@ Hoặc tắt \"Dùng Shizuku\" trong Cài đặt → Nâng cao."</string>
 
     <!-- Fuzzy -->
     <string name="p_battery_optimization_dontkillmyapp">"Bạn cũng có thể cần phải tắt nhiều tối ưu hóa cụ thể hơn cho thiết bị của mình. Hướng dẫn có sẵn trên %s."</string>
-    <string name="p_battle_config">"Cấu hình cho trận chiến"</string>
+    <string name="p_battle_config">"Cấu hình trận"</string>
     <string name="p_battle_config_card_priority">"Ưu tiên thẻ"</string>
     <string name="p_battle_config_cmd">"Câu lệnh"</string>
     <string name="p_battle_config_name">"Tên"</string>

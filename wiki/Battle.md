@@ -47,7 +47,7 @@ The dialog saves everything when it closes, even when you press Cancel.
 
 ## Creating a config
 
-In FGA, tap **Battle Configs** in the bar at the bottom.
+In FGA, tap **Battle Configs** in the navigation bar.
 
 ![Battle Configs image](img/battle/battle-configs.jpeg "Battle Configs")
 

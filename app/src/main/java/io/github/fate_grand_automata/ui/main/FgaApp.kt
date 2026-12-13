@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +29,8 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.ui.FgaScreen
 import io.github.fate_grand_automata.ui.LocalNavigateBack
+import io.github.fate_grand_automata.ui.LocalTabActionSlot
+import io.github.fate_grand_automata.ui.TabActionSlot
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigDestination
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigScreen
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigScreenViewModel
@@ -46,6 +49,10 @@ import io.github.fate_grand_automata.ui.skill_maker.SkillMakerActivity
 import io.github.fate_grand_automata.ui.spam.SpamScreen
 import io.github.fate_grand_automata.ui.spam.SpamScreenViewModel
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
+
+/** Whether the screen is wide enough for a navigation rail and two panes, like landscape phones and tablets. */
+val isWideScreen: Boolean
+    @Composable get() = LocalConfiguration.current.screenWidthDp >= 600
 
 @Composable
 fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
@@ -96,15 +103,23 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
             null
         }
 
-    // Landscape phones, foldables and tablets
-    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val wide = isWideScreen
+
+    val tabActionSlot = remember { TabActionSlot() }
 
     FgaScreen {
-        CompositionLocalProvider(LocalNavigateBack provides navigateBack) {
+        CompositionLocalProvider(
+            LocalNavigateBack provides navigateBack,
+            LocalTabActionSlot provides tabActionSlot.takeIf { wide },
+        ) {
             // NavDisplay keeps one place in the tree, so showing the bar doesn't reset the screens
             Row {
                 if (wide && currentTab != null) {
-                    MainNavigationRail(selected = currentTab, onSelect = onSelectTab)
+                    MainNavigationRail(
+                        selected = currentTab,
+                        onSelect = onSelectTab,
+                        tabActions = tabActionSlot,
+                    )
                 }
 
                 Column(

@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.ui.FGACardColors
+import io.github.fate_grand_automata.ui.GridRow
+import io.github.fate_grand_automata.ui.gridColumns
 
 /** A script FGA can run, the FGO screen that starts it and its page in the wiki. */
 private class ScriptGuide(@StringRes val name: Int, @StringRes val screen: Int, val wikiPage: String)
@@ -82,14 +84,14 @@ private val scriptGroups = listOf(
  * The scripts FGA can run, grouped, as tiles that open their wiki page. Wider screens get more
  * columns, and the tiles in a row share the height of the tallest one.
  *
- * @param header shown above the groups, scrolling with them
+ * @param header shown above the instruction, scrolling with the groups
  */
 @Composable
 fun ScriptGuideGrid(
     openWikiPage: (String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    header: (@Composable () -> Unit)? = null,
+    header: @Composable () -> Unit = {},
 ) {
     val spacing = 10.dp
 
@@ -99,10 +101,17 @@ fun ScriptGuideGrid(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        header?.invoke()
+        header()
+
+        Text(
+            stringResource(R.string.home_scripts_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier
+                .padding(horizontal = 4.dp),
+        )
 
         BoxWithConstraints {
-            val columns = ((maxWidth + spacing) / (minTileWidth + spacing)).toInt().coerceAtLeast(1)
+            val columns = gridColumns(maxWidth, minTileWidth, spacing)
 
             Column(
                 verticalArrangement = Arrangement.spacedBy(spacing),
@@ -117,25 +126,12 @@ fun ScriptGuideGrid(
                     )
 
                     group.scripts.chunked(columns).forEach { row ->
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(spacing),
-                            modifier = Modifier
-                                .height(IntrinsicSize.Min),
-                        ) {
-                            row.forEach { script ->
-                                ScriptTile(
-                                    script = script,
-                                    onClick = { openWikiPage(script.wikiPage) },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight(),
-                                )
-                            }
-
-                            // Keeps the last row's tiles as wide as the others
-                            repeat(columns - row.size) {
-                                Spacer(Modifier.weight(1f))
-                            }
+                        GridRow(row, columns, spacing, key = { it.wikiPage }) { script, modifier ->
+                            ScriptTile(
+                                script = script,
+                                onClick = { openWikiPage(script.wikiPage) },
+                                modifier = modifier,
+                            )
                         }
                     }
                 }
@@ -146,25 +142,12 @@ fun ScriptGuideGrid(
 
 private val minTileWidth = 160.dp
 
-/** The instruction above [ScriptGuideGrid]. */
-@Composable
-fun ScriptGuideIntro(modifier: Modifier = Modifier) {
-    Text(
-        stringResource(R.string.home_scripts_title),
-        style = MaterialTheme.typography.titleLarge,
-        modifier = modifier,
-    )
-}
-
 @Composable
 private fun ScriptTile(script: ScriptGuide, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
+        colors = FGACardColors(),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
