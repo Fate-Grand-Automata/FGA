@@ -6,7 +6,7 @@ FGA comes with images of common supports, such as Waver, Castoria, Skadi, Kaleid
 
 - when you choose the storage folder,
 - automatically after every app update,
-- manually with **Extract Default Support Images** in [More Options](More-Options#storage) → Storage.
+- manually with **Extract Default Support Images** in [Settings](Settings#storage) → Storage.
 
 Extracting overwrites the default images, but never touches images you created yourself. There are no default friend images.
 

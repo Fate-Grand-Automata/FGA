@@ -198,4 +198,4 @@ Without Rearrange Cards, the Arts card would be 2nd and the Castoria card last.
 ## Face-card checks
 
 Servant Priority, [Chain Priority](#chain-priority), Brave Chains and [Shuffle cards](Battle#shuffle-cards) need to know which card belongs to which Servant. For this, FGA opens each Servant's details once when they enter the field, to see their face.
-**Skip servant face-card checks** in [More Options](More-Options#battle) turns this off, but then those features don't work.
+**Skip servant face-card checks** in [Settings](Settings#battle) turns this off, but then those features don't work.
