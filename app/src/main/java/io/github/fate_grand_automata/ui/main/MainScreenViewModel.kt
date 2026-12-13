@@ -84,37 +84,24 @@ class MainScreenViewModel @Inject constructor(
 
     // Activity context is needed since we can't show AlertDialog with Application context.
     fun ensureRootDir(context: Context, pickDirectory: () -> Unit): Boolean {
-        val dirRoot = prefsCore.dirRoot.get()
-
-        if (dirRoot.isBlank()) {
-            AlertDialog.Builder(context)
-                .setTitle(R.string.p_choose_folder_title)
-                .setMessage(R.string.p_choose_folder_message)
-                .setPositiveButton(R.string.p_choose_folder_action) { _, _ ->
-                    pickDirectory()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-
-            return false
+        if (hasUsableRootDir(context)) {
+            return true
         }
 
-        val docFile = DocumentFile.fromTreeUri(context, dirRoot.toUri())
+        val neverChosen = prefsCore.dirRoot.get().isBlank()
 
-        if (docFile?.exists() != true) {
-            AlertDialog.Builder(context)
-                .setTitle(R.string.p_choose_folder_not_exist_title)
-                .setMessage(R.string.p_choose_folder_not_exist_message)
-                .setPositiveButton(R.string.p_choose_folder_action) { _, _ ->
-                    pickDirectory()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+        AlertDialog.Builder(context)
+            .setTitle(if (neverChosen) R.string.p_choose_folder_title else R.string.p_choose_folder_not_exist_title)
+            .setMessage(
+                if (neverChosen) R.string.p_choose_folder_message else R.string.p_choose_folder_not_exist_message,
+            )
+            .setPositiveButton(R.string.p_choose_folder_action) { _, _ ->
+                pickDirectory()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
 
-            return false
-        }
-
-        return true
+        return false
     }
 
     fun onStartMediaProjectionResult(context: Context, intent: Intent?) {

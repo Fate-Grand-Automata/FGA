@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -200,11 +199,7 @@ class FgaDialog private constructor(initialVisibility: Boolean = false) {
             Modifier.weight(1f, fill = false)
         }
 
-        Box(
-            modifier = remainingHeight,
-        ) {
-            this@FgaDialog.content(Modifier.padding(bottom = 8.dp))
-        }
+        this@FgaDialog.content(remainingHeight.padding(bottom = 8.dp))
     }
 }
 

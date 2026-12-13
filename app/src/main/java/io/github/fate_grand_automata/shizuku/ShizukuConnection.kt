@@ -20,6 +20,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 
+/** Identifies FGA's requests for Shizuku's permission; FGA only ever asks for this one. */
+const val SHIZUKU_PERMISSION_REQUEST_CODE = 1
+
 /**
  * True if the Shizuku app is running and has granted FGA its permission.
  */

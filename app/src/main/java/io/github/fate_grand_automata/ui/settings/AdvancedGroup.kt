@@ -33,6 +33,7 @@ import io.github.fate_grand_automata.prefs.core.GameAreaMode
 import io.github.fate_grand_automata.prefs.core.Pref
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.root.SuperUser
+import io.github.fate_grand_automata.shizuku.SHIZUKU_PERMISSION_REQUEST_CODE
 import io.github.fate_grand_automata.ui.Stepper
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.LanguagePref
@@ -48,7 +49,7 @@ import rikka.shizuku.Shizuku
 
 fun SettingsEntries.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
     item {
-        LanguagePref().ListPreference(
+        remember { LanguagePref() }.ListPreference(
             title = stringResource(R.string.p_app_language),
             hint = stringResource(R.string.p_app_language_summary),
             icon = icon(Icons.Default.Language),
@@ -225,8 +226,6 @@ private fun RootForScreenshots(pref: Pref<Boolean>) {
         enabled = enabled,
     )
 }
-
-private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1
 
 /**
  * Only turns on once Shizuku is running and has granted FGA its permission, asking for it if
