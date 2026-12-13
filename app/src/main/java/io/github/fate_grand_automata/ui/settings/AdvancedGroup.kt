@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -40,6 +41,9 @@ import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
 fun SettingsEntries.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
@@ -188,18 +192,28 @@ private fun RootForScreenshots(pref: Pref<Boolean>) {
     var state by pref.remember()
     var enabled by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
-    val action: (Boolean) -> Unit = {
+    val action: (Boolean) -> Unit = { enable ->
         error = false
-        enabled = false
-        try {
-            when {
-                !it -> state = false
-                hasRootAccess() -> state = true
-                else -> error = true
+
+        if (!enable) {
+            state = false
+        } else {
+            // Asking for root waits until the user answers the root manager's prompt
+            enabled = false
+
+            scope.launch {
+                try {
+                    if (withContext(Dispatchers.IO) { hasRootAccess() }) {
+                        state = true
+                    } else {
+                        error = true
+                    }
+                } finally {
+                    enabled = true
+                }
             }
-        } finally {
-            enabled = true
         }
     }
 
