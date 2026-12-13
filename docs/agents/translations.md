@@ -4,22 +4,25 @@
 string — add and edit them there, in the source tree. `values/strings.xml` is only for
 `translatable="false"` values (app name, server names, links, language labels).
 
-The translated `values-*/localized.xml` files are synced from POEditor, so translations are
-normally *not* edited in-repo; touch them only as a deliberate exception. The
-`MissingTranslation` lint errors that follow are the expected steady state.
+The translated `values-*/localized.xml` files can be edited in-repo as well as on POEditor;
+see the sync below. The `MissingTranslation` lint errors are the expected steady state.
 
 ## The POEditor sync
 
-POEditor exchanges strings with the repo through the dedicated **`translations` branch** —
-never with `master` directly. Only the GitHub user **reconman** can trigger an import or an
-export from the POEditor website.
+**Repo to POEditor (automatic).** When a push to `master` changes a `values-*/localized.xml`,
+`.github/workflows/upload-translations.yml` uploads each `<string>` whose translation differs
+from POEditor's, marked as fuzzy so translators review it there. It skips `<string-array>`
+entries and strings that aren't POEditor terms yet, so change those on POEditor instead. The
+workflow also resets the **`translations`** branch to `master`.
 
-Both directions follow the same rules:
+**New source strings and POEditor to repo (manual).** Only the GitHub user **reconman** can
+trigger these on the POEditor website: an import of the English source strings, and an export
+of the translations onto the `translations` branch, never onto `master` directly.
 
-1. Bring `translations` up to date with `master` first, so POEditor sees the current source
-   strings and the export cannot revert unrelated changes.
-2. Trigger the import (source strings from the repo into POEditor) or the export
-   (translations from POEditor back into the repo) on the POEditor website.
+1. Make sure `translations` matches `master` first, so POEditor sees the current source strings
+   and the export cannot revert unrelated changes. If `master` changed without touching a
+   translation, run the upload workflow by hand (`workflow_dispatch`) to reset the branch.
+2. Trigger the import or the export on the POEditor website.
 3. **Review every export for lost translations before merging** — the export is lossy in
    practice. Pay particular attention to `<string-array>` entries, which are the most
    frequent casualty.
