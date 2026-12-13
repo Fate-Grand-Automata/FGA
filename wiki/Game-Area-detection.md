@@ -4,7 +4,7 @@ FGO should fill the entire screen, including the notch area. There should be no 
 
 ## Game Area Mode
 
-`More options` → `Advanced` → `Game Area Mode` tells FGA where the game is on the screen:
+`Settings` → `Advanced` → `Game Area Mode` tells FGA where the game is on the screen:
 
 - **Default:** the game fills the whole screen. Use this whenever possible.
 - **Surface Duo:** for the Microsoft Surface Duo.

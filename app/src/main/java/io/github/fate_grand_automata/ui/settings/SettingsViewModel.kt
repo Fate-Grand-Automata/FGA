@@ -1,4 +1,4 @@
-package io.github.fate_grand_automata.ui.more
+package io.github.fate_grand_automata.ui.settings
 
 import android.content.Context
 import android.net.Uri
@@ -16,7 +16,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class MoreOptionsViewModel @Inject constructor(val storageProvider: StorageProvider, val prefsCore: PrefsCore) :
+class SettingsViewModel @Inject constructor(val storageProvider: StorageProvider, val prefsCore: PrefsCore) :
     ViewModel() {
     val storageSummary: MutableState<String?> = mutableStateOf(null)
     val extractSummary: MutableState<String> = mutableStateOf("")

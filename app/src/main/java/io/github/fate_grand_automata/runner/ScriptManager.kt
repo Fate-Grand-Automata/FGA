@@ -477,7 +477,7 @@ class ScriptManager @Inject constructor(
                 context.getString(R.string.p_game_server),
                 context.getString(
                     R.string.error_game_server_not_detected,
-                    context.getString(R.string.p_more_options),
+                    context.getString(R.string.settings),
                     context.getString(R.string.p_script_mode_battle),
                     context.getString(R.string.p_game_server),
                 ),

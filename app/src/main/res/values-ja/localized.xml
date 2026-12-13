@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_disable">"無効にする"</string>
-    <string name="accessibility_disabled">"無効になっています"</string>
     <string name="accessibility_disabled_go_to_settings">"設定を開く"</string>
     <string name="accessibility_disabled_message">"FGAはAndroidのアクセシビリティ機能を使用して、FGOでのタッチスクリーン入力をシミュレートする必要があります。
 
 システム設定から、このアプリのアクセシビリティをオンにしてください。オンになっている場合は、オフにしてからやり直してください。"</string>
     <string name="accessibility_disabled_title">"アクセシビリティ設定無効"</string>
-    <string name="accessibility_enable_in_settings">"設定を開いて有効にする"</string>
-    <string name="accessibility_enabled">"有効"</string>
-    <string name="accessibility_service">"ユーザー補助: "</string>
     <string name="avg_time_per_run">"1回あたりの平均時間: %s"</string>
     <string name="battle_config_cmd_invalid">"無効なスキルコマンド: %1$s"</string>
     <string name="battle_config_cmd_not_set">"未記録 — コマンドエディターを開いてください"</string>
@@ -22,6 +17,7 @@
     <string name="battle_config_item_delete_confirm_title">"再確認"</string>
     <string name="battle_config_item_export">"エクスポート"</string>
     <string name="battle_config_item_export_failed">"エクスポート失敗"</string>
+    <string name="battle_config_list_all">"すべて"</string>
     <string name="battle_config_list_delete">"削除"</string>
     <string name="battle_config_list_delete_confirm_message">"本当に %d 個の設定を削除しますか?"</string>
     <string name="battle_config_list_delete_confirm_title">"再確認"</string>
@@ -29,6 +25,7 @@
     <string name="battle_config_list_export_failed">"%d 個の設定がエクスポートできませんでした"</string>
     <string name="battle_config_list_import">"インポート"</string>
     <string name="battle_config_list_import_failed">"%d 個の設定がインポートできませんでした"</string>
+    <string name="battle_config_list_new">"新しい設定"</string>
     <string name="battle_config_list_no_items">"未設定"</string>
     <string name="battle_config_materials_none">"カウントしない"</string>
     <string name="battle_config_notes_hint">"メモを追加"</string>
@@ -83,6 +80,7 @@
     <string name="clear">"クリア"</string>
     <string name="config_state_off">"オフ"</string>
     <string name="config_state_on">"オン"</string>
+    <string name="discord_summary">"質問やバグの報告はこちら"</string>
     <string name="dismiss">"閉じる"</string>
     <string name="donate">"Donate"</string>
     <string name="draw_overlay_disabled_message">"このアプリを他のアプリの上に重ねて表示できるようにしてください。コントロールボタンの表示に使用します。"</string>
@@ -101,10 +99,20 @@
     <string name="error_no_suitable_target_ce_found">"強化対象にできる概念礼装が見つかりませんでした"</string>
     <string name="error_no_virtual_display">"画面キャプチャを開始できませんでした。FGAを再起動し、画面キャプチャの権限をもう一度許可してください。"</string>
     <string name="error_screen_capture_stopped">"画面キャプチャが停止されました。システムや他のアプリが画面キャプチャを引き継いだ場合や、ディスプレイが変更された場合に発生します。FGAを再起動し、画面キャプチャの権限をもう一度許可してください。"</string>
+    <string name="error_shizuku_connection_lost">"FGAとShizukuサービスの接続が切れました。
+
+Shizukuアプリでサービスを再起動してから、もう一度お試しください。"</string>
+    <string name="error_shizuku_not_running">"Shizukuサービスが実行されていません。
+
+Shizukuアプリでサービスを開始してください。
+
+または、設定 → その他 で「Shizukuを使用」をオフにしてください。"</string>
     <string name="error_support_folder_is_empty">"[%1$s] フォルダ: '%2$s' が空です!"</string>
     <string name="failed_to_determine_card">"コマンドカードが認識できませんでした: %s"</string>
     <string name="fine_tune_menu_reset_to_defaults">"初期設定へ戻す"</string>
     <string name="first_clear_rewards">"QUEST CLEAR報酬入手！"</string>
+    <string name="help">"ヘルプ"</string>
+    <string name="home_scripts_title">"FGOで以下のいずれかの画面を開き、再生ボタンをタップしてください"</string>
     <string name="inventory_full">"所持数が限界を超えています"</string>
     <string name="lottery_currency_depleted">"箱開封アイテムがなくなりました"</string>
     <string name="mat_amnesty_bell">"赦免の小鐘"</string>
@@ -205,6 +213,7 @@
     <string name="mat_wine">"奇奇神酒"</string>
     <string name="mat_young_horn">"戦馬の幼角"</string>
     <string name="mats_farmed">"%d 個の素材を入手しました"</string>
+    <string name="nav_home">"ホーム"</string>
     <string name="navigate_back">"戻る"</string>
     <string name="no_embers_found">"画面上に「種火」が見つかりません。サーヴァント(経験値)のフィルタリングを確認してください。"</string>
     <string name="note">"注意:"</string>
@@ -214,8 +223,10 @@
     <string name="overlay_notification_text">"オーバーレイサービスの開始"</string>
     <string name="p_advanced">"その他"</string>
     <string name="p_app_language">"アプリ言語"</string>
+    <string name="p_app_language_summary">"FGA自体の画面だけが変わり、ゲームサーバーは変わりません"</string>
     <string name="p_auto_choose_target">"ターゲットの自動選択"</string>
     <string name="p_auto_start_service">"自動でサービス開始"</string>
+    <string name="p_auto_start_service_summary">"FGAを開いたときにサービスを開始します"</string>
     <string name="p_battery_optimization">"バッテリー使用の最適化"</string>
     <string name="p_battery_optimization_action">"バッテリー使用最適化が無効"</string>
     <string name="p_battery_optimization_description">"FGAはバッテリー使用最適化設定を「制限なし」にする必要があります。そうしないと、時間が経つとランダムに動作しなくなります。"</string>
@@ -232,7 +243,6 @@
     <string name="p_battle_config_raid_delay">"レイド用ターン待機時間"</string>
     <string name="p_battle_config_raid_delay_message">"レイド用に、ターン開始前の追加の待機時間を設定します。"</string>
     <string name="p_battle_config_server">"ゲームサーバー"</string>
-    <string name="p_battle_config_summary">"バトルの設定を管理する"</string>
     <string name="p_battle_config_support">"サポート"</string>
     <string name="p_battle_config_support_also_check_all">"Allもチェックする"</string>
     <string name="p_battle_config_support_bond_ce_effect_preference">"選択する絆礼装の効果"</string>
@@ -247,7 +257,6 @@
     <string name="p_battle_config_support_pref_servants">"選択するサーヴァント"</string>
     <string name="p_battle_config_support_require_both_normal_and_reward_match">"通常礼装＆報酬アップ(絆/FP/QP/EXP)礼装の両方に一致"</string>
     <string name="p_battle_config_support_selection_mode">"選択モード"</string>
-    <string name="p_boost_item">"ブーストアイテム"</string>
     <string name="p_check_for_updates">"アップデートを確認"</string>
     <string name="p_check_for_updates_summary">"Google Playで新しいバージョンが公開されたときにインストールを提案します"</string>
     <string name="p_fine_tune_click_delay_hint">"バトル終了時、フレンドポイント召喚、箱イベなど、連続してタップ/クリックする際の間隔です。"</string>
@@ -273,8 +282,6 @@
     <string name="p_fine_tune_wait_multiplier_hint">"すべての待機時間に掛ける倍率です。上げるとスクリプト全体が遅くなり、下げると速くなります。"</string>
     <string name="p_servant_priority">"サーヴァントの優先順位"</string>
     <string name="p_chain_priority">"チェインの優先順位"</string>
-    <string name="p_boost_item_disabled">"使用確認OFF"</string>
-    <string name="p_boost_item_skip">"使用しない"</string>
     <string name="p_brave_chains">"Brave Chains"</string>
     <string name="p_brave_chains_avoid">"使用しない"</string>
     <string name="p_chain_type_quick">"Quick"</string>
@@ -299,7 +306,9 @@
     <string name="p_debug_mode">"デバッグモード"</string>
     <string name="p_debug_mode_summary">"一致した箇所をハイライトします"</string>
     <string name="p_enable_withdraw">"全滅時に撤退"</string>
+    <string name="p_enable_withdraw_summary">"サーヴァントが全滅したら、停止せずに撤退して周回を続けます"</string>
     <string name="p_fine_tune">"微調整"</string>
+    <string name="p_fine_tune_summary">"タイミング、スワイプ、画像認識の設定"</string>
     <string name="p_fine_tune_click_delay">"マルチクリック間隔"</string>
     <string name="p_fine_tune_click_duration">"クリックの継続時間"</string>
     <string name="p_fine_tune_clicks">"クリック"</string>
@@ -332,12 +341,14 @@
     <string name="p_game_area_default">"デフォルト"</string>
     <string name="p_game_area_duo">"Surface Duo"</string>
     <string name="p_game_area_mode">"ゲームエリア設定"</string>
+    <string name="p_game_area_mode_summary">"画面内のFGOの位置。FGOが画面全体に表示されない場合のみ変更してください。"</string>
     <string name="p_game_server">"ゲームサーバー"</string>
+    <string name="p_game_server_summary">"プレイしているFGOのサーバー。「自動選択」は開いているFGOアプリから判断します。"</string>
     <string name="p_game_server_auto_detect">"自動選択"</string>
 
     <!-- Fuzzy -->
     <string name="p_hide_sq_in_resource">"AP回復アイテムに聖晶石を表示しない"</string>
-    <string name="p_hide_sq_in_resource_summary">"このオプションを有効にすると聖晶石が非表示になり、誤って聖晶石をクリックするのを防げます。"</string>
+    <string name="p_hide_sq_in_resource_summary">"バトル開始時のAP回復の選択肢から聖晶石を除外し、誤って選ばないようにします"</string>
     <string name="p_limit">"周回設定"</string>
     <string name="p_mats">"素材"</string>
     <string name="p_max_gold_ember_set_size">"次の個数以下の種火を選択する"</string>
@@ -349,7 +360,7 @@
     <string name="p_rearrange_cards_summary">"優先順位の高いカードを最後に出してボーナスを高める"</string>
     <string name="p_receive_embers">"種火を受け取る"</string>
     <string name="p_record_screen">"画面録画"</string>
-    <string name="p_record_screen_summary">"画面録画し 'record-YYYY-MM-DD-HH-mm-ss.mp4' を出力フォルダに保存します。"</string>
+    <string name="p_record_screen_summary">"スクリプトの実行中に画面を録画します。録画はFGAのフォルダに、開始した日時をファイル名にして保存されます。"</string>
     <string name="p_refill">"AP回復アイテム"</string>
 
     <!-- Fuzzy -->
@@ -360,15 +371,14 @@
     <string name="p_refill_type_sq">"聖晶石"</string>
     <string name="p_roll_limit">"召喚回数の上限"</string>
     <string name="p_root_screenshot">"Root権限でスクリーンショットを撮影する"</string>
-    <string name="p_root_screenshot_summary">"Nox (Android 7)などのエミュレータで使用します。有効にした後、一度停止させ、再度実行してください。"</string>
+    <string name="p_root_screenshot_summary">"画面キャプチャの代わりにRoot権限でスクリーンショットを撮影します。Nox (Android 7)などで有効です。変更後はサービスを一度停止して再度開始してください。"</string>
     <string name="p_runs">"回数"</string>
 
     <!-- Fuzzy -->
     <string name="p_screenshot_bond">"絆レベルアップのスクリーンショットを保存"</string>
-    <string name="p_screenshot_bond_summary">"レベルに関係なく絆レベルアップのスクリーンショットを 'bond' フォルダに保存します。
-注意: 別の結果画面を自動クリックすると、スクリーンショットが撮れず、絆レベルアップがスキップされる可能性があります。"</string>
+    <string name="p_screenshot_bond_summary">"サーヴァントの絆レベルが上がったときに、スクリーンショットを 'bond' フォルダに保存します。実験的機能のため、撮り逃すことがあります。"</string>
     <string name="p_screenshot_drops">"戦利品のスクリーンショットを保存"</string>
-    <string name="p_screenshot_drops_summary">"'drops' フォルダに保存します"</string>
+    <string name="p_screenshot_drops_summary">"バトルごとに戦利品のスクリーンショットを 'drops' フォルダに保存します"</string>
     <string name="p_screenshot_drops_unmodified">"未編集のスクリーンショットを保存"</string>
     <string name="p_screenshot_drops_unmodified_summary">"トリミングや拡縮されたスクリーンショットの代わりに、未編集でフルサイズのスクリーンショットを保存します"</string>
     <string name="p_script_mode_battle">"バトル"</string>
@@ -383,14 +393,15 @@
     <string name="p_shuffle_cards_when_no_np_matching">"宝具使用サーヴァントのカードがない場合"</string>
     <string name="p_shuffle_cards_when_none">"使用しない"</string>
     <string name="p_skip_servant_face_checks">"サーヴァント画像チェックをスキップ"</string>
-    <string name="p_skip_servant_face_checks_summary">"Brave chains、サーヴァント優先度、NP一致 カードシャッフルなどが機能しません"</string>
+    <string name="p_skip_servant_face_checks_summary">"バトル開始時に各サーヴァントの詳細を開いて、どのカードがどのサーヴァントのものかを確認する処理を省きます。速くなりますが、Brave Chain、サーヴァント優先度、NP一致カードシャッフルが機能しなくなります。"</string>
     <string name="p_spam_danger">"DANGER"</string>
     <string name="p_spam_none">"なし"</string>
     <string name="p_spam_spam">"リピート設定"</string>
     <string name="p_spam_summary">"DANGERモードはDANGERエネミー(サーヴァント&gt;DANGERエネミー)を自動選択します"</string>
     <string name="p_stop_on_ce_get">"概念礼装を入手したら停止"</string>
-    <string name="p_stop_on_ce_get_summary">"概念礼装を入手すると動作を停止(絆10到達時や初回クリア報酬時)"</string>
+    <string name="p_stop_on_ce_get_summary">"絆礼装やクエストの初回クリア報酬など、概念礼装を入手したら停止します。実験的機能です。"</string>
     <string name="p_stop_on_first_clear_rewards">"初回クリア報酬を入手したら停止"</string>
+    <string name="p_stop_on_first_clear_rewards_summary">"聖晶石や魔力プリズムなど、クエストの初回クリア報酬を入手したら停止します"</string>
     <string name="p_stop_on_out_of_command_spell">"令呪がなくなりました。"</string>
     <string name="p_storage">"ストレージ"</string>
     <string name="p_story_skip">"ストーリースキップ"</string>
@@ -411,10 +422,13 @@
     <string name="p_support_mode_manual">"手動"</string>
     <string name="p_support_mode_preferred">"優先"</string>
     <string name="p_thresholded_stage_counter">"ウェーブカウンターのしきい値を検出"</string>
+    <string name="p_thresholded_stage_counter_summary">"ウェーブカウンターを読み取る別の方法です。コマンドが間違ったウェーブで使われる場合に試してください。"</string>
 
     <!-- Fuzzy -->
     <string name="p_treat_support_like_own_servant">"サポートを自分のサーヴァントのように扱う"</string>
     <string name="p_treat_support_like_own_servant_summary">"サポートアイコンではなく、通常のフェイスカードチェックを行います。これにより、複数バフされたサポートサーヴァントの問題は解決しますが、パーティ内に同じサーヴァントが2体いる場合、カードの優先順位が崩れる可能性があります。"</string>
+    <string name="p_use_shizuku">"Shizukuを使用"</string>
+    <string name="p_use_shizuku_summary">"ユーザー補助や画面キャプチャを使わず、Shizukuサービスを通じてタップ、スワイプ、スクリーンショットを行います。変更後はサービスを一度停止して再度開始してください。"</string>
     <string name="p_wait_ap_regen_text">"AP回復を待つ"</string>
     <string name="p_welcome">"FGAへようこそ!"</string>
     <string name="p_welcome_description">"この画面では、最も重要なセットアップ手順を説明します。"</string>
@@ -434,9 +448,23 @@
     <string name="root_failed">"ルート権限の取得に失敗"</string>
     <string name="save">"保存"</string>
     <string name="screen_turned_off">"画面がオフになったため一時停止しました"</string>
+    <string name="script_battle_screen">"目的のクエストが右上にあるクエスト一覧、またはそのサポート選択画面"</string>
     <string name="script_exited">"動作終了しました"</string>
+    <string name="script_friend_point_summon">"フレンドポイント召喚"</string>
+    <string name="script_friend_point_summon_screen">"フレンドポイント召喚画面"</string>
+    <string name="script_gift_box_screen">"フィルターを種火に設定したプレゼントボックス"</string>
+    <string name="script_group_enhancement">"強化"</string>
+    <string name="script_group_lottery_events">"ボックスガチャイベント"</string>
+    <string name="script_group_quests">"クエスト"</string>
+    <string name="script_group_summon">"召喚"</string>
+    <string name="script_lottery_screen">"イベントのボックスガチャ画面"</string>
     <string name="script_msg_ap_ran_out">"APがなくなりました！"</string>
     <string name="script_paused">"一時停止されました"</string>
+    <string name="script_servant_enhancement_screen">"強化 → サーヴァント強化 または 霊基再臨"</string>
+    <string name="script_skill_enhancement">"スキル強化"</string>
+    <string name="script_skill_enhancement_screen">"強化 → スキル強化"</string>
+    <string name="script_support_image_maker_screen">"サポート選択画面またはフレンド一覧"</string>
+    <string name="scroll_down">"下にスクロール"</string>
     <string name="servant_enhancement">"サーヴァント強化"</string>
     <string name="servant_enhancement_aborted">"強化が中断されました"</string>
     <string name="servant_enhancement_max_level">"レベル上限に到達しました"</string>
@@ -478,6 +506,17 @@
     <string name="servant_name_u_olga_marie">"U-オルガマリー"</string>
     <string name="servant_name_waver">"諸葛孔明〔エルメロイⅡ世〕"</string>
     <string name="servert_enhancement_warning_notice">"この機能はおすすめ選択を使用して種火を選択します。"</string>
+    <string name="settings">"設定"</string>
+    <string name="setup_accessibility">"ユーザー補助サービス"</string>
+    <string name="setup_allow">"許可"</string>
+    <string name="setup_folder">"FGAのファイル用フォルダ"</string>
+    <string name="setup_overlay">"他のアプリの上に重ねて表示"</string>
+    <string name="setup_shizuku">"Shizukuサービス"</string>
+    <string name="setup_shizuku_not_running">"先にShizukuアプリで開始してください。"</string>
+    <string name="setup_title">"始める前に"</string>
+    <string name="setup_turn_on">"オンにする"</string>
+    <string name="shizuku_not_running">"Shizukuサービスが実行されていません。先にShizukuアプリで開始してください。"</string>
+    <string name="shizuku_permission_denied">"Shizukuの権限が拒否されました"</string>
     <string name="skill_maker_arts">"Arts"</string>
     <string name="skill_maker_atk_cards_before_np">"宝具前に選択するコマンドカード枚数"</string>
     <string name="skill_maker_atk_done">"保存"</string>
@@ -517,6 +556,8 @@
     <string name="skill_maker_confirm_exit_message">"本当に終了しますか？スキルコマンドの変更は保存されません。"</string>
     <string name="skill_maker_confirm_exit_title">"再確認"</string>
     <string name="skill_maker_dante_alighieri">"ダンテ・アリギエーリ"</string>
+    <string name="skill_maker_dante_alighieri_choice_1">"天国化(Arts強化)"</string>
+    <string name="skill_maker_dante_alighieri_choice_2">"地獄化(Buster強化)"</string>
     <string name="skill_maker_emiya">"エミヤ"</string>
     <string name="skill_maker_hakuno">"白野"</string>
     <string name="skill_maker_hakuno_choice_1">"天"</string>
@@ -626,6 +667,7 @@
     <string name="support_imgs_extracting">"サポート画像を抽出"</string>
     <string name="support_list_updated_in">"指定されたサーヴァントが見つかりませんでした。サポートリストを %s 秒後に更新します。"</string>
     <string name="support_menu_extract_default_support_images">"デフォルトのサポート画像を抽出"</string>
+    <string name="support_menu_extract_default_support_images_summary">"FGAに同梱されているサポート画像をもう一度フォルダにコピーします"</string>
     <string name="support_selection_manual">"サポート選択を手動に設定"</string>
     <string name="support_selection_preferred_not_set">"サポート選択に優先を使用する場合、サーヴァントか概念礼装を1つ以上選択してください。"</string>
     <string name="tapper_service_description">"このアクセシビリティサービスは、rootなしでクリックやスワイプを実行するために使用されます。 また、使用しているアプリのAPK名からFGOのバージョン（NA/JP/CN/TW/KR）を自動判別します。 万が一、不具合が発生した場合は、一度OFFにしてから再度ONにしてみてください。 それでもうまくいかない場合は、デバイスのアプリのバッテリー使用最適化設定を変更する必要があるかもしれません。"</string>
@@ -633,7 +675,8 @@
     <string name="times_ran_out_of">"%2$d 回中 %1$d 回実行"</string>
     <string name="times_rolled">"%d 回召喚しました"</string>
     <string name="times_withdrew">"%d 回撤退しました"</string>
-    <string name="troubleshoot">"Troubleshooting"</string>
+    <string name="troubleshoot">"トラブルシューティング"</string>
+    <string name="troubleshoot_summary">"よくある問題の解決方法"</string>
     <string name="turns_count">"ターン数: %d"</string>
 
     <!-- Fuzzy -->

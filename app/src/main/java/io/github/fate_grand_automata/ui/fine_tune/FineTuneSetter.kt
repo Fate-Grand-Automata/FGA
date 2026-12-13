@@ -1,8 +1,10 @@
 package io.github.fate_grand_automata.ui.fine_tune
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -53,7 +55,12 @@ fun FineTuneItem.FineTuneSetter() {
         )
     }
 
-    Column {
+    // Keeps the slider at the bottom of a card that is taller than its content
+    Column(
+        verticalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxHeight(),
+    ) {
         Row {
             ListItem(
                 supportingContent = { Text(defaultString) },

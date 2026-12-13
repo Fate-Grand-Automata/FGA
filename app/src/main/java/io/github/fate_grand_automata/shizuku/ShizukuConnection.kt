@@ -27,6 +27,18 @@ fun isShizukuReady(): Boolean =
     Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
 
 /**
+ * Why Shizuku can't be used right now, for the error shown to the user.
+ *
+ * A missing permission falls under [KnownException.Reason.ShizukuConnectionLost]: Start Service
+ * asks for it, and revoking it force-stops FGA.
+ */
+fun shizukuUnavailableReason() = if (Shizuku.pingBinder()) {
+    KnownException.Reason.ShizukuConnectionLost
+} else {
+    KnownException.Reason.ShizukuNotRunning
+}
+
+/**
  * Binds [ShizukuUserService] through Shizuku and hands out its binder.
  */
 @Singleton
@@ -97,7 +109,7 @@ class ShizukuConnection @Inject constructor(@ApplicationContext context: Context
         connected.value?.let { return it }
 
         if (!isShizukuReady()) {
-            throw KnownException(KnownException.Reason.ShizukuUnavailable)
+            throw KnownException(shizukuUnavailableReason())
         }
 
         connect()
@@ -106,7 +118,7 @@ class ShizukuConnection @Inject constructor(@ApplicationContext context: Context
             ?: run {
                 // Lets the next call bind again instead of waiting on this attempt forever
                 disconnect()
-                throw KnownException(KnownException.Reason.ShizukuUnavailable)
+                throw KnownException(shizukuUnavailableReason())
             }
     }
 
@@ -119,7 +131,7 @@ class ShizukuConnection @Inject constructor(@ApplicationContext context: Context
         block(service())
     } catch (e: RemoteException) {
         Timber.e(e, "Shizuku user service died")
-        throw KnownException(KnownException.Reason.ShizukuUnavailable)
+        throw KnownException(shizukuUnavailableReason())
     }
 
     @Synchronized

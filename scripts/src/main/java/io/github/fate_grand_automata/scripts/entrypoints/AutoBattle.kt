@@ -6,7 +6,6 @@ import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
-import io.github.fate_grand_automata.scripts.models.BoostItem
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.modules.Battle
@@ -128,18 +127,6 @@ class AutoBattle @Inject constructor(
     }
 
     override fun pausedStatus() = ExitException(ExitReason.Paused, makeExitState())
-
-    private fun useBoostItem() {
-        val boostItem = BoostItem.of(prefs.boostItemSelectionMode)
-        if (boostItem is BoostItem.Enabled) {
-            locations.locate(boostItem).click()
-
-            // in case you run out of items
-            if (boostItem !is BoostItem.Enabled.Skip) {
-                locations.locate(BoostItem.Enabled.Skip).click()
-            }
-        }
-    }
 
     class ExitState(
         val timesRan: Int,
@@ -378,21 +365,7 @@ class AutoBattle @Inject constructor(
         val continueButtonRegion = findRepeatButton()?.region
             ?: return
 
-        // If Boost items are usable, Continue button shifts to the right
-        val useBoost = if (continueButtonRegion.x > locations.scriptArea.center.x + 350) {
-            val boost = BoostItem.of(prefs.boostItemSelectionMode)
-
-            boost is BoostItem.Enabled && boost != BoostItem.Enabled.Skip
-        } else {
-            false
-        }
-
-        if (useBoost) {
-            locations.continueBoostClick.click()
-            useBoostItem()
-        } else {
-            continueButtonRegion.click()
-        }
+        continueButtonRegion.click()
 
         showRefillsAndRunsMessage()
 
@@ -480,8 +453,7 @@ class AutoBattle @Inject constructor(
     /**
      * Starts the quest after the support has already been selected. The following features are done optionally:
      * 1. The configured party is selected if it is set in the selected AutoSkill config
-     * 2. A boost item is selected if [IPreferences.boostItemSelectionMode] is set (needed in some events)
-     * 3. The story is skipped if [IPreferences.storySkip] is activated
+     * 2. The story is skipped if [IPreferences.storySkip] is activated
      */
     private fun startQuest() {
         partySelection.selectParty()
@@ -490,7 +462,6 @@ class AutoBattle @Inject constructor(
 
         2.seconds.wait()
 
-        useBoostItem()
         storySkipPossible = true
     }
 

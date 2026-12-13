@@ -1,26 +1,32 @@
-package io.github.fate_grand_automata.ui.more
+package io.github.fate_grand_automata.ui.settings
 
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.NoAccounts
-import androidx.compose.material.icons.filled.OfflineBolt
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.ListPreference
-import io.github.fate_grand_automata.ui.prefs.SingleSelectChipPreference
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
+import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
 
-fun LazyListScope.battleGroup(prefs: PrefsCore) {
+fun SettingsEntries.battleGroup(prefs: PrefsCore) {
     item {
         prefs.gameServerRaw.ListPreference(
             title = stringResource(R.string.p_game_server),
+            hint = stringResource(R.string.p_game_server_summary),
             icon = icon(Icons.Default.Public),
             entries =
             mapOf(PrefsCore.GAME_SERVER_AUTO_DETECT to stringResource(R.string.p_game_server_auto_detect))
@@ -43,6 +49,7 @@ fun LazyListScope.battleGroup(prefs: PrefsCore) {
     item {
         prefs.withdrawEnabled.SwitchPreference(
             title = stringResource(R.string.p_enable_withdraw),
+            summary = stringResource(R.string.p_enable_withdraw_summary),
             icon = icon(R.drawable.ic_exit_run),
         )
     }
@@ -58,30 +65,39 @@ fun LazyListScope.battleGroup(prefs: PrefsCore) {
     item {
         prefs.stopOnFirstClearRewards.SwitchPreference(
             title = stringResource(R.string.p_stop_on_first_clear_rewards),
+            summary = stringResource(R.string.p_stop_on_first_clear_rewards_summary),
             icon = icon(R.drawable.ic_gift),
         )
     }
 
-    item {
+    item(
+        // Only changes the drop screenshots, so it's indented below them and hidden while they're off
+        below = {
+            val screenshotDrops by prefs.screenshotDrops.remember()
+
+            AnimatedVisibility(screenshotDrops) {
+                prefs.screenshotDropsUnmodified.SwitchPreference(
+                    title = stringResource(R.string.p_screenshot_drops_unmodified),
+                    summary = stringResource(R.string.p_screenshot_drops_unmodified_summary),
+                    icon = icon(Icons.Default.CropFree),
+                    modifier = Modifier
+                        .padding(start = 40.dp),
+                )
+            }
+        },
+    ) {
         prefs.screenshotDrops.SwitchPreference(
             title = stringResource(R.string.p_screenshot_drops),
             summary = stringResource(R.string.p_screenshot_drops_summary),
-            icon = icon(R.drawable.ic_screenshot),
+            icon = icon(Icons.Default.Inventory2),
         )
     }
 
     item {
-        prefs.screenshotDropsUnmodified.SwitchPreference(
-            title = stringResource(R.string.p_screenshot_drops_unmodified),
-            summary = stringResource(R.string.p_screenshot_drops_unmodified_summary),
-            icon = icon(R.drawable.ic_screenshot),
-        )
-    }
-    item {
         prefs.screenshotBond.SwitchPreference(
             title = stringResource(R.string.p_screenshot_bond),
             summary = stringResource(R.string.p_screenshot_bond_summary),
-            icon = icon(R.drawable.ic_screenshot),
+            icon = icon(Icons.Default.FavoriteBorder),
         )
     }
 
@@ -90,14 +106,6 @@ fun LazyListScope.battleGroup(prefs: PrefsCore) {
             title = stringResource(R.string.p_hide_sq_in_resource),
             summary = stringResource(R.string.p_hide_sq_in_resource_summary),
             icon = icon(R.drawable.ic_apple),
-        )
-    }
-
-    item {
-        prefs.boostItemSelectionMode.SingleSelectChipPreference(
-            title = stringResource(R.string.p_boost_item),
-            icon = icon(Icons.Default.OfflineBolt),
-            entries = (-1..3).associateWith { it.boostItemString() },
         )
     }
 
@@ -116,11 +124,4 @@ fun LazyListScope.battleGroup(prefs: PrefsCore) {
             icon = icon(R.drawable.ic_biceps),
         )
     }
-}
-
-@Composable
-private fun Int.boostItemString() = when (this) {
-    -1 -> stringResource(R.string.p_boost_item_disabled)
-    0 -> stringResource(R.string.p_boost_item_skip)
-    else -> toString()
 }

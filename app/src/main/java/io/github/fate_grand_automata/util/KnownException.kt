@@ -25,7 +25,8 @@ class KnownException(val reason: Reason) : Exception("${reason::class.simpleName
         object NoVirtualDisplay : Reason(R.string.error_no_virtual_display)
         object NoScreenshotReceived : Reason(R.string.error_no_screenshot_received)
         object ScreenCaptureStopped : Reason(R.string.error_screen_capture_stopped)
-        object ShizukuUnavailable : Reason(R.string.error_shizuku_unavailable)
+        object ShizukuNotRunning : Reason(R.string.error_shizuku_not_running)
+        object ShizukuConnectionLost : Reason(R.string.error_shizuku_connection_lost)
 
         fun msg(context: Context): String = context.getString(resId, *args)
     }

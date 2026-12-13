@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_disable">"비활성화"</string>
-    <string name="accessibility_disabled">"비활성화됨"</string>
     <string name="accessibility_disabled_go_to_settings">"설정으로 가기"</string>
     <string name="accessibility_disabled_message">"FGA는 안드로이드의 접근성 기능을 사용하여 FGO 화면을 터치하여 사용자가 선택한 기능을 실행합니다.
 
 시스템 설정에서 접근성 서비스 사용을 활성화 하십시오. 이미 활성화 되어 있다면 비활성화 후 다시 활성화 하십시오."</string>
     <string name="accessibility_disabled_title">"접근성 비활성화"</string>
-    <string name="accessibility_enable_in_settings">"설정에서 활성화"</string>
-    <string name="accessibility_enabled">"활성화됨"</string>
-    <string name="accessibility_service">"접근성 서비스: "</string>
     <string name="avg_time_per_run">"반복 평균 시간: %s"</string>
     <string name="battle_config_cmd_invalid">"잘못된 스킬 커맨드: %1$s"</string>
     <string name="battle_config_cmd_not_set">"기록되지 않음 — 커맨드 에디터를 여세요"</string>
@@ -22,6 +17,7 @@
     <string name="battle_config_item_delete_confirm_title">"삭제 확인"</string>
     <string name="battle_config_item_export">"내보내기"</string>
     <string name="battle_config_item_export_failed">"내보내기 실패"</string>
+    <string name="battle_config_list_all">"전체"</string>
     <string name="battle_config_list_delete">"삭제"</string>
     <string name="battle_config_list_delete_confirm_message">"%d개의 설정들을 정말로 지우시겠습니까?"</string>
     <string name="battle_config_list_delete_confirm_title">"삭제 확인"</string>
@@ -29,6 +25,7 @@
     <string name="battle_config_list_export_failed">"%d개의 항목 내보내기 실패"</string>
     <string name="battle_config_list_import">"불러오기"</string>
     <string name="battle_config_list_import_failed">"%d개의 항목 불러오기 실패"</string>
+    <string name="battle_config_list_new">"새 설정"</string>
     <string name="battle_config_list_no_items">"오토 스킬 아이템 없음"</string>
     <string name="battle_config_materials_none">"세지 않음"</string>
     <string name="battle_config_notes_hint">"메모 추가"</string>
@@ -83,6 +80,7 @@
     <string name="clear">"초기화"</string>
     <string name="config_state_off">"꺼짐"</string>
     <string name="config_state_on">"켜짐"</string>
+    <string name="discord_summary">"도움을 요청하거나 버그를 제보하세요"</string>
     <string name="dismiss">"닫기"</string>
     <string name="donate">"기부"</string>
     <string name="draw_overlay_disabled_message">"다른 앱 위에 그리기를 허용해주세요. FGA의 시작 버튼 배치를 위해 사용됩니다."</string>
@@ -101,10 +99,20 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="error_no_suitable_target_ce_found">"적합한 대상 개념예장을 찾을 수 없습니다"</string>
     <string name="error_no_virtual_display">"화면 캡처를 설정할 수 없습니다. FGA를 다시 시작하고 화면 캡처 권한을 다시 허용해주세요."</string>
     <string name="error_screen_capture_stopped">"화면 캡처가 중지되었습니다. 시스템이나 다른 앱이 화면 캡처를 가져가거나 디스플레이가 변경되면 발생합니다. FGA를 다시 시작하고 화면 캡처 권한을 다시 허용해주세요."</string>
+    <string name="error_shizuku_connection_lost">"FGA와 Shizuku 서비스의 연결이 끊어졌습니다.
+
+Shizuku 앱에서 서비스를 다시 시작한 후 다시 시도하세요."</string>
+    <string name="error_shizuku_not_running">"Shizuku 서비스가 실행 중이 아닙니다.
+
+Shizuku 앱에서 서비스를 시작하세요.
+
+또는 설정 → 고급에서 'Shizuku 사용'을 끄세요."</string>
     <string name="error_support_folder_is_empty">"[%1$s] 폴더: '%2$s' 가 비어있습니다!"</string>
     <string name="failed_to_determine_card">"카드 유형 확인 실패: %s"</string>
     <string name="fine_tune_menu_reset_to_defaults">"기본값으로 리셋"</string>
     <string name="first_clear_rewards">"초회 클리어 보상!"</string>
+    <string name="help">"도움말"</string>
+    <string name="home_scripts_title">"FGO에서 다음 화면 중 하나를 연 다음 재생 버튼을 탭하세요"</string>
     <string name="inventory_full">"인벤토리 꽉 참"</string>
     <string name="lottery_currency_depleted">"룰렛 재화가 모두 소진됨"</string>
     <string name="mat_amnesty_bell">"사면의 작은 종"</string>
@@ -205,6 +213,7 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="mat_wine">"기기신주"</string>
     <string name="mat_young_horn">"전마의 유각"</string>
     <string name="mats_farmed">"재료 %d개 획득함"</string>
+    <string name="nav_home">"홈"</string>
     <string name="navigate_back">"뒤로"</string>
     <string name="no_embers_found">"화면에서 종화를 찾을 수 없습니다. 종화를 필터하지 않았는지 확인바랍니다."</string>
     <string name="note">"메모:"</string>
@@ -212,8 +221,10 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="overlay_notification_text">"오버레이 서비스가 실행중 입니다. 플레이 버튼을 누르면 필요에 따라 스크린샷을 활용합니다."</string>
     <string name="p_advanced">"고급"</string>
     <string name="p_app_language">"언어 선택"</string>
+    <string name="p_app_language_summary">"FGA 자체 화면만 바뀌며, 게임 서버는 바뀌지 않습니다"</string>
     <string name="p_auto_choose_target">"대상 자동 선택"</string>
     <string name="p_auto_start_service">"서비스 자동시작"</string>
+    <string name="p_auto_start_service_summary">"FGA를 열 때 서비스를 시작합니다"</string>
     <string name="p_battery_optimization">"배터리 최적화"</string>
     <string name="p_battery_optimization_action">"배터리 최적화 비활성화"</string>
     <string name="p_battery_optimization_description">"FGA를 구동하려면 배터리 설정의 제한을 풀어야합니다. 그러지 않으면 어느순간 갑자기 동작이 멈추게됩니다."</string>
@@ -230,7 +241,6 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_battle_config_raid_delay">"레이드 턴 지연"</string>
     <string name="p_battle_config_raid_delay_message">"레이드를 위해 추가적인 턴 지연이 추가됩니다."</string>
     <string name="p_battle_config_server">"서버"</string>
-    <string name="p_battle_config_summary">"오토 스킬 설정관리"</string>
     <string name="p_battle_config_support">"서포트"</string>
     <string name="p_battle_config_support_also_check_all">"전체 서포트슬롯도 확인"</string>
     <string name="p_battle_config_support_bond_ce_effect_preference">"인연예장 효과 선호"</string>
@@ -245,7 +255,6 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_battle_config_support_pref_servants">"서번트 선호"</string>
     <string name="p_battle_config_support_require_both_normal_and_reward_match">"일반 슬롯과 보너스 증가(인연/FP/QP/EXP) 슬롯 모두 일치"</string>
     <string name="p_battle_config_support_selection_mode">"선택 모드"</string>
-    <string name="p_boost_item">"부스트 아이템"</string>
     <string name="p_fine_tune_click_delay_hint">"전투 종료 시, 친구 포인트 가챠, 룰렛 스크립트처럼 반복해서 터치할 때 각 터치 사이의 딜레이입니다."</string>
     <string name="p_fine_tune_click_duration_hint">"모든 터치는 빠르게 누르고 떼는 동작입니다. 이 값은 누르고 떼는 사이의 시간 간격을 설정합니다."</string>
     <string name="p_fine_tune_default_value">"기본값: %1$s"</string>
@@ -269,8 +278,6 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_fine_tune_wait_multiplier_hint">"모든 대기 시간과 딜레이에 배율을 적용합니다. 높이면 스크립트 전체가 느려지고, 낮추면 빨라집니다."</string>
     <string name="p_servant_priority">"서번트 우선순위"</string>
     <string name="p_chain_priority">"체인 우선순위"</string>
-    <string name="p_boost_item_disabled">"비활성화"</string>
-    <string name="p_boost_item_skip">"스킵"</string>
     <string name="p_brave_chains">"브레이브 체인"</string>
     <string name="p_brave_chains_avoid">"자제"</string>
     <string name="p_chain_type_quick">"Quick"</string>
@@ -295,7 +302,9 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_debug_mode">"디버그 모드"</string>
     <string name="p_debug_mode_summary">"대조되고 있는 부분 표시하기"</string>
     <string name="p_enable_withdraw">"퇴각 활성화"</string>
+    <string name="p_enable_withdraw_summary">"서번트가 전멸하면 정지하지 않고 퇴각한 뒤 계속 파밍합니다"</string>
     <string name="p_fine_tune">"미세 조정"</string>
+    <string name="p_fine_tune_summary">"타이밍, 스와이프, 이미지 매칭 설정"</string>
     <string name="p_fine_tune_click_delay">"반복 터치 사이 딜레이 (ms)"</string>
     <string name="p_fine_tune_click_duration">"터치 지속 시간 (ms)"</string>
     <string name="p_fine_tune_clicks">"터치"</string>
@@ -328,10 +337,12 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_game_area_default">"기본값"</string>
     <string name="p_game_area_duo">"Surface Duo"</string>
     <string name="p_game_area_mode">"게임 영역 설정"</string>
+    <string name="p_game_area_mode_summary">"화면에서 FGO가 표시되는 위치입니다. FGO가 화면을 꽉 채우지 않을 때만 변경하세요."</string>
     <string name="p_game_server">"게임 서버"</string>
+    <string name="p_game_server_summary">"플레이하는 FGO 서버입니다. '자동 감지'는 열려 있는 FGO 앱을 기준으로 합니다."</string>
     <string name="p_game_server_auto_detect">"자동 감지"</string>
     <string name="p_hide_sq_in_resource">"AP 회복수단에서 성정석 제외"</string>
-    <string name="p_hide_sq_in_resource_summary">"이 설정을 활성화하면 실수로 성정석을 터치하여 AP 회복에 사용하지 않도록 성정석을 회복수단에서 제외합니다."</string>
+    <string name="p_hide_sq_in_resource_summary">"전투를 시작할 때 AP 회복 선택지에서 성정석을 제외하여 실수로 선택하지 않도록 합니다"</string>
     <string name="p_limit">"제한"</string>
     <string name="p_mats">"재료"</string>
     <string name="p_max_gold_ember_set_size">"4성 경험치 카드 개수"</string>
@@ -343,7 +354,7 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_rearrange_cards_summary">"우선순위가 높은 카드를 마지막에 내서 보너스를 키움"</string>
     <string name="p_receive_embers">"종화 자동 수령"</string>
     <string name="p_record_screen">"화면 녹화"</string>
-    <string name="p_record_screen_summary">"'record-YYYY-MM-DD-HH-mm-ss.mp4'라는 파일이 지정된 폴더에 저장됩니다."</string>
+    <string name="p_record_screen_summary">"스크립트 실행 중 화면을 녹화합니다. 녹화 파일은 FGA 폴더에 녹화를 시작한 날짜와 시간을 이름으로 하여 저장됩니다."</string>
     <string name="p_refill">"AP 회복"</string>
     <string name="p_refill_type_bronze">"청동"</string>
     <string name="p_refill_type_copper">"동"</string>
@@ -352,12 +363,12 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_refill_type_sq">"성정석"</string>
     <string name="p_roll_limit">"뽑기 횟수 제한"</string>
     <string name="p_root_screenshot">"루트 권한으로 스크린샷 하기"</string>
-    <string name="p_root_screenshot_summary">"녹스(안드로이드 7)에서 유용. 해당 부분 활성화 후 서비스 ON."</string>
+    <string name="p_root_screenshot_summary">"화면 캡처 대신 루트 권한으로 스크린샷을 찍습니다. 녹스(안드로이드 7)에서 유용합니다. 변경 후 서비스를 껐다 켜세요."</string>
     <string name="p_runs">"반복"</string>
     <string name="p_screenshot_bond">"인연 스크린샷"</string>
-    <string name="p_screenshot_bond_summary">"실험적 기능으로, 인연 레벨 상승시 'bond' 폴더에 스크린샷을 저장합니다.\n참고: 다른 결과 화면의 자동클릭으로 인해 인연 레벨 상승을 스킵하여 스크린샷을 찍지 못 할 수 있습니다."</string>
+    <string name="p_screenshot_bond_summary">"서번트의 인연 레벨이 오르면 'bond' 폴더에 스크린샷을 저장합니다. 실험적 기능이며, 일부를 놓칠 수 있습니다."</string>
     <string name="p_screenshot_drops">"드롭 아이템 스크린샷"</string>
-    <string name="p_screenshot_drops_summary">"'drops' 폴더에 저장되었습니다"</string>
+    <string name="p_screenshot_drops_summary">"매 전투 후 드롭 아이템의 스크린샷을 'drops' 폴더에 저장합니다"</string>
     <string name="p_screenshot_drops_unmodified">"스크린샷을 수정하지 않고 저장"</string>
     <string name="p_screenshot_drops_unmodified_summary">"스크린샷을 저장할때 배율조정과 잘라내기가 적용되지 않은 전체화면 스크린샷을 사용"</string>
     <string name="p_script_mode_battle">"배틀"</string>
@@ -372,14 +383,15 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_shuffle_cards_when_no_np_matching">"보구와 맞는 카드 없음"</string>
     <string name="p_shuffle_cards_when_none">"없음"</string>
     <string name="p_skip_servant_face_checks">"서번트 카드 아이콘 확인 생략"</string>
-    <string name="p_skip_servant_face_checks_summary">"활성화시 브레이브 체인, 서번트 우선순위, 보구에 맞는 카드 셔플 등의 기능을 사용할 수 없습니다."</string>
+    <string name="p_skip_servant_face_checks_summary">"전투 시작 시 각 서번트의 상세 정보를 열어 어떤 카드가 누구의 것인지 확인하지 않습니다. 더 빠르지만 브레이브 체인, 서번트 우선순위, 보구에 맞는 카드 셔플을 사용할 수 없습니다."</string>
     <string name="p_spam_danger">"위협적인 적에게"</string>
     <string name="p_spam_none">"사용 안 함"</string>
     <string name="p_spam_spam">"스팸 모드"</string>
     <string name="p_spam_summary">"위험 모드는 자동 표적 활성화가 필요합니다"</string>
     <string name="p_stop_on_ce_get">"예장 획득시 정지"</string>
-    <string name="p_stop_on_ce_get_summary">"첫번째 퀘스트 클리어 보상과 인연예장(실험적 기능)"</string>
+    <string name="p_stop_on_ce_get_summary">"인연 예장이나 퀘스트 첫 클리어 보상 등 예장을 획득하면 정지합니다. 실험적 기능입니다."</string>
     <string name="p_stop_on_first_clear_rewards">"초회 클리어 보상 수령시 정지"</string>
+    <string name="p_stop_on_first_clear_rewards_summary">"성정석이나 마나 프리즘 등 퀘스트 첫 클리어 보상을 받으면 정지합니다"</string>
     <string name="p_stop_on_out_of_command_spell">"영주를 모두 소진했습니다."</string>
     <string name="p_storage">"저장소"</string>
     <string name="p_story_skip">"스토리 건너뛰기"</string>
@@ -400,8 +412,11 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_support_mode_manual">"수동"</string>
     <string name="p_support_mode_preferred">"선호"</string>
     <string name="p_thresholded_stage_counter">"스테이지 카운터 감지에 유사도 계산 사용"</string>
+    <string name="p_thresholded_stage_counter_summary">"웨이브 카운터를 읽는 다른 방법입니다. 명령이 잘못된 웨이브에서 사용될 때 시도해 보세요."</string>
     <string name="p_treat_support_like_own_servant">"서포트를 자신의 서번트처럼 취급합니다"</string>
     <string name="p_treat_support_like_own_servant_summary">"페이스 카드에서 서포트 아이콘을 찾는 대신 일반적인 페이스 카드 검사를 수행합니다. 이렇게 하면 슈퍼 버프 서포트 서번트에 대한 문제가 해결되지만 파티에 같은 서번트가 2명 있는 경우 카드 우선순위 기능이 깨집니다."</string>
+    <string name="p_use_shizuku">"Shizuku 사용"</string>
+    <string name="p_use_shizuku_summary">"접근성이나 화면 캡처 없이 Shizuku 서비스를 통해 탭, 스와이프, 스크린샷을 수행합니다. 변경 후 서비스를 껐다 켜세요."</string>
     <string name="p_wait_ap_regen_text">"AP 회복 기다리기"</string>
     <string name="p_welcome">"FGA에 오신걸 환영합니다!"</string>
     <string name="p_welcome_description">"FGA 사용에 필요한 설정법을 안내드리겠습니다."</string>
@@ -419,9 +434,23 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="root_failed">"루트 권한을 얻는데 실패했습니다."</string>
     <string name="save">"저장"</string>
     <string name="screen_turned_off">"화면 꺼짐으로인해 스크립트 중지됨"</string>
+    <string name="script_battle_screen">"원하는 퀘스트가 오른쪽 위에 있는 퀘스트 목록 또는 해당 퀘스트의 서포트 선택 화면"</string>
     <string name="script_exited">"스크립트 종료됨"</string>
+    <string name="script_friend_point_summon">"친구 포인트 소환"</string>
+    <string name="script_friend_point_summon_screen">"친구 포인트 소환 화면"</string>
+    <string name="script_gift_box_screen">"필터를 종화로 설정한 선물함"</string>
+    <string name="script_group_enhancement">"강화"</string>
+    <string name="script_group_lottery_events">"룰렛 이벤트"</string>
+    <string name="script_group_quests">"퀘스트"</string>
+    <string name="script_group_summon">"소환"</string>
+    <string name="script_lottery_screen">"이벤트 룰렛 화면"</string>
     <string name="script_msg_ap_ran_out">"AP를 모두 소비하였습니다!"</string>
     <string name="script_paused">"스크립트 일시정지됨"</string>
+    <string name="script_servant_enhancement_screen">"강화 → 서번트 강화 또는 영기재림"</string>
+    <string name="script_skill_enhancement">"스킬 강화"</string>
+    <string name="script_skill_enhancement_screen">"강화 → 스킬 강화"</string>
+    <string name="script_support_image_maker_screen">"서포트 선택 화면 또는 친구 목록"</string>
+    <string name="scroll_down">"아래로 스크롤"</string>
     <string name="servant_enhancement">"서번트 강화"</string>
     <string name="servant_enhancement_aborted">"강화가 중단되었습니다"</string>
     <string name="servant_enhancement_max_level">"최대 레벨 달성"</string>
@@ -458,6 +487,17 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="servant_name_tamamo">"타마모노마에"</string>
     <string name="servant_name_waver">"제갈공명 [엘멜로이 2세]"</string>
     <string name="servert_enhancement_warning_notice">"이 스크립트는 자동 선택 기능을 사용하여 종화를 선택합니다."</string>
+    <string name="settings">"설정"</string>
+    <string name="setup_accessibility">"접근성 서비스"</string>
+    <string name="setup_allow">"허용"</string>
+    <string name="setup_folder">"FGA 파일용 폴더"</string>
+    <string name="setup_overlay">"다른 앱 위에 표시"</string>
+    <string name="setup_shizuku">"Shizuku 서비스"</string>
+    <string name="setup_shizuku_not_running">"먼저 Shizuku 앱에서 시작하세요."</string>
+    <string name="setup_title">"시작하기 전에"</string>
+    <string name="setup_turn_on">"켜기"</string>
+    <string name="shizuku_not_running">"Shizuku 서비스가 실행 중이 아닙니다. 먼저 Shizuku 앱에서 시작하세요."</string>
+    <string name="shizuku_permission_denied">"Shizuku 권한이 거부되었습니다"</string>
     <string name="skill_maker_arts">"Arts"</string>
     <string name="skill_maker_atk_cards_before_np">"보구 전 공격카드"</string>
     <string name="skill_maker_atk_done">"완료"</string>
@@ -601,6 +641,7 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="support_imgs_extracting">"서포트 이미지 추출"</string>
     <string name="support_list_updated_in">"서포트 리스트가 %s 안에 갱신됩니다"</string>
     <string name="support_menu_extract_default_support_images">"기본 서포트 이미지 추출"</string>
+    <string name="support_menu_extract_default_support_images_summary">"FGA에 포함된 서포트 이미지를 폴더에 다시 복사합니다"</string>
     <string name="support_selection_manual">"서포트 선택 수동으로 전환함"</string>
     <string name="support_selection_preferred_not_set">"'선호' 서포트 선택 모드를 사용할 경우, 최소 하나의 서번트 또는 개념예장을 지정해주십시오."</string>
     <string name="tapper_service_description">"이 접근성 서비스는 루트 권한 없이 터치와 스와이프를 실행하기 위해 사용됩니다. 또한 실행중인 앱의 APK명을 확인하여 FGO의 버전(NA/JP/CN/TW/KR)을 자동으로 확인합니다. 서비스가 제대로 실행되고 있지 않으면 서비스를 끄고 다시 켜보시길 바랍니다. 그럼에도 불구하고 제대로 실행되지 않는다면, 해당 어플리케이션의 배터리 사용량 최적화 설정을 조정해야 할 수도 있습니다."</string>
@@ -609,6 +650,7 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="times_rolled">"%d번 돌림"</string>
     <string name="times_withdrew">"%d번 철수함"</string>
     <string name="troubleshoot">"문제 해결"</string>
+    <string name="troubleshoot_summary">"자주 발생하는 문제의 해결 방법"</string>
     <string name="turns_count">"턴: %d"</string>
 
     <!-- Fuzzy -->
