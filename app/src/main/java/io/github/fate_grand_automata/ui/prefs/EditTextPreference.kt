@@ -69,12 +69,13 @@ fun PreferenceTextEditor(
     val focusRequester = remember { FocusRequester() }
     var hadFocus by remember { mutableStateOf(false) }
 
-    // The field also loses focus when it closes, which mustn't save again or undo a cancel
+    // A single-line field also loses focus when it closes, which mustn't save again or undo a cancel
     var finished by remember { mutableStateOf(false) }
 
     fun submit() {
         if (valid && !finished) {
-            finished = true
+            // A multi-line field stays open when onSubmit rejects the text, so it can be submitted again
+            finished = singleLine
             onSubmit(textFieldValue.text)
         }
     }

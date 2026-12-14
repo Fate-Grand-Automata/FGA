@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,10 +52,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,6 +94,7 @@ import io.github.fate_grand_automata.ui.dialog.FgaDialog
 import io.github.fate_grand_automata.ui.floatingButtonClearance
 import io.github.fate_grand_automata.ui.gridColumns
 import io.github.fate_grand_automata.ui.icon
+import io.github.fate_grand_automata.ui.main.TopLevelDestination
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.ui.tabActionClearance
 import io.github.fate_grand_automata.util.simpleStringRes
@@ -147,10 +152,10 @@ fun BattleConfigListScreen(
 
     /* Nothing until the configs are loaded: before that, there is only the "All" page, and the pager
      * would replace a server page restored after rotation with it. */
-    val configs = vm.battleConfigItems.collectAsState(null).value ?: return
+    val items = vm.battleConfigItems.collectAsState(null).value ?: return
 
     BattleConfigListContent(
-        configs = configs,
+        items = items,
         openConfig = openConfig,
         selectionMode = selectionMode,
         selectedConfigs = selectedConfigs,
@@ -198,14 +203,14 @@ private sealed class BattleConfigListAction {
 
 @Composable
 private fun BattleConfigListContent(
-    configs: List<BattleConfigCore>,
+    items: List<BattleConfigListViewModel.Item>,
     openConfig: String?,
     selectionMode: Boolean,
     selectedConfigs: Set<String>,
     action: (BattleConfigListAction) -> Unit,
 ) {
-    // Reading a config's server parses its preference, so each config is read once here
-    val configsByServer = configs.groupBy { it.server.get().asGameServer() }
+    val configs = items.map { it.config }
+    val configsByServer = items.groupBy({ it.server }, { it.config })
     val servers = configsByServer.keys.filterNotNull()
 
     // One page per server filter; the null page shows every config
@@ -227,10 +232,13 @@ private fun BattleConfigListContent(
         pagerState.scrollToPage(filterPage)
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize(),
     ) {
+        // The list is narrow beside an open config on wide screens
+        val compactSelectionActions = maxWidth < 400.dp
+
         Column(
             modifier = Modifier
                 .fillMaxSize(),
@@ -288,6 +296,7 @@ private fun BattleConfigListContent(
         }
 
         TabActionButton(
+            tab = TopLevelDestination.BattleConfigs,
             action = TabAction(
                 label = stringResource(R.string.battle_config_list_new),
                 icon = icon(Icons.Default.Add),
@@ -307,7 +316,7 @@ private fun BattleConfigListContent(
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
         ) {
-            SelectionActions(action)
+            SelectionActions(action, iconsOnly = compactSelectionActions)
         }
     }
 }
@@ -377,9 +386,13 @@ private fun ListMenu(action: (BattleConfigListAction) -> Unit) {
     }
 }
 
-/** Ending the selection, and Export and Delete for the configs chosen with a long press. */
+/**
+ * Ending the selection, and Export and Delete for the configs chosen with a long press.
+ *
+ * @param iconsOnly shows Export and Delete as icons, for where their labels don't fit
+ */
 @Composable
-private fun SelectionActions(action: (BattleConfigListAction) -> Unit) {
+private fun SelectionActions(action: (BattleConfigListAction) -> Unit, iconsOnly: Boolean) {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -393,6 +406,30 @@ private fun SelectionActions(action: (BattleConfigListAction) -> Unit) {
         ) {
             IconButton(onClick = { action(BattleConfigListAction.EndSelection) }) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(android.R.string.cancel))
+            }
+
+            if (iconsOnly) {
+                FilledTonalIconButton(onClick = { action(BattleConfigListAction.Export) }) {
+                    Icon(
+                        Icons.Default.FileDownload,
+                        contentDescription = stringResource(R.string.battle_config_item_export),
+                    )
+                }
+
+                FilledIconButton(
+                    onClick = { action(BattleConfigListAction.Delete) },
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.battle_config_list_delete),
+                    )
+                }
+
+                return@Row
             }
 
             FilledTonalButton(onClick = { action(BattleConfigListAction.Export) }) {
@@ -444,8 +481,8 @@ private fun ConfigGrid(
         val rows = configs.chunked(columns)
         val listState = rememberLazyListState()
 
-        // The open config can be out of view, such as a new one sorted above the visible part
-        LaunchedEffect(openConfig, configs.size) {
+        // The open config can be out of view, such as a new one or a renamed one sorted elsewhere
+        LaunchedEffect(openConfig, configs) {
             val row = rows.indexOfFirst { row -> row.any { it.id == openConfig } }
 
             if (row >= 0 && !listState.isFullyVisible(row)) {

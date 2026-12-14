@@ -80,8 +80,8 @@ fun MainNavigationBar(selected: TopLevelDestination, onSelect: (TopLevelDestinat
 /**
  * The navigation rail for wide screens, shown beside the content.
  *
- * @param tabActions holds the selected tab's main button, such as Start Service, shown at the
- * bottom where the thumb reaches it
+ * @param tabActions holds the tabs' main buttons; the selected tab's, such as Start Service, is
+ * shown at the bottom where the thumb reaches it
  */
 @Composable
 fun MainNavigationRail(
@@ -127,7 +127,7 @@ fun MainNavigationRail(
                         .padding(vertical = 16.dp)
                         .size(56.dp),
                 ) {
-                    tabActions.action?.let { TabActionFab(it) }
+                    tabActions.actionOf(selected)?.let { TabActionFab(it) }
                 }
             }
         }

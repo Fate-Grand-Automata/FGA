@@ -22,7 +22,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -31,8 +30,6 @@ import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.GameAreaMode
 import io.github.fate_grand_automata.prefs.core.Pref
-import io.github.fate_grand_automata.prefs.core.PrefsCore
-import io.github.fate_grand_automata.root.SuperUser
 import io.github.fate_grand_automata.shizuku.SHIZUKU_PERMISSION_REQUEST_CODE
 import io.github.fate_grand_automata.ui.Stepper
 import io.github.fate_grand_automata.ui.icon
@@ -42,12 +39,11 @@ import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
-fun SettingsEntries.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
+fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Unit) {
+    val prefs = vm.prefsCore
+
     item {
         remember { LanguagePref() }.ListPreference(
             title = stringResource(R.string.p_app_language),
@@ -98,7 +94,7 @@ fun SettingsEntries.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
     }
 
     item {
-        RootForScreenshots(prefs.useRootForScreenshots)
+        RootForScreenshots(vm)
     }
 
     item {
@@ -181,49 +177,27 @@ private fun Pref<Int>.customOffset(text: String) {
     }
 }
 
-private fun hasRootAccess() = try {
-    SuperUser().close()
-    true
-} catch (e: Exception) {
-    false
-}
-
 @Composable
-private fun RootForScreenshots(pref: Pref<Boolean>) {
-    var state by pref.remember()
-    var enabled by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+private fun RootForScreenshots(vm: SettingsViewModel) {
+    var state by vm.prefsCore.useRootForScreenshots.remember()
+    val askingForRoot by vm.askingForRoot
+    var rootDenied by vm.rootDenied
 
     val action: (Boolean) -> Unit = { enable ->
-        error = false
-
-        if (!enable) {
-            state = false
+        if (enable) {
+            vm.enableRootScreenshots()
         } else {
-            // Asking for root waits until the user answers the root manager's prompt
-            enabled = false
-
-            scope.launch {
-                try {
-                    if (withContext(Dispatchers.IO) { hasRootAccess() }) {
-                        state = true
-                    } else {
-                        error = true
-                    }
-                } finally {
-                    enabled = true
-                }
-            }
+            rootDenied = false
+            state = false
         }
     }
 
     PermissionSwitch(
         title = stringResource(R.string.p_root_screenshot),
-        summary = stringResource(if (error) R.string.root_failed else R.string.p_root_screenshot_summary),
+        summary = stringResource(if (rootDenied) R.string.root_failed else R.string.p_root_screenshot_summary),
         checked = state,
         onCheckedChange = action,
-        enabled = enabled,
+        enabled = !askingForRoot,
     )
 }
 

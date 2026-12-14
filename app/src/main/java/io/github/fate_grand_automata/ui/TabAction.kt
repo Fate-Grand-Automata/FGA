@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.fate_grand_automata.ui.main.TopLevelDestination
 
 /** A tab's main button, such as Start Service or New config. */
 data class TabAction(
@@ -35,24 +36,27 @@ data class TabAction(
  * screens instead of the tab floating it over its content.
  */
 class TabActionSlot {
-    // While switching tabs both are composed; the one that registered last is the new tab
-    private val registered = mutableStateListOf<Pair<Any, TabAction>>()
+    // While switching tabs both are composed, so the outgoing tab's button stays registered until it's gone
+    private val registered = mutableStateListOf<Registration>()
 
-    val action: TabAction?
-        get() = registered.lastOrNull()?.second
+    private class Registration(val owner: Any, val tab: TopLevelDestination, val action: TabAction)
 
-    fun register(owner: Any, action: TabAction) {
-        val index = registered.indexOfFirst { it.first === owner }
+    /** The main button of [tab], or null if it has none. */
+    fun actionOf(tab: TopLevelDestination): TabAction? = registered.lastOrNull { it.tab == tab }?.action
+
+    fun register(owner: Any, tab: TopLevelDestination, action: TabAction) {
+        val registration = Registration(owner, tab, action)
+        val index = registered.indexOfFirst { it.owner === owner }
 
         if (index >= 0) {
-            registered[index] = owner to action
+            registered[index] = registration
         } else {
-            registered += owner to action
+            registered += registration
         }
     }
 
     fun unregister(owner: Any) {
-        registered.removeAll { it.first === owner }
+        registered.removeAll { it.owner === owner }
     }
 }
 
@@ -74,17 +78,23 @@ val tabActionClearance: Dp
  * Shows [action] in the navigation rail on wide screens, or floating at the bottom end of the
  * surrounding box otherwise.
  *
+ * @param tab the tab showing this button, which the rail shows it for
  * @param extended shows the label beside the icon while floating, instead of just the icon
  * @param floatingVisible hides the floating button, such as while selecting items; the rail keeps it
  */
 @Composable
-fun BoxScope.TabActionButton(action: TabAction, extended: Boolean = false, floatingVisible: Boolean = true) {
+fun BoxScope.TabActionButton(
+    tab: TopLevelDestination,
+    action: TabAction,
+    extended: Boolean = false,
+    floatingVisible: Boolean = true,
+) {
     val slot = LocalTabActionSlot.current
 
     if (slot != null) {
         val owner = remember { Any() }
 
-        SideEffect { slot.register(owner, action) }
+        SideEffect { slot.register(owner, tab, action) }
 
         DisposableEffect(slot) {
             onDispose { slot.unregister(owner) }

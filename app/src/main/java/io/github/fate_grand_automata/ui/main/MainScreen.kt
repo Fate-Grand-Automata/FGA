@@ -456,6 +456,7 @@ private fun BoxScope.OverlayServiceToggleButton(serviceStarted: Boolean, toggleS
         }
 
     TabActionButton(
+        tab = TopLevelDestination.Home,
         action = TabAction(
             label = stringResource(if (serviceStarted) R.string.stop_service else R.string.start_service),
             // Not a play icon, since the overlay's play button starts the scripts

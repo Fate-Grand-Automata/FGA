@@ -9,9 +9,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
+import io.github.fate_grand_automata.root.SuperUser
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.fate_grand_automata.util.SupportImageExtractor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -40,6 +43,35 @@ class SettingsViewModel @Inject constructor(val storageProvider: StorageProvider
         }
 
         extractSummary.value = msg
+    }
+
+    /** Whether FGA is asking for root, which waits until the user answers the root manager's prompt. */
+    val askingForRoot = mutableStateOf(false)
+    val rootDenied = mutableStateOf(false)
+
+    /** Turns on root screenshots once root access is granted. */
+    fun enableRootScreenshots() {
+        rootDenied.value = false
+        askingForRoot.value = true
+
+        viewModelScope.launch {
+            try {
+                if (withContext(Dispatchers.IO) { hasRootAccess() }) {
+                    prefsCore.useRootForScreenshots.set(true)
+                } else {
+                    rootDenied.value = true
+                }
+            } finally {
+                askingForRoot.value = false
+            }
+        }
+    }
+
+    private fun hasRootAccess() = try {
+        SuperUser().close()
+        true
+    } catch (e: Exception) {
+        false
     }
 
     fun pickedDirectory(uri: Uri?) {

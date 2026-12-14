@@ -45,7 +45,7 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(), navigateToFineTune: () -
                     when (it) {
                         SettingsTab.Battle -> battleGroup(vm.prefsCore)
                         SettingsTab.Storage -> storageGroup(vm, onPickDirectory = { pickDirectory.launch(Uri.EMPTY) })
-                        SettingsTab.Advanced -> advancedGroup(vm.prefsCore, goToFineTune = navigateToFineTune)
+                        SettingsTab.Advanced -> advancedGroup(vm, goToFineTune = navigateToFineTune)
                     }
                 }
                 .entries
