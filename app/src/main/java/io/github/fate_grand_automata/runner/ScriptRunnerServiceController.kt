@@ -24,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -165,13 +166,17 @@ class ScriptRunnerServiceController @Inject constructor(
      * settings it is any app, for FGO versions that FGA doesn't recognize.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun watchForegroundApp(): Flow<Boolean> = prefsCore.gameServerRaw.asFlow().flatMapLatest { server ->
-        when {
-            server != PrefsCore.GAME_SERVER_AUTO_DETECT -> flowOf(true)
-            prefsCore.useShizuku.get() -> pollShizukuForFgo()
-            else -> TapperService.fgoInForeground
+    private fun watchForegroundApp(): Flow<Boolean> = combine(
+        prefsCore.gameServerRaw.asFlow(),
+        prefsCore.useShizuku.asFlow(),
+    ) { server, useShizuku -> server to useShizuku }
+        .flatMapLatest { (server, useShizuku) ->
+            when {
+                server != PrefsCore.GAME_SERVER_AUTO_DETECT -> flowOf(true)
+                useShizuku -> pollShizukuForFgo()
+                else -> TapperService.fgoInForeground
+            }
         }
-    }
 
     /**
      * Asks Shizuku for the foreground app every second. When Shizuku can't tell, the play button
