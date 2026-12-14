@@ -10,12 +10,14 @@ see the sync below. The `MissingTranslation` lint errors are the expected steady
 ## The POEditor sync
 
 **Repo to POEditor (automatic).** When a push to `master` changes a `values-*/localized.xml`,
-`.github/workflows/upload-translations.yml` uploads each `<string>` whose translation differs
-from POEditor's, marked as fuzzy so translators review it there. That includes strings that
-were edited on POEditor and not exported yet: the upload replaces those edits, so export them
-before merging a change to a translated file. It skips `<string-array>` entries and strings that
-aren't POEditor terms yet, so change those on POEditor instead. The workflow also resets the
-**`translations`** branch to `master`.
+`.github/workflows/upload-translations.yml` resets the **`translations`** branch to `master` and
+uploads each `<string>` whose translation differs from POEditor's, marked as fuzzy so translators
+review it there. It skips `<string-array>` entries and strings that aren't POEditor terms yet, so
+change those on POEditor instead.
+
+The upload also replaces POEditor edits that aren't on `master` yet, and the reset drops an
+export still waiting on `translations`. So before merging a change to a translated file, export
+the POEditor edits and merge that export into `master`.
 
 **New source strings (automatic).** POEditor imports new and changed English strings from the
 repo by itself.
@@ -25,8 +27,9 @@ translations on the POEditor website. It lands on the `translations` branch, nev
 directly.
 
 1. Make sure `translations` matches `master` first, so the export cannot revert unrelated
-   changes: `git push --force origin master:translations`. Running the upload workflow would
-   reset it too, but would also replace the POEditor edits the export is meant to bring in.
+   changes: `git fetch origin && git push --force origin origin/master:translations`. Running
+   the upload workflow would reset it too, but would also replace the POEditor edits the export
+   is meant to bring in.
 2. Trigger the export on the POEditor website.
 3. **Review every export for lost translations before merging** — the export is lossy in
    practice. Pay particular attention to `<string-array>` entries, which are the most
