@@ -132,7 +132,7 @@ class AutoGiftBox @Inject constructor(
     // Return number of selected gold cards
     private fun pickGifts(checkRegion: Region): IterationResult {
         var clickCount = 0
-        
+
         var selectedGoldCards = 0
         var selectedCards = 0
 
