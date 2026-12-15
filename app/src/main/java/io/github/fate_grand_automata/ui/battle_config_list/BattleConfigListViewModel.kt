@@ -26,26 +26,14 @@ import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
-class BattleConfigListViewModel @Inject constructor(
-    prefsCore: PrefsCore,
-    val prefs: IPreferences
-) : ViewModel() {
+class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val prefs: IPreferences) : ViewModel() {
     val battleConfigItems = prefsCore
         .battleConfigList
         .asFlow()
         .map { list ->
             list
                 .map { key -> prefsCore.forBattleConfig(key) }
-                .sortedWith(
-                    compareBy<BattleConfigCore, Int?>((nullsFirst())) {
-                        // sort by null, NA, JP, CN, TW, KR
-                        it.server.get().asGameServer()?.let { server ->
-                            GameServers.values.indexOf(server)
-                        }
-                    }.thenBy(String.CASE_INSENSITIVE_ORDER) {
-                        it.name.get()
-                    }
-                )
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name.get() })
         }
 
     private val _selectedConfigs = MutableStateFlow(emptySet<String>())
@@ -71,10 +59,11 @@ class BattleConfigListViewModel @Inject constructor(
         _selectionMode.value = false
     }
 
-    private fun configsToExport() =
-        if (selectionMode.value) {
-            selectedConfigs.value.map { prefs.forBattleConfig(it) }
-        } else prefs.battleConfigs
+    private fun configsToExport() = if (selectionMode.value) {
+        selectedConfigs.value.map { prefs.forBattleConfig(it) }
+    } else {
+        prefs.battleConfigs
+    }
 
     fun newConfig(): IBattleConfig {
         val guid = UUID.randomUUID().toString()

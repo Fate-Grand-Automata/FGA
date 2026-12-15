@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.seconds
 class Caster @Inject constructor(
     api: IFgoAutomataApi,
     private val state: BattleState,
-    private val servantTracker: ServantTracker
+    private val servantTracker: ServantTracker,
 ) : IFgoAutomataApi by api {
     private var skillConfirmation: Boolean? = null
 
@@ -29,22 +29,26 @@ class Caster @Inject constructor(
     //  Once we add more spam modes, Skill spam and NP spam can have their own variants.
     fun canSpam(spam: SpamEnum): Boolean {
         val weCanSpam = spam == SpamEnum.Spam
-        val weAreInDanger = spam == SpamEnum.Danger
-                && state.chosenTarget != null
+        val weAreInDanger = spam == SpamEnum.Danger &&
+            state.chosenTarget != null
 
         return weCanSpam || weAreInDanger
     }
 
-    private fun waitForAnimationToFinish(timeout: Duration = 5.seconds) {
+    /**
+     * @return true if the battle screen is shown within [timeout].
+     * A short animation can end before the screen is seen to vanish, so only the screen's return is checked.
+     */
+    private fun waitForAnimationToFinish(timeout: Duration = 5.seconds): Boolean {
         val img = images[Images.BattleScreen]
         // slow devices need this. do not remove.
         locations.battle.screenCheckRegion.waitVanish(img, 2.seconds)
-        locations.battle.screenCheckRegion.exists(img, timeout)
+        return locations.battle.screenCheckRegion.exists(img, timeout)
     }
 
     private fun confirmCommandSpell(): Boolean = locations.battle.master.cancelCommandSpellRegion.exists(
         images[Images.Cancel],
-        timeout = 2.seconds
+        timeout = 2.seconds,
     )
 
     private fun confirmSkillUse() {
@@ -56,8 +60,7 @@ class Caster @Inject constructor(
         }
     }
 
-    private fun castSkill(skill: Skill, target: ServantTarget?) =
-        castSkill(skill, listOfNotNull(target))
+    private fun castSkill(skill: Skill, target: ServantTarget?) = castSkill(skill, listOfNotNull(target))
 
     private fun castSkill(skill: Skill, targets: List<ServantTarget>) {
         when (skill) {
@@ -78,8 +81,7 @@ class Caster @Inject constructor(
             }
 
             0.5.seconds.wait()
-        }
-        else {
+        } else {
             confirmSkillUse()
         }
 
@@ -95,24 +97,43 @@ class Caster @Inject constructor(
         locations.battle.extraInfoWindowCloseClick.click()
 
         if (targets.contains(ServantTarget.Transform)) {
-            // wait extra for Mélusine and then add her 3rd Ascension image
+            // The transformation animation is long
             waitForAnimationToFinish(15.seconds)
             val slot = when (skill) {
                 Skill.Servant.B3 -> FieldSlot.B
                 Skill.Servant.C3 -> FieldSlot.C
                 else -> FieldSlot.A
             }
-            servantTracker.melusineChangedAscension(slot)
+            servantTracker.servantTransformed(slot)
         } else {
-            waitForAnimationToFinish()
+            val isBattleScreenBack = waitForAnimationToFinish()
+
+            // A skill with a choice can change the NP type (e.g. Emiya's or BB Dubai's).
+            // The details dialog can only be opened once the battle screen is back.
+            if (skill is Skill.Servant && targets.any { it.isChoice() }) {
+                if (isBattleScreenBack) {
+                    servantTracker.refreshNpCardType(skill.fieldSlot())
+                } else {
+                    servantTracker.npCardTypeMayHaveChanged(skill.fieldSlot())
+                }
+            }
         }
     }
 
-    fun castServantSkill(skill: Skill.Servant, target: ServantTarget?) =
-        castSkill(skill, target)
+    private fun ServantTarget.isChoice() = when (this) {
+        ServantTarget.A, ServantTarget.B, ServantTarget.C, ServantTarget.Transform -> false
+        else -> true
+    }
 
-    fun castServantSkill(skill: Skill.Servant, targets: List<ServantTarget>) =
-        castSkill(skill, targets)
+    private fun Skill.Servant.fieldSlot() = when (this) {
+        in Skill.Servant.list.take(3) -> FieldSlot.A
+        in Skill.Servant.list.slice(3..5) -> FieldSlot.B
+        else -> FieldSlot.C
+    }
+
+    fun castServantSkill(skill: Skill.Servant, target: ServantTarget?) = castSkill(skill, target)
+
+    fun castServantSkill(skill: Skill.Servant, targets: List<ServantTarget>) = castSkill(skill, targets)
 
     fun selectSkillTarget(target: ServantTarget) {
         val actualTarget = when (target) {
@@ -122,10 +143,13 @@ class Caster @Inject constructor(
                 // How many servants on field?
                 when (deployed.size) {
                     1 -> ServantTarget.B
+
                     2 -> {
                         when (target) {
                             ServantTarget.A -> ServantTarget.Left
+
                             ServantTarget.C -> ServantTarget.Right
+
                             ServantTarget.B -> {
                                 when (null) {
                                     deployed[FieldSlot.A] -> ServantTarget.Left
@@ -148,7 +172,7 @@ class Caster @Inject constructor(
 
     private fun openCommandSpellMenu() {
         val commandSpellMatch = locations.battle.master.commandSpellSearchRegion.find(
-            images[Images.CommandSpell]
+            images[Images.CommandSpell],
         )
         if (commandSpellMatch != null) {
             Location(commandSpellMatch.region.x, 150).click()
@@ -203,7 +227,7 @@ class Caster @Inject constructor(
         waitForAnimationToFinish(15.seconds)
 
         // Extra wait for the lag introduced by Order change
-        1.seconds.wait()
+        prefs.waitAfterOrderChange.wait()
 
         servantTracker.orderChanged(action.starting, action.sub)
     }

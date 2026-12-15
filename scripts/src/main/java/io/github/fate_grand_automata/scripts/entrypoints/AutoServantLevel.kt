@@ -4,6 +4,7 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
+import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
 import io.github.lib_automata.EntryPoint
 import io.github.lib_automata.ExitManager
 import io.github.lib_automata.Highlighter
@@ -17,15 +18,16 @@ import kotlin.time.Duration.Companion.seconds
  * normalizes brightness away, so each state scores around 0.82 against the other one's image.
  * At the default similarity either image matches either state.
  */
-private const val autoSelectSimilarity = 0.85
-
+private const val AUTO_SELECT_SIMILARITY = 0.85
 
 @ScriptScope
 class AutoServantLevel @Inject constructor(
     private val connectionRetry: ConnectionRetry,
+    private val enhancementScreen: EnhancementScreen,
     exitManager: ExitManager,
-    api: IFgoAutomataApi
-) : EntryPoint(exitManager), IFgoAutomataApi by api {
+    api: IFgoAutomataApi,
+) : EntryPoint(exitManager),
+    IFgoAutomataApi by api {
 
     /**
      * This is the reason why the script exited.
@@ -84,7 +86,6 @@ class AutoServantLevel @Inject constructor(
 
     class ExitException(val reason: ExitReason) : Exception()
 
-
     override fun script(): Nothing {
         try {
             loop()
@@ -126,20 +127,20 @@ class AutoServantLevel @Inject constructor(
         }
 
     private fun loop(): Nothing {
-        if (isServantEmpty()) {
+        if (enhancementScreen.isNothingSelected()) {
             throw ServantUpgradeException(ExitReason.NoServantSelected)
         }
 
         val screens: Map<() -> Boolean, () -> Unit> = mapOf(
             { connectionRetry.needsToRetry() } to { connectionRetry.retry() },
             { isMaxLevel() } to { checkMaxLevelRedirectOrExit() },
-            { isAutoSelectMinimumEmberForLowQP(prefs.gameServer) } to { performMinimumEmberForLowQPEnhancement() },
+            { isAutoSelectMinimumEmberForLowQP() } to { performMinimumEmberForLowQPEnhancement() },
             { isEmberSelectionDialogVisible() } to { performEnhancement() },
-            { isTemporaryServant() } to { locations.tempServantEnhancementLocation.click() },
+            { enhancementScreen.isTemporaryServantWarning() } to { locations.tempServantEnhancementLocation.click() },
             { isEmptyEmberOrQPDialogVisible() } to {
                 handlePromptDialog()
             },
-            { isFinalConfirmDialogVisible(prefs.gameServer) } to { confirmEnhancement() },
+            { isFinalConfirmDialogVisible() } to { confirmEnhancement() },
             { isAutoSelectVisible() } to { performAutoSelect() },
             { isAutoSelectOff() } to { throw ServantUpgradeException(ExitReason.MaxLevelAchieved) },
             { isInAscensionMenu() } to { handlePerformedAscension() },
@@ -231,25 +232,7 @@ class AutoServantLevel @Inject constructor(
         }
         isInAscension = true
 
-        var confirmationVisible = false
-        val retry = 5
-
-        run ascension@{
-            repeat(retry) {
-                locations.enhancementClick.click()
-                confirmationVisible = waitForEnhancementConfirmation()
-
-                if (confirmationVisible) {
-                    return@ascension
-                }
-                if (connectionRetry.needsToRetry()) {
-                    connectionRetry.retry()
-                    0.5.seconds.wait()
-                }
-            }
-        }
-
-        if (!confirmationVisible) {
+        if (!clickEnhanceUntilConfirmed(attempts = 5)) {
             throw ServantUpgradeException(ExitReason.UnableToPerformAscension)
         }
     }
@@ -258,7 +241,7 @@ class AutoServantLevel @Inject constructor(
      * This function will check if the script is in the ascension menu.
      */
     private fun isInAscensionMenu() = images[Images.ServantAscensionBanner] in
-            locations.enhancementBannerRegion
+        locations.enhancementBannerRegion
 
     /**
      * This function will handle the return to enhancement menu.
@@ -273,22 +256,19 @@ class AutoServantLevel @Inject constructor(
     }
 
     /**
-     * This function will perform the auto select.
-     * This will start the script to get the ember to enhance the servant.
+     * Opens the ember auto select dialog, or, when auto fill already selected the embers,
+     * taps the enhancement button and exits if no confirmation dialog shows up.
      *
      * @see isAutoSelectVisible
      */
     private fun performAutoSelect() {
-        if (stateAutoFill) {
-            locations.enhancementClick.click()
-            0.5.seconds.wait()
-            if (!waitForEnhancementConfirmation()) {
-                throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
-            }
+        if (!stateAutoFill) {
+            locations.servant.servantAutoSelectRegion.click()
             return
         }
-        else {
-            locations.servant.servantAutoSelectRegion.click()
+
+        if (!clickEnhanceUntilConfirmed(attempts = 3)) {
+            throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
         }
     }
 
@@ -331,8 +311,6 @@ class AutoServantLevel @Inject constructor(
         0.5.seconds.wait()
     }
 
-
-
     /**
      * This function will confirm the enhancement.
      * This is the function that will be called when the final confirmation dialog is visible.
@@ -342,7 +320,6 @@ class AutoServantLevel @Inject constructor(
     private fun confirmEnhancement() {
         locations.servant.finalConfirmRegion.click()
         1.0.seconds.wait()
-
     }
 
     /**
@@ -357,16 +334,11 @@ class AutoServantLevel @Inject constructor(
     }
 
     /**
-     * This function will check if the servant is empty.
-     */
-    private fun isServantEmpty() = images[Images.EmptyEnhance] in locations.emptyEnhanceRegion
-
-    /**
      * This function will check if the auto select is visible to start the selection of embers.
      */
     private fun isAutoSelectVisible() = locations.servant.servantAutoSelectRegion.exists(
         images[Images.ServantAutoSelect],
-        similarity = autoSelectSimilarity
+        similarity = AUTO_SELECT_SIMILARITY,
     )
 
     /**
@@ -383,9 +355,8 @@ class AutoServantLevel @Inject constructor(
     /**
      * This function will check if the empty ember or QP dialog is visible.
      */
-    private fun isEmptyEmberOrQPDialogVisible() =
-        images[Images.Close] in locations.servant.emptyEmberOrQPDialogRegion
-    
+    private fun isEmptyEmberOrQPDialogVisible() = images[Images.Close] in locations.servant.emptyEmberOrQPDialogRegion
+
     /**
      * This function will handle the prompt dialog.
      *
@@ -413,8 +384,7 @@ class AutoServantLevel @Inject constructor(
      * This function will check if the final confirmation dialog is visible.
      * After clicking the button, it would then perform the enhancement.
      */
-    private fun isFinalConfirmDialogVisible(gameServer: GameServer) =
-        okButtonPatterns(gameServer) in locations.servant.finalConfirmRegion
+    private fun isFinalConfirmDialogVisible() = enhancementScreen.isOkButtonIn(locations.servant.finalConfirmRegion)
 
     /**
      * This function will check if the servant is max level.
@@ -427,17 +397,10 @@ class AutoServantLevel @Inject constructor(
     private fun isMaxLevel() = images[Images.ServantMaxLevel] in locations.servant.servantMaxLevelRegion
 
     /**
-     * This function will check if the servant is temporary.
-     * Temporary servants have additional check to ensure that they are going to be enhanced.
-     */
-    private fun isTemporaryServant() = images[Images.Execute] in locations.tempServantEnhancementRegion
-
-    /**
      * This function will check if the servant can auto select the minimum ember for low QP.
      */
-    private fun isAutoSelectMinimumEmberForLowQP(gameServer: GameServer) =
-        okButtonPatterns(gameServer) in locations.servant.autoSelectMinEmberLowQPRegion
-
+    private fun isAutoSelectMinimumEmberForLowQP() =
+        enhancementScreen.isOkButtonIn(locations.servant.autoSelectMinEmberLowQPRegion)
 
     /**
      * This function is for the temporary servants as they cannot do palingenesis and
@@ -445,20 +408,20 @@ class AutoServantLevel @Inject constructor(
      */
     private fun isAutoSelectOff() = locations.servant.servantAutoSelectRegion.exists(
         images[Images.ServantAutoSelectOff],
-        similarity = autoSelectSimilarity
+        similarity = AUTO_SELECT_SIMILARITY,
     )
 
     /**
      * This function will check if the servant can redirect to the grail menu.
      */
     private fun isRedirectGrailVisible() = images[Images.ServantGrailRedirectFromMenu] in
-            locations.servant.servantRedirectCheckRegion(prefs.gameServer)
+        locations.servant.servantRedirectCheckRegion(prefs.gameServer)
 
     /**
      * This function will check if the servant can redirect to the ascension menu.
      */
     private fun isRedirectAscensionVisible() = images[Images.ServantAscensionRedirectFromMenu] in
-            locations.servant.servantRedirectCheckRegion(prefs.gameServer)
+        locations.servant.servantRedirectCheckRegion(prefs.gameServer)
 
     /**
      * This function will wait until the grail menu is visible.
@@ -466,7 +429,7 @@ class AutoServantLevel @Inject constructor(
     private fun waitUntilGrailVisible() = locations.enhancementBannerRegion.exists(
         images[Images.ServantGrailBanner],
         similarity = 0.7,
-        timeout = 5.seconds
+        timeout = 5.seconds,
     )
 
     /**
@@ -475,7 +438,7 @@ class AutoServantLevel @Inject constructor(
     private fun waitUntilAscensionVisible() = locations.enhancementBannerRegion.exists(
         images[Images.ServantAscensionBanner],
         similarity = 0.7,
-        timeout = 5.seconds
+        timeout = 5.seconds,
     )
 
     /**
@@ -486,7 +449,7 @@ class AutoServantLevel @Inject constructor(
     private fun waitUntilServantMenuVisible() = locations.servant.servantAutoSelectRegion.exists(
         images[Images.ServantAutoSelect],
         similarity = 0.7,
-        timeout = 5.seconds
+        timeout = 5.seconds,
     )
 
     /**
@@ -494,23 +457,37 @@ class AutoServantLevel @Inject constructor(
      * This will check if the script would return to the enhancement menu.
      */
     private fun isReturnToLevel() = images[Images.ServantAscensionReturnToLevel] in
-            locations.servant.ascensionReturnToLevelRegion
+        locations.servant.ascensionReturnToLevelRegion
 
     /**
      * Waits for either dialog that a click on the enhancement button can bring up: the final
      * confirmation, or the extra one temporary servants get.
      */
     private fun waitForEnhancementConfirmation(): Boolean {
-        val dialogs = okButtonPatterns(prefs.gameServer)
+        val dialogs = enhancementScreen.okButtonPatterns
             .associateWith { locations.servant.finalConfirmRegion } +
-                mapOf(images[Images.Execute] to locations.tempServantEnhancementRegion)
+            mapOf(images[Images.Execute] to locations.tempServantEnhancementRegion)
 
         return dialogs.exists(timeout = 3.seconds)
     }
 
-    private fun okButtonPatterns(gameServer: GameServer) = when (gameServer) {
-        // KR has 2 OK buttons
-        is GameServer.Kr -> listOf(images[Images.Ok], images[Images.OkKR])
-        else -> listOf(images[Images.Ok])
+    /**
+     * Clicks the enhancement button until one of its confirmation dialogs shows up. A single
+     * click isn't enough because the game ignores taps for a moment after screen transitions.
+     *
+     * @return false if no confirmation dialog appeared after [attempts] clicks
+     */
+    private fun clickEnhanceUntilConfirmed(attempts: Int): Boolean {
+        repeat(attempts) {
+            locations.enhancementClick.click()
+            if (waitForEnhancementConfirmation()) {
+                return true
+            }
+            if (connectionRetry.needsToRetry()) {
+                connectionRetry.retry()
+                0.5.seconds.wait()
+            }
+        }
+        return false
     }
 }

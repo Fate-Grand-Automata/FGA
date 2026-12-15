@@ -24,10 +24,11 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
  * dialogs raised from `ScriptRunnerService` - by standing in as the three ViewTree owners
  * that [ComposeView] looks for when it attaches.
  */
-class FakedComposeView(
-    context: Context,
-    content: @Composable () -> Unit
-) : AutoCloseable, LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
+class FakedComposeView(context: Context, content: @Composable () -> Unit) :
+    AutoCloseable,
+    LifecycleOwner,
+    ViewModelStoreOwner,
+    SavedStateRegistryOwner {
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val savedStateRegistryController = SavedStateRegistryController.create(this)

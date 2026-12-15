@@ -2,7 +2,7 @@ package io.github.fate_grand_automata.scripts.models.battle
 
 import kotlin.time.TimeSource
 
-class RunState {
+class RunState : AutoCloseable {
     private val timestamp = TimeSource.Monotonic.markNow()
     val runTime get() = timestamp.elapsedNow()
     var totalTurns = 0
@@ -11,7 +11,7 @@ class RunState {
     var stage = -1
         private set(value) {
             field = value
-            stageState.stageCountSnapshot?.close()
+            stageState.close()
             stageState = StageState()
             turn = -1
         }
@@ -38,4 +38,6 @@ class RunState {
     fun nextTurn() = ++turn
 
     var shuffled = false
+
+    override fun close() = stageState.close()
 }

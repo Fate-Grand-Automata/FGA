@@ -16,6 +16,7 @@
     <string name="link_youtube" translatable="false">https://www.youtube.com/watch?v=JOwupZ4W8AQ&amp;t=4m10s</string>
     <string name="link_dontkillmyapp" translatable="false">https://dontkillmyapp.com/</string>
     <string name="link_donate" translatable="false">https://ko-fi.com/fategrandautomata</string>
+    <string name="link_wiki" translatable="false">https://github.com/Fate-Grand-Automata/FGA/wiki/</string>
 
     <string name="language_en" translatable="false">English</string>
     <string name="language_ja" translatable="false">日本語</string>
@@ -23,4 +24,6 @@
     <string name="language_zhTW" translatable="false">中文（台湾）</string>
     <string name="language_ko" translatable="false">한국어</string>
     <string name="language_vi" translatable="false">Tiếng Việt</string>
+
+    <string name="skill_upgrade_level_change" translatable="false">"%1$d → %2$d"</string>
 </resources>

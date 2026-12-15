@@ -16,13 +16,9 @@ import kotlin.coroutines.resume
 class ScriptRunnerMessageBox @Inject constructor(
     private val service: Service,
     private val clipboardManager: ClipboardManager,
-    private val notification: ScriptRunnerNotification
+    private val notification: ScriptRunnerNotification,
 ) {
-    suspend fun show(
-        title: String,
-        message: String,
-        error: Exception? = null,
-    ) {
+    suspend fun show(title: String, message: String, error: Exception? = null) {
         withContext(Dispatchers.Main) {
             suspendCancellableCoroutine { continuation ->
                 showOverlayDialog(service) {

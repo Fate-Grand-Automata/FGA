@@ -1,7 +1,6 @@
 package io.github.fate_grand_automata.scripts.locations
 
 import io.github.fate_grand_automata.scripts.enums.RefillResourceEnum
-import io.github.fate_grand_automata.scripts.models.BoostItem
 import io.github.lib_automata.Location
 import io.github.lib_automata.Region
 import io.github.lib_automata.dagger.ScriptScope
@@ -16,11 +15,10 @@ class Locations @Inject constructor(
     val attack: AttackScreenLocations,
     val battle: BattleScreenLocations,
     val servant: ServantLevelLocations,
+    val skill: SkillLocations,
 ) : IScriptAreaTransforms by scriptAreaTransforms {
 
     val continueRegion = Region(120, 1000, 800, 300).xFromCenter()
-
-    val continueBoostClick = Location(-20, 1120).xFromCenter()
 
     val inventoryFullRegion = Region(-280, 860, 560, 190).xFromCenter()
 
@@ -34,21 +32,33 @@ class Locations @Inject constructor(
     val interludeEndScreenClose = Region(-515, 1080, 230, 90).xFromCenter()
 
     val menuScreenRegion =
-        (if (isWide)
-            Region(-600, 1200, 600, 240)
-        else Region(-460, 1200, 460, 240))
+        (
+            if (isWide) {
+                Region(-600, 1200, 600, 240)
+            } else {
+                Region(-460, 1200, 460, 240)
+            }
+            )
             .xFromRight()
 
     val menuSelectQuestClick =
-        (if (isWide)
-            Location(-460, 440)
-        else Location(-270, 440))
+        (
+            if (isWide) {
+                Location(-460, 440)
+            } else {
+                Location(-270, 440)
+            }
+            )
             .xFromRight()
 
     val menuStartQuestClick =
-        (if (isWide)
-            Location(-350, -160)
-        else Location(-160, -90))
+        (
+            if (isWide) {
+                Location(-350, -160)
+            } else {
+                Location(-160, -90)
+            }
+            )
             .xFromRight()
             .yFromBottom()
 
@@ -65,7 +75,7 @@ class Locations @Inject constructor(
     val withdrawCloseClick = Location(-10, 1140).xFromCenter()
 
     fun locate(refillResource: RefillResourceEnum): List<Location> {
-        //scroll bar click location
+        // scroll bar click location
         val scrollBarLoc = when (refillResource) {
             RefillResourceEnum.Copper -> 1040
             else -> 300
@@ -81,15 +91,8 @@ class Locations @Inject constructor(
         return listOf(scrollBarLoc, resourceLoc)
     }
 
-    fun locate(boost: BoostItem.Enabled) = when (boost) {
-        BoostItem.Enabled.Skip -> Location(1652, 1304)
-        BoostItem.Enabled.BoostItem1 -> Location(1280, 418)
-        BoostItem.Enabled.BoostItem2 -> Location(1280, 726)
-        BoostItem.Enabled.BoostItem3 -> Location(1280, 1000)
-    }.xFromCenter()
-
     val selectedPartyRegion = Region(-370, 62, 740, 72).xFromCenter()
-    
+
     val partySelectionArray: List<Location> = (0..14).map {
         // Party 8 is on the center
         Location(((it - 7) * 50), 100).xFromCenter()
@@ -134,7 +137,7 @@ class Locations @Inject constructor(
      * The following region are used for the various enhancement screen listed below:
      * Skill Upgrade, Ascension, Append Upgrade and Grail
      */
-    val enhancementBannerRegion = when(isWide) {
+    val enhancementBannerRegion = when (isWide) {
         true -> Region(-412, 282, 241, 37).xFromCenter()
         false -> Region(-413, 324, 241, 37).xFromCenter()
     }

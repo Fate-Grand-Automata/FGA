@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,14 +25,13 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
-import androidx.core.net.toUri
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
     val prefsCore: PrefsCore,
     val prefs: IPreferences,
     val storageProvider: StorageProvider,
-    @param:ApplicationContext context: Context
+    @ApplicationContext context: Context,
 ) : ViewModel() {
 
     init {
@@ -68,12 +68,19 @@ class MainScreenViewModel @Inject constructor(
 
     val autoStartService
         get() =
-            prefsCore.autoStartService.get()
-                    && oncePerActivityStart.getAndSet(false)
-                    && !ScriptRunnerService.serviceStarted.value
+            prefsCore.autoStartService.get() &&
+                oncePerActivityStart.getAndSet(false) &&
+                !ScriptRunnerService.serviceStarted.value
 
     private val oncePerActivityStart = AtomicBoolean(false)
     fun activityStarted() = oncePerActivityStart.set(true)
+
+    /** Whether a folder is chosen and FGA can still access it. */
+    fun hasUsableRootDir(context: Context): Boolean {
+        val dirRoot = prefsCore.dirRoot.get()
+
+        return dirRoot.isNotBlank() && DocumentFile.fromTreeUri(context, dirRoot.toUri())?.exists() == true
+    }
 
     // Activity context is needed since we can't show AlertDialog with Application context.
     fun ensureRootDir(context: Context, pickDirectory: () -> Unit): Boolean {

@@ -16,9 +16,9 @@ interface IPreferences {
     val withdrawEnabled: Boolean
     val stopOnCEGet: Boolean
     val stopOnFirstClearRewards: Boolean
-    val boostItemSelectionMode: Int
 
     val useRootForScreenshots: Boolean
+    val useShizuku: Boolean
     val recordScreen: Boolean
     val skillDelay: Duration
     val screenshotDrops: Boolean
@@ -41,6 +41,11 @@ interface IPreferences {
     val stageCounterNew: Boolean
     val waitBeforeTurn: Duration
     val waitBeforeCards: Duration
+    val waitAfterOrderChange: Duration
+    val servantDetailsWait: Duration
+
+    val npCardDetectionSimilarity: Double
+    val npCardTypeSimilarity: Double
 
     val support: ISupportPreferencesCommon
     val platformPrefs: PlatformPrefs
@@ -64,4 +69,4 @@ interface IPreferences {
     fun resetCompletedRuns()
 }
 
-val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots
+val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots && !useShizuku

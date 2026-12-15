@@ -23,7 +23,7 @@ import java.util.UUID
 class BattleConfigScreenViewModel @AssistedInject constructor(
     private val prefs: IPreferences,
     prefsCore: PrefsCore,
-    @Assisted id: String
+    @Assisted id: String,
 ) : ViewModel() {
     val battleConfig = prefs.forBattleConfig(id)
     val battleConfigCore = prefsCore.forBattleConfig(id)
@@ -54,7 +54,7 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
         combine(
             battleConfigCore.support.skill1Max.asFlow(),
             battleConfigCore.support.skill2Max.asFlow(),
-            battleConfigCore.support.skill3Max.asFlow()
+            battleConfigCore.support.skill3Max.asFlow(),
         ) { s1, s2, s3 -> listOf(s1, s2, s3) }
             .map { skills ->
                 skills.joinToString("/") {

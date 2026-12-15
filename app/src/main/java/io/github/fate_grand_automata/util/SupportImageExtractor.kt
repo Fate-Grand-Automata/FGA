@@ -12,10 +12,7 @@ import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
 
-class SupportImageExtractor(
-    val context: Context,
-    val storageProvider: StorageProvider
-) {
+class SupportImageExtractor(val context: Context, val storageProvider: StorageProvider) {
     private val SupportImageKind.assetFolder
         get() = "Support/" + when (this) {
             SupportImageKind.Servant -> "servant"
@@ -29,20 +26,20 @@ class SupportImageExtractor(
         val writer = storageProvider.supportImageWriter(kind)
 
         for (assetFileName in assets.list(assetFolder)!!) {
-            val assetPath = "${assetFolder}/$assetFileName"
+            val assetPath = "$assetFolder/$assetFileName"
             val subFiles = assets.list(assetPath) ?: emptyArray()
 
             // This is a folder
             if (subFiles.isNotEmpty()) {
                 for (subFileName in subFiles) {
-                    val subAssetPath = "${assetPath}/$subFileName"
+                    val subAssetPath = "$assetPath/$subFileName"
                     val subOutName = "$assetFileName/$subFileName"
 
                     copyAssetToFile(
                         assets,
                         subAssetPath,
                         writer,
-                        subOutName
+                        subOutName,
                     )
                 }
             } else {
@@ -50,7 +47,7 @@ class SupportImageExtractor(
                     assets,
                     assetPath,
                     writer,
-                    assetFileName
+                    assetFileName,
                 )
             }
         }
@@ -75,7 +72,6 @@ class SupportImageExtractor(
                 Timber.w("Digests were not equal")
             }
         } while (!MessageDigest.isEqual(originalDigest.digest(), copiedFileDigest.digest()))
-
     }
 
     suspend fun extract() =

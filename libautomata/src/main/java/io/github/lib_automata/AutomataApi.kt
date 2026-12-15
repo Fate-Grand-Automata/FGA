@@ -29,42 +29,37 @@ interface AutomataApi {
 
     operator fun Region.contains(images: Collection<Pattern>) = images.any { contains(it) }
 
-    fun Region.find(
-        pattern: Pattern,
-        similarity: Double? = null
-    ): Match? = findAll(pattern, similarity).firstOrNull()
+    fun Region.find(pattern: Pattern, similarity: Double? = null): Match? = findAll(pattern, similarity).firstOrNull()
 
-    fun Region.find(
-        patterns: Collection<Pattern>,
-        similarity: Double? = null
-    ): Match? = patterns.firstNotNullOfOrNull { find(it, similarity) }
+    fun Region.find(patterns: Collection<Pattern>, similarity: Double? = null): Match? =
+        patterns.firstNotNullOfOrNull { find(it, similarity) }
 
-    fun Region.exists(
-        image: Pattern,
-        timeout: Duration = Duration.ZERO,
-        similarity: Double? = null
-    ): Boolean
+    fun Pattern.find(pattern: Pattern, similarity: Double? = null): Match? =
+        this.findBestMatch(pattern, similarity ?: 0.0)
 
-    fun Region.waitVanish(
-        image: Pattern,
-        timeout: Duration,
-        similarity: Double? = null
-    ): Boolean
+    fun Region.exists(image: Pattern, timeout: Duration = Duration.ZERO, similarity: Double? = null): Boolean
 
-    fun Region.findAll(
-        pattern: Pattern,
-        similarity: Double? = null
-    ): List<Match>
+    fun Region.waitVanish(image: Pattern, timeout: Duration, similarity: Double? = null): Boolean
+
+    fun Region.findAll(pattern: Pattern, similarity: Double? = null): List<Match>
 
     fun Region.isWhite(): Boolean
 
     fun Region.isBlack(): Boolean
 
-    fun Region.detectText(outlinedText: Boolean = false): String
+    /**
+     * Reads the text in this region with OCR, after turning it into black text on white.
+     *
+     * @param outlinedText fills the holes of outlined glyphs before OCR
+     * @param upscale enlarges the image 2x before OCR. This fixes misreads of small, bold text,
+     * such as CN's skill levels, but can cause new ones elsewhere, so only use it where it was
+     * tested to help.
+     */
+    fun Region.detectText(outlinedText: Boolean = false, upscale: Boolean = false): String
 
     fun Map<Pattern, Region>.exists(
         timeout: Duration = Duration.ZERO,
         similarity: Double? = null,
-        requireAll: Boolean = false
+        requireAll: Boolean = false,
     ): Boolean
 }

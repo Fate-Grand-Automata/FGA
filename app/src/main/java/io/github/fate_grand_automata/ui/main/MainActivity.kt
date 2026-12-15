@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             FgaApp(
                 vm = vm,
-                supportVm = supportVm
+                supportVm = supportVm,
             )
         }
     }
@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(
                 applicationContext,
                 msg,
-                Toast.LENGTH_LONG
+                Toast.LENGTH_LONG,
             ).show()
             lifecycleScope.launch {
                 delay(5.seconds)
@@ -112,7 +112,7 @@ class MainActivity : AppCompatActivity() {
                 info,
                 this,
                 AppUpdateOptions.defaultOptions(AppUpdateType.FLEXIBLE),
-                updateRequestCode
+                updateRequestCode,
             )
         } catch (e: IntentSender.SendIntentException) {
             Timber.w(e, "Couldn't start the update flow")

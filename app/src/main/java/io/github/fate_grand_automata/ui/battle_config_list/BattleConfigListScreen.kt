@@ -1,72 +1,100 @@
 package io.github.fate_grand_automata.ui.battle_config_list
 
-import android.annotation.SuppressLint
-import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.runtime.*
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.BattleConfigCore
-import io.github.fate_grand_automata.ui.*
+import io.github.fate_grand_automata.scripts.enums.GameServer
+import io.github.fate_grand_automata.ui.HeadingButton
 import io.github.fate_grand_automata.ui.battle_config_item.Material
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
+import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.simpleStringRes
-import io.github.fate_grand_automata.util.stringRes
 
 @Composable
-fun BattleConfigListScreen(
-    vm: BattleConfigListViewModel = viewModel(),
-    navigate: (String) -> Unit
-) {
+fun BattleConfigListScreen(vm: BattleConfigListViewModel = viewModel(), navigate: (String) -> Unit) {
     val selectionMode by vm.selectionMode.collectAsState()
     val selectedConfigs by vm.selectedConfigs.collectAsState()
 
     BackHandler(
         enabled = selectionMode,
-        onBack = { vm.endSelection() }
+        onBack = { vm.endSelection() },
     )
 
     val context = LocalContext.current
 
     val battleConfigsExport = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree()
+        ActivityResultContracts.OpenDocumentTree(),
     ) { dirUri ->
         vm.exportBattleConfigs(context, dirUri)
     }
 
     val battleConfigImport = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments()
+        ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
         vm.importBattleConfigs(context, uris)
     }
@@ -77,7 +105,7 @@ fun BattleConfigListScreen(
         message(stringResource(R.string.battle_config_list_delete_confirm_message, selectedConfigs.size))
 
         buttons(
-            onSubmit = { vm.deleteSelected() }
+            onSubmit = { vm.deleteSelected() },
         )
     }
 
@@ -94,20 +122,23 @@ fun BattleConfigListScreen(
                 }
 
                 BattleConfigListAction.Delete -> deleteConfirmDialog.show()
+
                 is BattleConfigListAction.Edit -> {
                     navigate(it.id)
                 }
 
                 BattleConfigListAction.Export -> battleConfigsExport.launch(Uri.EMPTY)
+
                 BattleConfigListAction.Import -> battleConfigImport.launch(
-                    //octet-stream as backup in case Android doesn't detect json
-                    arrayOf("application/json", "application/octet-stream")
+                    // octet-stream as backup in case Android doesn't detect json
+                    arrayOf("application/json", "application/octet-stream"),
                 )
 
                 is BattleConfigListAction.ToggleSelected -> vm.toggleSelected(it.id)
+
                 is BattleConfigListAction.StartSelection -> vm.startSelection(it.id)
             }
-        }
+        },
     )
 }
 
@@ -121,222 +152,262 @@ private sealed class BattleConfigListAction {
     class Edit(val id: String) : BattleConfigListAction()
 }
 
-@SuppressLint("UnrememberedMutableState")
 @Composable
 private fun BattleConfigListContent(
     configs: List<BattleConfigCore>,
     selectionMode: Boolean,
     selectedConfigs: Set<String>,
-    action: (BattleConfigListAction) -> Unit
+    action: (BattleConfigListAction) -> Unit,
 ) {
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val servers = configs
+        .mapNotNull { it.server.get().asGameServer() }
+        .distinct()
+
+    // The chosen server filter, by GameServer.serialize(); null shows every config
+    var filter by rememberSaveable { mutableStateOf<String?>(null) }
+    val activeFilter = filter?.takeIf { selected -> servers.any { it.serialize() == selected } }
+
+    val shownConfigs = configs.filter { config ->
+        activeFilter == null || config.server.get().asGameServer()?.serialize() == activeFilter
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+        ) {
+            // No title, since the navigation bar already shows which screen this is
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(start = 16.dp, end = 4.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f),
+                ) {
+                    if (servers.isNotEmpty()) {
+                        ServerFilterChips(
+                            servers = servers,
+                            configs = configs,
+                            selected = activeFilter,
+                            onSelect = { filter = it },
+                        )
+                    }
+                }
+
+                Crossfade(selectionMode) { inSelection ->
+                    if (inSelection) {
+                        SelectionActions(action)
+                    } else {
+                        ListMenu(action)
+                    }
+                }
+            }
+
+            ConfigGrid(
+                configs = shownConfigs,
+                selectionMode = selectionMode,
+                selectedConfigs = selectedConfigs,
+                action = action,
+                modifier = Modifier
+                    .weight(1f),
+            )
+        }
+
+        AnimatedVisibility(
+            visible = !selectionMode,
+            enter = scaleIn(),
+            exit = scaleOut(),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+        ) {
+            ExtendedFloatingActionButton(
+                text = { Text(stringResource(R.string.battle_config_list_new)) },
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                onClick = { action(BattleConfigListAction.AddNew) },
+                // Matches the Start Service button on the home screen
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary,
+            )
+        }
+    }
+}
+
+/** "All" plus one chip per server that has configs, each with its number of configs. */
+@Composable
+private fun ServerFilterChips(
+    servers: List<GameServer>,
+    configs: List<BattleConfigCore>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .horizontalScroll(rememberScrollState()),
+    ) {
+        FilterChip(
+            selected = selected == null,
+            onClick = { onSelect(null) },
+            label = { Text("${stringResource(R.string.battle_config_list_all)} ${configs.size}") },
+        )
+
+        servers.forEach { server ->
+            val count = configs.count { it.server.get().asGameServer() == server }
+
+            FilterChip(
+                selected = selected == server.serialize(),
+                onClick = { onSelect(server.serialize()) },
+                label = { Text("${stringResource(server.simpleStringRes)} $count") },
+            )
+        }
+    }
+}
+
+/** Import and Export all, which work on the whole list. */
+@Composable
+private fun ListMenu(action: (BattleConfigListAction) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
 
     Box {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                Heading(
-                    stringResource(R.string.p_battle_config)
-                ) {
-                    HeadingButton(
-                        text = stringResource(
-                            if (selectionMode)
-                                R.string.battle_config_item_export
-                            else R.string.battle_config_list_export_all
-                        ),
-                        onClick = { action(BattleConfigListAction.Export) }
-                    )
-
-                    Crossfade(selectionMode) {
-                        if (it) {
-                            HeadingButton(
-                                text = stringResource(R.string.battle_config_list_delete),
-                                onClick = { action(BattleConfigListAction.Delete) },
-                                isDanger = true,
-                                icon = icon(Icons.Default.Delete)
-                            )
-                        } else {
-                            HeadingButton(
-                                text = stringResource(R.string.battle_config_list_import),
-                                onClick = { action(BattleConfigListAction.Import) }
-                            )
-                        }
-                    }
-                }
-
-                val servers by derivedStateOf {
-                    configs
-                        .mapNotNull { it.server.get().asGameServer() }
-                        .distinct()
-                }
-
-                if (servers.isEmpty()) {
-                    ConfigList(
-                        configs = configs,
-                        selectionMode = selectionMode,
-                        action = action,
-                        selectedConfigs = selectedConfigs,
-                        modifier = Modifier
-                            .weight(1f)
-                    )
-                } else {
-                    Tabbed(
-                        items = listOf<BattleConfigCore.Server>(BattleConfigCore.Server.NotSet) + servers.map { BattleConfigCore.Server.Set(it) },
-                        heading = {
-                            Text(
-                                when (it) {
-                                    BattleConfigCore.Server.NotSet -> "ALL"
-                                    is BattleConfigCore.Server.Set -> stringResource(it.server.stringRes)
-                                }
-                            )
-                        },
-                        content = { current ->
-                            val filteredConfigs by derivedStateOf {
-                                configs
-                                    .filter {
-                                        val server = it.server.get().asGameServer()
-
-                                        current is BattleConfigCore.Server.NotSet
-                                                || server == current.asGameServer()
-                                    }
-                            }
-
-                            ConfigList(
-                                configs = filteredConfigs,
-                                selectionMode = selectionMode,
-                                action = action,
-                                selectedConfigs = selectedConfigs
-                            )
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                    )
-                }
-            }
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.p_more_options))
         }
 
-        Box(
-            modifier = Modifier
-                .align(if (isLandscape) Alignment.TopEnd else Alignment.BottomEnd)
-                .padding(16.dp)
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
         ) {
-            val enterAnimation = if (isLandscape)
-                slideInHorizontally(initialOffsetX = { it / 2 })
-            else slideInVertically(initialOffsetY = { it / 2 })
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.battle_config_list_import)) },
+                onClick = {
+                    expanded = false
+                    action(BattleConfigListAction.Import)
+                },
+            )
 
-            val exitAnimation = if (isLandscape)
-                slideOutHorizontally(targetOffsetX = { it * 2 })
-            else slideOutVertically(targetOffsetY = { it * 2 })
-
-            AnimatedVisibility(
-                !selectionMode,
-                enter = enterAnimation,
-                exit = exitAnimation
-            ) {
-                FloatingActionButton(
-                    onClick = { action(BattleConfigListAction.AddNew) },
-                    modifier = Modifier
-                        .scale(if (isLandscape) 0.7f else 1f),
-                ) {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = "Create new config",
-                        modifier = Modifier
-                            .size(40.dp)
-                            .padding(7.dp)
-                    )
-                }
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.battle_config_list_export_all)) },
+                onClick = {
+                    expanded = false
+                    action(BattleConfigListAction.Export)
+                },
+            )
         }
     }
 }
 
+/** Export and Delete for the configs chosen with a long press. */
 @Composable
-private fun ConfigList(
+private fun SelectionActions(action: (BattleConfigListAction) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .padding(end = 12.dp),
+    ) {
+        HeadingButton(
+            text = stringResource(R.string.battle_config_item_export),
+            onClick = { action(BattleConfigListAction.Export) },
+        )
+
+        HeadingButton(
+            text = stringResource(R.string.battle_config_list_delete),
+            onClick = { action(BattleConfigListAction.Delete) },
+            isDanger = true,
+            icon = icon(Icons.Default.Delete),
+        )
+    }
+}
+
+/**
+ * The configs as cards, with more columns on wider screens. The cards in a row share the height
+ * of the tallest one.
+ */
+@Composable
+private fun ConfigGrid(
     configs: List<BattleConfigCore>,
     selectionMode: Boolean,
-    action: (BattleConfigListAction) -> Unit,
     selectedConfigs: Set<String>,
-    modifier: Modifier = Modifier
+    action: (BattleConfigListAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
+    val spacing = 10.dp
+    val sidePadding = 16.dp
+
+    BoxWithConstraints(
         modifier = modifier,
-        contentPadding = PaddingValues(top = 16.dp)
     ) {
-        if (configs.isEmpty()) {
-            item {
-                Text(
-                    stringResource(R.string.battle_config_list_no_items),
-                    modifier = Modifier.padding(16.dp)
-                )
+        val width = maxWidth - sidePadding * 2
+        val columns = ((width + spacing) / (minCardWidth + spacing)).toInt().coerceAtLeast(1)
+
+        LazyColumn(
+            // The bottom padding lets the last cards scroll out from under the New config button
+            contentPadding = PaddingValues(start = sidePadding, end = sidePadding, top = 8.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing),
+        ) {
+            if (configs.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.battle_config_list_no_items),
+                        modifier = Modifier
+                            .padding(16.dp),
+                    )
+                }
             }
-        } else {
-            val configsByServer = configs.groupBy { it.server.get().asGameServer() }
-            configsByServer.forEach { entry ->
-                if (configsByServer.size > 1) {
-                    stickyHeader {
-                        Column(
+
+            items(
+                configs.chunked(columns),
+                key = { row -> row.joinToString { it.id } },
+            ) { row ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(spacing),
+                    modifier = Modifier
+                        .height(IntrinsicSize.Min),
+                ) {
+                    row.forEach { config ->
+                        BattleConfigCard(
+                            config = config,
+                            isSelectionMode = selectionMode,
+                            isSelected = selectionMode && config.id in selectedConfigs,
+                            onClick = {
+                                if (selectionMode) {
+                                    action(BattleConfigListAction.ToggleSelected(config.id))
+                                } else {
+                                    action(BattleConfigListAction.Edit(config.id))
+                                }
+                            },
+                            onLongClick = {
+                                if (!selectionMode) {
+                                    action(BattleConfigListAction.StartSelection(config.id))
+                                }
+                            },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.secondary)
-                                .padding(10.dp, 5.dp),
-                        ) {
-                            Text(
-                                text = stringResource(entry.key?.simpleStringRes ?: R.string.p_not_set),
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.titleLarge,
-                                textAlign = TextAlign.Left,
-                                color = MaterialTheme.colorScheme.onSecondary
-                            )
-                        }
+                                .weight(1f)
+                                .fillMaxHeight(),
+                        )
+                    }
+
+                    // Keeps the last row's cards as wide as the others
+                    repeat(columns - row.size) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
-
-                items(
-                    entry.value,
-                    key = { it.id }
-                ) {
-                    BattleConfigListItem(
-                        it,
-                        onClick = {
-                            if (selectionMode) {
-                                action(BattleConfigListAction.ToggleSelected(it.id))
-                            } else {
-                                action(BattleConfigListAction.Edit(it.id))
-                            }
-                        },
-                        onLongClick = {
-                            if (!selectionMode) {
-                                action(BattleConfigListAction.StartSelection(it.id))
-                            }
-                        },
-                        isSelectionMode = selectionMode,
-                        isSelected = selectionMode && it.id in selectedConfigs
-                    )
-                }
-
-                item {
-                    Spacer(
-                        modifier = Modifier.height(10.dp)
-                    )
-                }
             }
-
-
         }
     }
 }
 
+private val minCardWidth = 240.dp
+
 @Composable
-private fun BattleConfigItemSelected(
-    isSelectionMode: Boolean,
-    isSelected: Boolean
-) {
+private fun BattleConfigItemSelected(isSelectionMode: Boolean, isSelected: Boolean) {
     AnimatedVisibility(isSelectionMode) {
         Box(
             contentAlignment = Alignment.Center,
@@ -344,14 +415,20 @@ private fun BattleConfigItemSelected(
                 .padding(end = 16.dp)
                 .border(
                     1.dp,
-                    if (isSelected) Color.Transparent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                    CircleShape
+                    if (isSelected) {
+                        Color.Transparent
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = 0.38f,
+                        )
+                    },
+                    CircleShape,
                 )
                 .background(
                     shape = CircleShape,
-                    color = if (isSelected) MaterialTheme.colorScheme.secondary else Color.Transparent
+                    color = if (isSelected) MaterialTheme.colorScheme.secondary else Color.Transparent,
                 )
-                .size(15.dp)
+                .size(15.dp),
         ) {
             AnimatedVisibility(isSelected) {
                 Icon(
@@ -359,63 +436,128 @@ private fun BattleConfigItemSelected(
                     contentDescription = "Select",
                     tint = MaterialTheme.colorScheme.onSecondary,
                     modifier = Modifier
-                        .size(10.dp)
+                        .size(10.dp),
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BattleConfigListItem(
-    it: BattleConfigCore,
+private fun BattleConfigCard(
+    config: BattleConfigCore,
     isSelectionMode: Boolean,
     isSelected: Boolean,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val name by it.name.remember()
-    val materialsSet by it.materials.remember()
-    val mats = materialsSet.take(3)
+    val name by config.name.remember()
+    val notes by config.notes.remember()
+    val party by config.party.remember()
+    val materials by config.materials.remember()
+    val server by config.server.remember()
 
-    // Without this, holding a list item would leave it highlighted because of recomposition happening before ripple ending
+    // Without this, holding a card would leave it highlighted because of recomposition happening before ripple ending
     val longClickState = rememberUpdatedState(onLongClick)
 
+    val partyText = if (party == -1) {
+        ""
+    } else {
+        "${stringResource(R.string.p_battle_config_party)} ${party + 1}"
+    }
+
     Card(
-        shape = RoundedCornerShape(25),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 5.dp else 1.dp),
-        modifier = Modifier
-            .padding(5.dp),
+        modifier = modifier,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            },
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
+                .fillMaxSize()
                 .combinedClickable(
                     onClick = onClick,
-                    onLongClick = { longClickState.value.invoke() }
+                    onLongClick = { longClickState.value.invoke() },
                 )
-                .padding(16.dp, 5.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
         ) {
-            BattleConfigItemSelected(
-                isSelectionMode = isSelectionMode,
-                isSelected = isSelected
-            )
+            Row(
+                verticalAlignment = Alignment.Top,
+            ) {
+                BattleConfigItemSelected(
+                    isSelectionMode = isSelectionMode,
+                    isSelected = isSelected,
+                )
 
-            Text(
-                name,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f),
+                )
 
-            mats.forEach {
-                Material(it)
+                server.asGameServer()?.let {
+                    ServerBadge(stringResource(it.simpleStringRes))
+                }
+            }
+
+            val firstNoteLine = notes.lineSequence().firstOrNull { it.isNotBlank() }
+
+            if (firstNoteLine != null) {
+                Text(
+                    firstNoteLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            // Pushes the party and materials to the bottom when a taller card in the row stretches this one
+            Spacer(Modifier.weight(1f))
+
+            // As tall as the material icons, so the party lines up in cards without materials
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .heightIn(min = 26.dp),
+            ) {
+                Text(
+                    partyText,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f),
+                )
+
+                materials.take(3).forEach {
+                    Material(it)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ServerBadge(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+    )
 }

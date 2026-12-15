@@ -10,6 +10,22 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.hilt.android) apply false
+    alias(libs.plugins.spotless)
+}
+
+// ktlint reads its rule settings from .editorconfig.
+spotless {
+    val ktlintVersion = libs.versions.ktlint.version.get()
+    kotlin {
+        target("**/*.kt")
+        targetExclude("**/build/**")
+        ktlint(ktlintVersion)
+    }
+    kotlinGradle {
+        target("**/*.gradle.kts")
+        targetExclude("**/build/**")
+        ktlint(ktlintVersion)
+    }
 }
 
 subprojects {
@@ -28,11 +44,6 @@ subprojects {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-}
-
-tasks.register<Delete>("clean") {
-    description = "Cleans the build directory of the root project."
-    delete(rootProject.layout.buildDirectory)
 }
 
 /**

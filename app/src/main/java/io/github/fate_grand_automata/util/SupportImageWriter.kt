@@ -16,7 +16,7 @@ import java.io.OutputStream
 class SupportImageWriter(
     private val resolver: ContentResolver,
     private val kind: SupportImageKind,
-    private val folderUri: Uri
+    private val folderUri: Uri,
 ) {
     private class Child(val uri: Uri, val isDirectory: Boolean)
 
@@ -53,8 +53,11 @@ class SupportImageWriter(
         val mimeType = if (isDirectory) Document.MIME_TYPE_DIR else "image/png"
         val created = DocumentsContract.createDocument(resolver, parentUri, mimeType, name)
             ?: throw KnownException(
-                if (isDirectory) KnownException.Reason.CouldNotCreateDirectory(name)
-                else KnownException.Reason.CouldNotCreateFile(name)
+                if (isDirectory) {
+                    KnownException.Reason.CouldNotCreateDirectory(name)
+                } else {
+                    KnownException.Reason.CouldNotCreateFile(name)
+                },
             )
 
         // Keep the cached listing in sync, so later writes to the same name reuse this document
@@ -66,13 +69,13 @@ class SupportImageWriter(
         // Querying this URI returns one row per entry of the folder
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             directoryUri,
-            DocumentsContract.getDocumentId(directoryUri)
+            DocumentsContract.getDocumentId(directoryUri),
         )
         // Fetching every needed column here avoids the per-entry queries DocumentFile.getName() would make
         val projection = arrayOf(
             Document.COLUMN_DOCUMENT_ID,
             Document.COLUMN_DISPLAY_NAME,
-            Document.COLUMN_MIME_TYPE
+            Document.COLUMN_MIME_TYPE,
         )
 
         val children = mutableMapOf<String, Child>()

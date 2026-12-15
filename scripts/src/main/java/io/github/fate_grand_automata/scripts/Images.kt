@@ -8,6 +8,9 @@ enum class Images(val path: String) {
     Buster("buster.png"),
     Arts("art.png"),
     Quick("quick.png"),
+    NpBuster("np_buster.png"),
+    NpArts("np_art.png"),
+    NpQuick("np_quick.png"),
     Weak("weak.png"),
     Resist("resist.png"),
     Friend("friend.png"),
@@ -74,6 +77,10 @@ enum class Images(val path: String) {
     SkillUse("skill_use.png"),
     RankUp("rank_up.png"),
     Close("close.png"),
+    SkillInsufficientQP("skill_insufficient_qp.png"),
+    SkillInsufficientMaterials("skill_insufficient_mats.png"),
+    SkillMenuBanner("skill_menu_banner.png"),
+    SkillFormChange("skill_form_change.png"),
     ServantAutoSelect("servant_auto_select.png"),
     ServantAutoSelectOff("servant_auto_select_off.png"),
     ServantMaxLevel("servant_max_level.png"),
@@ -83,6 +90,7 @@ enum class Images(val path: String) {
     ServantAscensionBanner("servant_ascension_banner.png"),
     ServantAscensionReturnToLevel("servant_ascension_return_to_level.png"),
     Ok("ok.png"),
+
     /**
      * 2nd OK button for FGO KR
      */
@@ -95,5 +103,5 @@ enum class Images(val path: String) {
     BondCeEffectDefault("bond_ce_effect_default.png"),
     BondCeEffectNP("bond_ce_effect_np.png"),
     CommandSpell("command_spell.png"),
-    Cancel("cancel.png")
+    Cancel("cancel.png"),
 }

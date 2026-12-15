@@ -9,6 +9,7 @@ on:
       - '.github/copilot-instructions.md'
       - '.gitattributes'
       - '.gitignore'
+      - '.coderabbit.yaml'
       - '*.md'
       - 'LICENSE'
       - 'custom-game-area/**'
@@ -40,13 +41,13 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v6.1.0
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: ${{ env.JAVA_DISTRO }}
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6.4.0
+        uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Determine Version Name
         shell: bash
@@ -89,4 +90,9 @@ jobs:
         with:
           name: ${{ env.FGA_MAPPING_ARTIFACT_NAME }}
           path: ${{ env.FGA_MAPPING_PATH }}
+
+      # Runs last so that a formatting failure still leaves the PR with a test result and an APK.
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: ./gradlew spotlessCheck
 

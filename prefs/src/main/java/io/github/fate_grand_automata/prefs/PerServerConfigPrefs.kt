@@ -6,10 +6,7 @@ import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.RefillResourceEnum
 import io.github.fate_grand_automata.scripts.prefs.IPerServerConfigPrefs
 
-internal class PerServerConfigPrefs(
-    override val server: GameServer,
-    prefsCore: PrefsCore
-) : IPerServerConfigPrefs {
+internal class PerServerConfigPrefs(override val server: GameServer, prefsCore: PrefsCore) : IPerServerConfigPrefs {
 
     val prefs = prefsCore.forPerServerConfigPrefs(server)
     override var selectedAutoSkillKey by prefs.selectedAutoSkillConfig
@@ -20,7 +17,6 @@ internal class PerServerConfigPrefs(
     override var silverApple by prefs.silverAppleCount
     override var blueApple by prefs.blueAppleCount
     override var copperApple by prefs.copperAppleCount
-
 
     override var waitForAPRegen by prefs.waitAPRegen
 

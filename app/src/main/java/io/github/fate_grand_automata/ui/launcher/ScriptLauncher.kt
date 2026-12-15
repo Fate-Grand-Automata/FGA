@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
+import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.FgaScreen
 
@@ -22,12 +23,13 @@ fun ScriptLauncher(
     scriptMode: ScriptModeEnum,
     onResponse: (ScriptLauncherResponse) -> Unit,
     prefs: IPreferences,
-    prefsCore: PrefsCore
+    prefsCore: PrefsCore,
+    skillUpgradeState: SkillUpgradeState,
 ) {
     FgaScreen {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             val modifier = Modifier.weight(1f)
 
@@ -36,17 +38,23 @@ fun ScriptLauncher(
                     battleLauncher(prefs, modifier)
 
                 ScriptModeEnum.FP -> fpLauncher(prefs, modifier)
+
                 ScriptModeEnum.Lottery -> lotteryLauncher(prefs, modifier)
+
                 ScriptModeEnum.PresentBox -> giftBoxLauncher(prefs, modifier)
+
                 ScriptModeEnum.CEBomb -> ceBombLauncher(prefs, modifier)
+
                 ScriptModeEnum.ServantLevel -> servantLevelLauncher(prefsCore.servantEnhancement, modifier)
+
+                ScriptModeEnum.Skill -> skillLauncher(skillUpgradeState, modifier)
             }
 
             HorizontalDivider()
 
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Row {
                     if (scriptMode == ScriptModeEnum.SupportImageMaker) {
@@ -63,7 +71,7 @@ fun ScriptLauncher(
 
                     TextButton(
                         onClick = { onResponse(responseBuilder.build()) },
-                        enabled = responseBuilder.canBuild()
+                        enabled = responseBuilder.canBuild(),
                     ) {
                         Text(stringResource(android.R.string.ok))
                     }

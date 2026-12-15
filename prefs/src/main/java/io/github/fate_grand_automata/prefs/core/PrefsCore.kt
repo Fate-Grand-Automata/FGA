@@ -11,10 +11,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class PrefsCore @Inject constructor(
-    maker: PrefMaker,
-    @param:ApplicationContext val context: Context
-) {
+class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext val context: Context) {
     companion object {
         const val GAME_SERVER_AUTO_DETECT = "auto_detect"
 
@@ -28,7 +25,7 @@ class PrefsCore @Inject constructor(
 
     val gameServerRaw = maker.string(
         "game_server",
-        GAME_SERVER_AUTO_DETECT
+        GAME_SERVER_AUTO_DETECT,
     )
 
     val battleConfigList = maker.stringSet("autoskill_list")
@@ -39,9 +36,8 @@ class PrefsCore @Inject constructor(
     val stopOnCEGet = maker.bool("stop_on_ce_get")
     val stopOnFirstClearRewards = maker.bool("stop_on_first_clear_rewards")
 
-    val boostItemSelectionMode = maker.stringAsInt("selected_boost_item", -1)
-
     val useRootForScreenshots = maker.bool("use_root_screenshot")
+    val useShizuku = maker.bool("use_shizuku")
     val recordScreen = maker.bool("record_screen")
     val screenshotDrops = maker.bool("screenshot_drops")
     val screenshotDropsUnmodified = maker.bool("screenshot_drops_unmodified")
@@ -63,12 +59,16 @@ class PrefsCore @Inject constructor(
     val minSimilarity = maker.int("min_similarity", 80)
     val mlbSimilarity = maker.int("mlb_similarity", 70)
     val stageCounterSimilarity = maker.int("stage_counter_similarity", 85)
+    val npCardTypeSimilarity = maker.int("card_type_similarity", 50)
+    val npCardDetectionSimilarity = maker.int("np_card_detection_similarity", 80)
     val stageCounterNew = maker.bool("stage_counter_new")
 
     val skillDelay = maker.int("skill_delay", 500)
     val waitMultiplier = maker.int("wait_multiplier", 100)
     val waitBeforeTurn = maker.int("wait_before_turn", 500)
     val waitBeforeCards = maker.int("wait_before_cards", 2000)
+    val waitAfterOrderChange = maker.int("wait_after_order_change", 1000)
+    val servantDetailsWait = maker.int("servant_details_wait", 250)
 
     val clickWaitTime = maker.int("click_wait_time", 300)
     val clickDuration = maker.int("click_duration", 50)
@@ -90,19 +90,17 @@ class PrefsCore @Inject constructor(
     val playBtnLocation = maker.serialized(
         "play_btn_location",
         serializer = object : Serializer<Location> {
-            override fun deserialize(serialized: String) =
-                try {
-                    val split = serialized.split(',')
+            override fun deserialize(serialized: String) = try {
+                val split = serialized.split(',')
 
-                    Location(split[0].toInt(), split[1].toInt())
-                } catch (e: Exception) {
-                    Location()
-                }
+                Location(split[0].toInt(), split[1].toInt())
+            } catch (e: Exception) {
+                Location()
+            }
 
-            override fun serialize(value: Location) =
-                "${value.x},${value.y}"
+            override fun serialize(value: Location) = "${value.x},${value.y}"
         },
-        default = Location()
+        default = Location(),
     )
 
     val gameAreaMode = maker.enum("game_area_mode", GameAreaMode.Default)
@@ -125,19 +123,17 @@ class PrefsCore @Inject constructor(
             }
 
             override fun serialize(value: List<GameServer>): String = value.joinToString(separator)
-
-        }
+        },
     )
 
     private val battleConfigMap = mutableMapOf<String, BattleConfigCore>()
 
-    fun forBattleConfig(id: String): BattleConfigCore =
-        battleConfigMap.getOrPut(id) {
-            BattleConfigCore(
-                id,
-                context
-            )
-        }
+    fun forBattleConfig(id: String): BattleConfigCore = battleConfigMap.getOrPut(id) {
+        BattleConfigCore(
+            id,
+            context,
+        )
+    }
 
     fun removeBattleConfig(id: String) = battleConfigMap.remove(id)
 
@@ -147,7 +143,7 @@ class PrefsCore @Inject constructor(
         perServerConfigPrefsMap.getOrPut(gameServer.simple) {
             PerServerConfigPrefsCore(
                 gameServer,
-                context
+                context,
             )
         }
 

@@ -5,12 +5,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun CardPriorityScreen(
-    vm: CardPriorityViewModel = viewModel()
-) {
+fun CardPriorityScreen(vm: CardPriorityViewModel = viewModel()) {
     CardPriorityView(
         items = vm.cardPriorityItems,
-        useServantPriority = vm.useServantPriority
     )
 
     DisposableEffect(vm) {

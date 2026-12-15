@@ -3,6 +3,7 @@ package io.github.fate_grand_automata.ui.drag_sort
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,16 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-data class DragSortItemStyle(
-    val backgroundColor: Color,
-    val contentColor: Color,
-    val text: String
-)
+data class DragSortItemStyle(val backgroundColor: Color, val contentColor: Color, val text: String)
 
 /**
  * A horizontal row of labelled chips that the user reorders by dragging one sideways. Dragging
@@ -37,13 +36,19 @@ data class DragSortItemStyle(
  * Dragging starts on a long press. A plain swipe has to stay free for the row's own scrolling,
  * or items that start off-screen can never be brought into view to be dragged at all. The item
  * being dragged shrinks and vibrates, since the long press is otherwise invisible.
+ *
+ * @param fillWidth Splits the width evenly between the items instead of scrolling, so that every
+ * item stays in view while dragging. Only suits rows with a few short labels.
+ * @param onClick Called with the index of a tapped item. Tapping does nothing when it is null.
  */
 @Composable
 fun <T> DragSort(
     items: SnapshotStateList<T>,
     key: (T) -> Any,
     style: @Composable (T) -> DragSortItemStyle,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
+    onClick: ((index: Int) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(listState) { from, to ->
@@ -55,27 +60,45 @@ fun <T> DragSort(
 
     LazyRow(
         state = listState,
-        modifier = modifier
+        userScrollEnabled = !fillWidth,
+        modifier = modifier,
     ) {
         itemsIndexed(items, key = { index, _ -> itemKeys[index] }) { index, item ->
             ReorderableItem(reorderableState, key = itemKeys[index]) { isDragging ->
                 val itemStyle = style(item)
                 val inset by animateColorAsState(
-                    if (isDragging) MaterialTheme.colorScheme.background else Color.Transparent
+                    if (isDragging) MaterialTheme.colorScheme.background else Color.Transparent,
                 )
 
                 Text(
                     text = itemStyle.text,
                     color = itemStyle.contentColor,
                     fontSize = 16.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
+                        .then(
+                            if (fillWidth) {
+                                Modifier.fillParentMaxWidth(1f / items.size)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .then(
+                            if (onClick != null) {
+                                Modifier.clickable { onClick(index) }
+                            } else {
+                                Modifier
+                            },
+                        )
                         .longPressDraggableHandle(
                             onDragStarted = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             },
                             onDragStopped = {
                                 haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                            }
+                            },
                         )
                         .background(itemStyle.backgroundColor)
                         /*
@@ -85,7 +108,7 @@ fun <T> DragSort(
                          * so a shadow or a scale would be painted over by the next chip.
                          */
                         .border(2.dp, inset)
-                        .padding(horizontal = 20.dp, vertical = 10.dp)
+                        .padding(horizontal = if (fillWidth) 4.dp else 20.dp, vertical = 10.dp),
                 )
             }
         }

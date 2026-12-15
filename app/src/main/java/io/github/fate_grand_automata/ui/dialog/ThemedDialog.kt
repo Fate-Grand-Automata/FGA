@@ -6,10 +6,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 @Composable
-fun ThemedDialog(
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit
-) {
+fun ThemedDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     val shapes = MaterialTheme.shapes
@@ -17,14 +14,14 @@ fun ThemedDialog(
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
-            usePlatformDefaultWidth = false
-        )
+            usePlatformDefaultWidth = false,
+        ),
     ) {
         MaterialTheme(
             colorScheme = colors,
             typography = typography,
             shapes = shapes,
-            content = content
+            content = content,
         )
     }
 }
