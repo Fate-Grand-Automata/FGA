@@ -61,3 +61,11 @@ fun isStable(version: String): Boolean {
 tasks.withType<DependencyUpdatesTask>().configureEach {
     rejectVersionIf { !isStable(candidate.version) }
 }
+
+dependencies {
+    constraints {
+        // Workaround for Hilt potentially lagging behind latest Kotlin:
+        // https://github.com/google/dagger/issues/5415
+        ksp(libs.kotlin.metadataJvm)
+    }
+}
