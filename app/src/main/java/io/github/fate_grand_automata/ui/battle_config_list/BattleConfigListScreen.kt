@@ -599,8 +599,8 @@ private fun BattleConfigCard(
     modifier: Modifier = Modifier,
 ) {
     val savedName by config.name.remember()
-    // The stored default is "--", so a config that was never named shows this instead
-    val hasName = remember(savedName) { config.name.isSet() }
+    // A new config's name is the default "--" until it's named in the editor
+    val hasName = remember(savedName) { !config.isEmpty() }
     val name = if (hasName) savedName else stringResource(R.string.battle_config_list_new)
     val notes by config.notes.remember()
     val materials by config.materials.remember()

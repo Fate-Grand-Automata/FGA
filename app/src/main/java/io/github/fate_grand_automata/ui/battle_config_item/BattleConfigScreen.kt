@@ -130,8 +130,8 @@ private fun BattleConfigContent(
                 )
             }
 
-            // A config needs a name before anything else can be set
-            var hasName by remember { mutableStateOf(config.name.isSet()) }
+            // A new config needs a name before anything else can be set
+            var hasName by remember { mutableStateOf(!config.isEmpty()) }
 
             Heading(
                 text = stringResource(R.string.battle_config_edit),

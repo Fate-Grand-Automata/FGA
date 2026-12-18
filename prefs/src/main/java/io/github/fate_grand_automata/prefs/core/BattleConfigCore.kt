@@ -40,6 +40,12 @@ class BattleConfigCore(val id: String, val context: Context) {
 
     fun export(): Map<String, *> = sharedPrefs.all
 
+    /**
+     * Whether nothing is saved yet. The editor asks for the name before anything else, so this
+     * is a new config that hasn't been named.
+     */
+    fun isEmpty() = sharedPrefs.all.isEmpty()
+
     val name = maker.string("autoskill_name", "--")
     val skillCommand = maker.string("autoskill_cmd")
     val notes = maker.string("autoskill_notes")
