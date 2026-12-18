@@ -42,7 +42,7 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
 
     /**
      * The configs sorted by server, then by name. It updates when a config's server or name
-     * changes too, such as in the editor beside the list on wide screens.
+     * changes too, such as in the editor beside the list on large screens.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val battleConfigItems: Flow<List<Item>> = prefsCore

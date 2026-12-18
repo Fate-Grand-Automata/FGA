@@ -29,8 +29,6 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.ui.FgaScreen
 import io.github.fate_grand_automata.ui.LocalNavigateBack
-import io.github.fate_grand_automata.ui.LocalTabActionSlot
-import io.github.fate_grand_automata.ui.TabActionSlot
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigDestination
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigScreen
 import io.github.fate_grand_automata.ui.battle_config_item.BattleConfigScreenViewModel
@@ -51,9 +49,16 @@ import io.github.fate_grand_automata.ui.spam.SpamScreen
 import io.github.fate_grand_automata.ui.spam.SpamScreenViewModel
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
 
-/** Whether the screen is wide enough for a navigation rail and two panes, like landscape phones and tablets. */
+/** Whether the screen is wide enough for a navigation rail, like landscape phones and tablets. */
 val isWideScreen: Boolean
     @Composable get() = LocalConfiguration.current.screenWidthDp >= 600
+
+/**
+ * Whether the screen fits the battle config list and an open config side by side, like tablets and
+ * PC emulators. Landscape phones are too short for it.
+ */
+val isLargeScreen: Boolean
+    @Composable get() = LocalConfiguration.current.let { it.screenWidthDp >= 840 && it.screenHeightDp >= 480 }
 
 @Composable
 fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
@@ -67,11 +72,12 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
     )
 
     val wide = isWideScreen
+    val large = isLargeScreen
 
     val currentTab = TopLevelDestination.of(backStack.lastOrNull() as? Route)
-        // On wide screens an open config shares the screen with the list, so its tab stays selected
+        // On large screens an open config shares the screen with the list, so its tab stays selected
         ?: TopLevelDestination.BattleConfigs.takeIf {
-            wide &&
+            large &&
                 backStack.lastOrNull() is Route.BattleConfigItem &&
                 backStack.getOrNull(backStack.size - 2) == Route.BattleConfigList
         }
@@ -112,12 +118,9 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
             null
         }
 
-    val tabActionSlot = remember { TabActionSlot() }
-
     FgaScreen {
         CompositionLocalProvider(
             LocalNavigateBack provides navigateBack,
-            LocalTabActionSlot provides tabActionSlot.takeIf { wide },
         ) {
             // NavDisplay keeps one place in the tree, so showing the bar doesn't reset the screens
             Row {
@@ -125,7 +128,6 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
                     MainNavigationRail(
                         selected = currentTab,
                         onSelect = onSelectTab,
-                        tabActions = tabActionSlot,
                     )
                 }
 
@@ -135,7 +137,7 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
                 ) {
                     FgaNavDisplay(
                         backStack = backStack,
-                        wide = wide,
+                        large = large,
                         vm = vm,
                         supportVm = supportVm,
                         modifier = Modifier
@@ -154,7 +156,7 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
 @Composable
 private fun FgaNavDisplay(
     backStack: NavBackStack<NavKey>,
-    wide: Boolean,
+    large: Boolean,
     vm: MainScreenViewModel,
     supportVm: SupportViewModel,
     modifier: Modifier = Modifier,
@@ -169,8 +171,8 @@ private fun FgaNavDisplay(
         modifier = modifier,
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
-        // Narrow screens show one entry at a time
-        sceneStrategies = if (wide) listOf(listDetailStrategy) else emptyList(),
+        // Smaller screens show one entry at a time
+        sceneStrategies = if (large) listOf(listDetailStrategy) else emptyList(),
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -313,14 +315,14 @@ private fun FgaNavDisplay(
 
 /**
  * Opens a config above the list, in place of the config open before and any of its child screens
- * (Card Priority, etc.). On wide screens the list stays visible beside it.
+ * (Card Priority, etc.). On large screens the list stays visible beside it.
  */
 private fun NavBackStack<NavKey>.openBattleConfig(id: String) {
     closeBattleConfig()
     add(Route.BattleConfigItem(id))
 }
 
-/** Removes everything above the list, such as the config open beside it on wide screens. */
+/** Removes everything above the list, such as the config open beside it on large screens. */
 private fun NavBackStack<NavKey>.closeBattleConfig() {
     val listIndex = indexOfLast { it is Route.BattleConfigList }
     check(listIndex >= 0) { "Route.BattleConfigList not found on the back stack" }

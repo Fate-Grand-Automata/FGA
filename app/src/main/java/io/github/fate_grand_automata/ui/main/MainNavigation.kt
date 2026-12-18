@@ -1,13 +1,10 @@
 package io.github.fate_grand_automata.ui.main
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,8 +32,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
-import io.github.fate_grand_automata.ui.TabActionFab
-import io.github.fate_grand_automata.ui.TabActionSlot
 import io.github.fate_grand_automata.ui.VectorIcon
 import io.github.fate_grand_automata.ui.icon
 
@@ -77,20 +72,11 @@ fun MainNavigationBar(selected: TopLevelDestination, onSelect: (TopLevelDestinat
     }
 }
 
-/**
- * The navigation rail for wide screens, shown beside the content.
- *
- * @param tabActions holds the tabs' main buttons; the selected tab's, such as Start Service, is
- * shown at the bottom where the thumb reaches it
- */
+/** The navigation rail for wide screens, shown beside the content. */
 @Composable
-fun MainNavigationRail(
-    selected: TopLevelDestination,
-    onSelect: (TopLevelDestination) -> Unit,
-    tabActions: TabActionSlot,
-) {
+fun MainNavigationRail(selected: TopLevelDestination, onSelect: (TopLevelDestination) -> Unit) {
     NavigationRail {
-        // Scrolls on landscape phones too short for the destinations and the button
+        // Centered, and scrolls if a large font makes the destinations taller than the screen
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f),
@@ -119,16 +105,6 @@ fun MainNavigationRail(
                 }
 
                 Spacer(Modifier.weight(1f))
-
-                // Keeps its space on every tab, so the destinations don't move when switching tabs
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .padding(vertical = 16.dp)
-                        .size(56.dp),
-                ) {
-                    tabActions.actionOf(selected)?.let { TabActionFab(it) }
-                }
             }
         }
     }

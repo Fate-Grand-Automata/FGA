@@ -55,9 +55,9 @@ import io.github.fate_grand_automata.ui.StartMediaProjection
 import io.github.fate_grand_automata.ui.TabAction
 import io.github.fate_grand_automata.ui.TabActionButton
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
+import io.github.fate_grand_automata.ui.floatingButtonClearance
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.remember
-import io.github.fate_grand_automata.ui.tabActionClearance
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
 import rikka.shizuku.Shizuku
 
@@ -385,7 +385,7 @@ private fun MainScreenContent(
 
                 ScriptGuideGrid(
                     openWikiPage = openWikiPage,
-                    contentPadding = PaddingValues(top = 16.dp, end = 16.dp, bottom = tabActionClearance),
+                    contentPadding = PaddingValues(top = 16.dp, end = 16.dp, bottom = floatingButtonClearance),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
@@ -400,7 +400,7 @@ private fun MainScreenContent(
 
                 ScriptGuideGrid(
                     openWikiPage = openWikiPage,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = tabActionClearance),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = floatingButtonClearance),
                     header = {
                         if (!setupDone) {
                             // The grid's own spacing is smaller than the gap wanted below the checklist
@@ -456,11 +456,10 @@ private fun BoxScope.OverlayServiceToggleButton(serviceStarted: Boolean, toggleS
         }
 
     TabActionButton(
-        tab = TopLevelDestination.Home,
         action = TabAction(
             label = stringResource(if (serviceStarted) R.string.stop_service else R.string.start_service),
             // Not a play icon, since the overlay's play button starts the scripts
-            icon = if (serviceStarted) icon(R.drawable.ic_close) else icon(Icons.Default.PowerSettingsNew),
+            icon = icon(Icons.Default.PowerSettingsNew),
             containerColor = backgroundColor,
             contentColor = foregroundColor,
             onClick = toggleService,

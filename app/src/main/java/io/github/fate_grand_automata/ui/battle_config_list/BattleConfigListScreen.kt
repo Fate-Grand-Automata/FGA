@@ -66,6 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,8 +75,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -94,14 +101,13 @@ import io.github.fate_grand_automata.ui.dialog.FgaDialog
 import io.github.fate_grand_automata.ui.floatingButtonClearance
 import io.github.fate_grand_automata.ui.gridColumns
 import io.github.fate_grand_automata.ui.icon
-import io.github.fate_grand_automata.ui.main.TopLevelDestination
 import io.github.fate_grand_automata.ui.prefs.remember
-import io.github.fate_grand_automata.ui.tabActionClearance
 import io.github.fate_grand_automata.util.simpleStringRes
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
- * @param openConfig the ID of the config open beside the list on wide screens, which is highlighted
+ * @param openConfig the ID of the config open beside the list on large screens, which is highlighted
  * @param closeConfig closes [openConfig], when it gets deleted from the list
  */
 @Composable
@@ -161,11 +167,7 @@ fun BattleConfigListScreen(
         selectedConfigs = selectedConfigs,
         action = {
             when (it) {
-                BattleConfigListAction.AddNew -> {
-                    // The navigation rail keeps the button during a selection
-                    vm.endSelection()
-                    navigate(vm.newConfig().id)
-                }
+                BattleConfigListAction.AddNew -> navigate(vm.newConfig().id)
 
                 BattleConfigListAction.Delete -> deleteConfirmDialog.show()
 
@@ -236,17 +238,23 @@ private fun BattleConfigListContent(
         modifier = Modifier
             .fillMaxSize(),
     ) {
-        // The list is narrow beside an open config on wide screens
+        // The list is narrow beside an open config on large screens
         val compactSelectionActions = maxWidth < 400.dp
+
+        // Leaves more room for the list, such as on landscape phones
+        val header = remember { ScrollAwayHeader() }
 
         Column(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize()
+                .nestedScroll(header),
         ) {
             // No title, since the navigation bar already shows which screen this is
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
+                    .clipToBounds()
+                    .scrollAway(header)
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .padding(start = 16.dp, end = 4.dp),
@@ -282,7 +290,7 @@ private fun BattleConfigListContent(
                 ConfigGrid(
                     configs = configsOn(server),
                     // Lets the last cards scroll out from under the buttons at the bottom
-                    bottomPadding = if (selectionMode) floatingButtonClearance else tabActionClearance,
+                    bottomPadding = floatingButtonClearance,
                     // On a server's page, every card would show the same server
                     showServer = server == null,
                     openConfig = openConfig,
@@ -296,7 +304,6 @@ private fun BattleConfigListContent(
         }
 
         TabActionButton(
-            tab = TopLevelDestination.BattleConfigs,
             action = TabAction(
                 label = stringResource(R.string.battle_config_list_new),
                 icon = icon(Icons.Default.Add),
@@ -305,7 +312,7 @@ private fun BattleConfigListContent(
                 contentColor = MaterialTheme.colorScheme.onSecondary,
                 onClick = { action(BattleConfigListAction.AddNew) },
             ),
-            floatingVisible = !selectionMode,
+            visible = !selectionMode,
         )
 
         AnimatedVisibility(
@@ -318,6 +325,36 @@ private fun BattleConfigListContent(
         ) {
             SelectionActions(action, iconsOnly = compactSelectionActions)
         }
+    }
+}
+
+/**
+ * Moves a header up out of view while the content below it scrolls up, and brings it back as soon
+ * as the content scrolls down. Pass it to [nestedScroll] on a parent of both, and to [scrollAway]
+ * on the header.
+ */
+private class ScrollAwayHeader : NestedScrollConnection {
+    var height = 0
+
+    // How far the header is moved up, from 0 to -height
+    var offset by mutableFloatStateOf(0f)
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        val previous = offset
+        offset = (offset + available.y).coerceIn(-height.toFloat(), 0f)
+
+        return Offset(0f, offset - previous)
+    }
+}
+
+/** Takes only the part of the height that [header] leaves in view, so the content below moves up with it. */
+private fun Modifier.scrollAway(header: ScrollAwayHeader) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    header.height = placeable.height
+    val offset = header.offset.roundToInt()
+
+    layout(placeable.width, placeable.height + offset) {
+        placeable.place(0, offset)
     }
 }
 
@@ -699,7 +736,7 @@ private fun ServerBadge(text: String) {
     )
 }
 
-/** Fills the editor pane beside the list on wide screens while no config is open. */
+/** Fills the editor pane beside the list on large screens while no config is open. */
 @Composable
 fun NoConfigOpen() {
     Box(
