@@ -39,6 +39,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -46,6 +48,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -60,10 +63,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,6 +81,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -84,7 +91,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -211,13 +220,30 @@ private fun BattleConfigListContent(
     selectedConfigs: Set<String>,
     action: (BattleConfigListAction) -> Unit,
 ) {
-    val configs = items.map { it.config }
-    val configsByServer = items.groupBy({ it.server }, { it.config })
-    val servers = configsByServer.keys.filterNotNull()
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+
+    fun closeSearch() {
+        searching = false
+        query = ""
+    }
+
+    BackHandler(
+        enabled = searching,
+        onBack = { closeSearch() },
+    )
+
+    val search = query.trim()
+    val matches = if (search.isEmpty()) items else items.filter { it.matches(search) }
+
+    val configs = matches.map { it.config }
+    val configsByServer = matches.groupBy({ it.server }, { it.config })
+    // From every config, so that a search doesn't take away the page it is on
+    val servers = items.mapNotNull { it.server }.distinct()
 
     // One page per server filter; the null page shows every config
     val pages = listOf(null) + servers
-    fun configsOn(server: GameServer?) = if (server == null) configs else configsByServer.getValue(server)
+    fun configsOn(server: GameServer?) = if (server == null) configs else configsByServer[server].orEmpty()
     val pageKeys = pages.map { it?.serialize() }
 
     // The chosen page, by GameServer.serialize(), so it stays on its server when servers come or go
@@ -244,38 +270,65 @@ private fun BattleConfigListContent(
         // Leaves more room for the list, such as on landscape phones
         val header = remember { ScrollAwayHeader() }
 
+        // The search field stays in view while it filters the list
+        SideEffect { header.pinned = searching }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .nestedScroll(header),
         ) {
-            // No title, since the navigation bar already shows which screen this is
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
                 modifier = Modifier
                     .clipToBounds()
-                    .scrollAway(header)
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(start = 16.dp, end = 4.dp),
+                    .scrollAway(header),
             ) {
-                Box(
+                // No title, since the navigation bar already shows which screen this is
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .weight(1f),
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .padding(start = 16.dp, end = 4.dp),
                 ) {
-                    if (servers.isNotEmpty()) {
-                        ServerFilterChips(
-                            pages = pages,
-                            counts = pages.map { configsOn(it).size },
-                            selectedPage = pagerState.targetPage,
-                            onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
-                        )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f),
+                    ) {
+                        if (servers.isNotEmpty()) {
+                            ServerFilterChips(
+                                pages = pages,
+                                counts = pages.map { configsOn(it).size },
+                                selectedPage = pagerState.targetPage,
+                                onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
+                            )
+                        }
+                    }
+
+                    if (!searching) {
+                        IconButton(onClick = { searching = true }) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = stringResource(R.string.battle_config_list_search),
+                            )
+                        }
+                    }
+
+                    // Export works on the selection while there is one, so Export all would be misleading
+                    if (!selectionMode) {
+                        ListMenu(action)
                     }
                 }
 
-                // Export works on the selection while there is one, so Export all would be misleading
-                if (!selectionMode) {
-                    ListMenu(action)
+                if (searching) {
+                    SearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        onClose = { closeSearch() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    )
                 }
             }
 
@@ -289,6 +342,11 @@ private fun BattleConfigListContent(
 
                 ConfigGrid(
                     configs = configsOn(server),
+                    emptyText = if (search.isEmpty()) {
+                        stringResource(R.string.battle_config_list_no_items)
+                    } else {
+                        stringResource(R.string.battle_config_list_no_matches, search)
+                    },
                     // Lets the last cards scroll out from under the buttons at the bottom
                     bottomPadding = floatingButtonClearance,
                     // On a server's page, every card would show the same server
@@ -328,6 +386,40 @@ private fun BattleConfigListContent(
     }
 }
 
+/** Filters the configs by [query], and takes the keyboard focus when it appears. */
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(focusRequester) {
+        focusRequester.requestFocus()
+    }
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(stringResource(R.string.battle_config_list_search_hint)) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = {
+            IconButton(onClick = onClose) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.battle_config_list_search_close))
+            }
+        },
+        singleLine = true,
+        // The list filters while typing, so the keyboard's search key only hides the keyboard
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        modifier = modifier
+            .focusRequester(focusRequester),
+    )
+}
+
 /**
  * Moves a header up out of view while the content below it scrolls up, and brings it back as soon
  * as the content scrolls down. Pass it to [nestedScroll] on a parent of both, and to [scrollAway]
@@ -336,10 +428,24 @@ private fun BattleConfigListContent(
 private class ScrollAwayHeader : NestedScrollConnection {
     var height = 0
 
+    // Keeps the header in view
+    var pinned = false
+        set(value) {
+            field = value
+
+            if (value) {
+                offset = 0f
+            }
+        }
+
     // How far the header is moved up, from 0 to -height
     var offset by mutableFloatStateOf(0f)
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (pinned) {
+            return Offset.Zero
+        }
+
         val previous = offset
         offset = (offset + available.y).coerceIn(-height.toFloat(), 0f)
 
@@ -500,6 +606,7 @@ private fun SelectionActions(action: (BattleConfigListAction) -> Unit, iconsOnly
 @Composable
 private fun ConfigGrid(
     configs: List<BattleConfigCore>,
+    emptyText: String,
     bottomPadding: Dp,
     showServer: Boolean,
     openConfig: String?,
@@ -535,7 +642,7 @@ private fun ConfigGrid(
             if (configs.isEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.battle_config_list_no_items),
+                        emptyText,
                         modifier = Modifier
                             .padding(16.dp),
                     )

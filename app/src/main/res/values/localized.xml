@@ -13,6 +13,10 @@
     <string name="support_imgs_extracted">"Support images extracted successfully"</string>
     <string name="support_imgs_extract_failed">"Couldn't extract support images"</string>
     <string name="battle_config_list_no_items">"No configs"</string>
+    <string name="battle_config_list_no_matches">"No config names or notes contain “%1$s”"</string>
+    <string name="battle_config_list_search">"Search"</string>
+    <string name="battle_config_list_search_hint">"Search names and notes"</string>
+    <string name="battle_config_list_search_close">"Close search"</string>
     <string name="battle_config_list_import">"Import"</string>
     <string name="battle_config_list_new">"New config"</string>
     <string name="battle_config_list_all">"All"</string>

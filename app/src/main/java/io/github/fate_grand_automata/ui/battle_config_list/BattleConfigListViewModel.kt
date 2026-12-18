@@ -32,8 +32,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val prefs: IPreferences) : ViewModel() {
-    /** A config with the server and name it is sorted by. */
-    data class Item(val config: BattleConfigCore, val server: GameServer?, val name: String)
+    /** A config with the server and name it is sorted by, and the notes it can be searched by. */
+    data class Item(val config: BattleConfigCore, val server: GameServer?, val name: String, val notes: String) {
+        fun matches(query: String) = name.contains(query, ignoreCase = true) || notes.contains(query, ignoreCase = true)
+    }
 
     // Configs without a server first, then NA, JP, CN, TW, KR
     private val itemOrder = compareBy<Item, Int?>(nullsFirst()) { item ->
@@ -41,8 +43,8 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
     }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
 
     /**
-     * The configs sorted by server, then by name. It updates when a config's server or name
-     * changes too, such as in the editor beside the list on large screens.
+     * The configs sorted by server, then by name. It updates when a config's server, name or
+     * notes change too, such as in the editor beside the list on large screens.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val battleConfigItems: Flow<List<Item>> = prefsCore
@@ -52,8 +54,8 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
             val items = keys.map { key ->
                 val config = prefsCore.forBattleConfig(key)
 
-                combine(config.server.asFlow(), config.name.asFlow()) { server, name ->
-                    Item(config, server.asGameServer(), name)
+                combine(config.server.asFlow(), config.name.asFlow(), config.notes.asFlow()) { server, name, notes ->
+                    Item(config, server.asGameServer(), name, notes)
                 }
             }
 
