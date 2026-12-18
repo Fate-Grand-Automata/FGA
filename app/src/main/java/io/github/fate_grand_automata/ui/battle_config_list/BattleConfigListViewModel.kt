@@ -11,14 +11,19 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.BattleConfigFile
 import io.github.fate_grand_automata.prefs.core.BattleConfigCore
 import io.github.fate_grand_automata.prefs.core.PrefsCore
+import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.util.toggle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -27,13 +32,36 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val prefs: IPreferences) : ViewModel() {
-    val battleConfigItems = prefsCore
+    /** A config with the server and name it is sorted by. */
+    data class Item(val config: BattleConfigCore, val server: GameServer?, val name: String)
+
+    // Configs without a server first, then NA, JP, CN, TW, KR
+    private val itemOrder = compareBy<Item, Int?>(nullsFirst()) { item ->
+        item.server?.let { GameServers.values.indexOf(it) }
+    }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+
+    /**
+     * The configs sorted by server, then by name. It updates when a config's server or name
+     * changes too, such as in the editor beside the list on wide screens.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val battleConfigItems: Flow<List<Item>> = prefsCore
         .battleConfigList
         .asFlow()
-        .map { list ->
-            list
-                .map { key -> prefsCore.forBattleConfig(key) }
-                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name.get() })
+        .flatMapLatest { keys ->
+            val items = keys.map { key ->
+                val config = prefsCore.forBattleConfig(key)
+
+                combine(config.server.asFlow(), config.name.asFlow()) { server, name ->
+                    Item(config, server.asGameServer(), name)
+                }
+            }
+
+            if (items.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(items) { it.sortedWith(itemOrder) }
+            }
         }
 
     private val _selectedConfigs = MutableStateFlow(emptySet<String>())

@@ -4,22 +4,33 @@
 string — add and edit them there, in the source tree. `values/strings.xml` is only for
 `translatable="false"` values (app name, server names, links, language labels).
 
-The translated `values-*/localized.xml` files are synced from POEditor, so translations are
-normally *not* edited in-repo; touch them only as a deliberate exception. The
-`MissingTranslation` lint errors that follow are the expected steady state.
+The translated `values-*/localized.xml` files can be edited in-repo as well as on POEditor;
+see the sync below. The `MissingTranslation` lint errors are the expected steady state.
 
 ## The POEditor sync
 
-POEditor exchanges strings with the repo through the dedicated **`translations` branch** —
-never with `master` directly. Only the GitHub user **reconman** can trigger an import or an
-export from the POEditor website.
+**Repo to POEditor (automatic).** When a push to `master` changes a `values-*/localized.xml`,
+`.github/workflows/upload-translations.yml` resets the **`translations`** branch to `master` and
+uploads each `<string>` whose translation differs from POEditor's, marked as fuzzy so translators
+review it there. It skips `<string-array>` entries and strings that aren't POEditor terms yet, so
+change those on POEditor instead.
 
-Both directions follow the same rules:
+The upload also replaces POEditor edits that aren't on `master` yet, and the reset drops an
+export still waiting on `translations`. So before merging a change to a translated file, export
+the POEditor edits and merge that export into `master`.
 
-1. Bring `translations` up to date with `master` first, so POEditor sees the current source
-   strings and the export cannot revert unrelated changes.
-2. Trigger the import (source strings from the repo into POEditor) or the export
-   (translations from POEditor back into the repo) on the POEditor website.
+**New source strings (automatic).** POEditor imports new and changed English strings from the
+repo by itself.
+
+**POEditor to repo (manual).** Only the GitHub user **reconman** can trigger an export of the
+translations on the POEditor website. It lands on the `translations` branch, never on `master`
+directly.
+
+1. Make sure `translations` matches `master` first, so the export cannot revert unrelated
+   changes: `git fetch origin && git push --force origin origin/master:translations`. Running
+   the upload workflow would reset it too, but would also replace the POEditor edits the export
+   is meant to bring in.
+2. Trigger the export on the POEditor website.
 3. **Review every export for lost translations before merging** — the export is lossy in
    practice. Pay particular attention to `<string-array>` entries, which are the most
    frequent casualty.

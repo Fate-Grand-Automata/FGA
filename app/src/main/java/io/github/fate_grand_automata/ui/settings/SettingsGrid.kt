@@ -1,23 +1,25 @@
 package io.github.fate_grand_automata.ui.settings
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.fate_grand_automata.ui.FGACardColors
+import io.github.fate_grand_automata.ui.gridColumns
 
 /**
- * One setting of a tab, with an optional [below] part, such as a sub-option, shown under it.
+ * One setting of a tab, with an optional [below] part, such as a sub-option, that always stays
+ * in the same column under it.
  */
 class SettingsEntry(val content: @Composable () -> Unit, val below: (@Composable () -> Unit)?)
 
@@ -33,63 +35,49 @@ class SettingsEntries {
 }
 
 /**
- * Shows [entries] in as many columns as fit: one in portrait, more in landscape.
- *
- * Entries in the same row get the row's height, so their icons, text and switches line up.
- * The [SettingsEntry.below] parts come after that row, each under its own entry.
+ * Shows [entries] in as many columns as fit, one card per column: one in portrait, more in
+ * landscape. The columns fill top to bottom, left column first, so they read in order. A tab with
+ * too few entries for several columns leaves the right ones empty.
  */
 @Composable
-fun SettingsGrid(entries: List<SettingsEntry>, state: LazyListState, modifier: Modifier = Modifier) {
+fun SettingsGrid(entries: List<SettingsEntry>, state: ScrollState, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier) {
-        val columns = (maxWidth / minColumnWidth).toInt().coerceAtLeast(1)
+        val gap = 16.dp
+        val columns = gridColumns(maxWidth - gap * 2, minColumnWidth, gap)
+        val filledColumns = (entries.size / MIN_ENTRIES_PER_COLUMN).coerceIn(1, columns)
+        val perColumn = ((entries.size + filledColumns - 1) / filledColumns).coerceAtLeast(1)
+        val columnEntries = entries.chunked(perColumn)
 
-        LazyColumn(
-            state = state,
-            contentPadding = PaddingValues(bottom = 16.dp),
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier
+                .verticalScroll(state)
+                .padding(gap),
         ) {
-            items(entries.chunked(columns)) { row ->
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .height(IntrinsicSize.Min),
-                    ) {
-                        row.forEach { entry ->
-                            // Passes the row's height on to the entry, which centers its content in it
-                            Box(
-                                propagateMinConstraints = true,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            ) {
-                                entry.content()
-                            }
-                        }
-
-                        repeat(columns - row.size) {
-                            Spacer(Modifier.weight(1f))
-                        }
-                    }
-
-                    if (row.any { it.below != null }) {
-                        Row {
-                            row.forEach { entry ->
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f),
-                                ) {
-                                    entry.below?.invoke()
-                                }
-                            }
-
-                            repeat(columns - row.size) {
-                                Spacer(Modifier.weight(1f))
-                            }
+            columnEntries.forEach { column ->
+                Card(
+                    colors = FGACardColors(),
+                    modifier = Modifier
+                        .weight(1f),
+                ) {
+                    Column {
+                        column.forEach { entry ->
+                            entry.content()
+                            entry.below?.invoke()
                         }
                     }
                 }
+            }
+
+            // Keeps the cards as wide as they would be with every column filled
+            repeat(columns - columnEntries.size) {
+                Spacer(Modifier.weight(1f))
             }
         }
     }
 }
 
 private val minColumnWidth = 300.dp
+
+private const val MIN_ENTRIES_PER_COLUMN = 3

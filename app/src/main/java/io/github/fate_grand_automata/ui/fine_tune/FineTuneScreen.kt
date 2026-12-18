@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,8 +28,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.ui.FGACardColors
+import io.github.fate_grand_automata.ui.GridRow
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.Tabbed
+import io.github.fate_grand_automata.ui.gridColumns
 
 @Composable
 fun FineTuneScreen(vm: FineTuneSettingsViewModel = viewModel()) {
@@ -82,9 +84,7 @@ fun FineTuneScreen(vm: FineTuneSettingsViewModel = viewModel()) {
 @Composable
 private fun FineTuneGrid(items: List<FineTuneItem>) {
     BoxWithConstraints {
-        val columns = ((maxWidth - edgePadding * 2 + cardSpacing) / (minCardWidth + cardSpacing))
-            .toInt()
-            .coerceAtLeast(1)
+        val columns = gridColumns(maxWidth - edgePadding * 2, minCardWidth, cardSpacing)
 
         LazyColumn(
             // Leaves room under the last card for the reset button
@@ -92,32 +92,12 @@ private fun FineTuneGrid(items: List<FineTuneItem>) {
             verticalArrangement = Arrangement.spacedBy(cardSpacing),
         ) {
             items(items.chunked(columns)) { row ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(cardSpacing),
-                    modifier = Modifier
-                        .height(IntrinsicSize.Min),
-                ) {
-                    row.forEach {
-                        /* Ties the card's saved state, like an open hint dialog, to its setting.
-                         * Otherwise a rotation that changes the column count hands it to whichever
-                         * setting now sits at the same position. */
-                        key(it.name) {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            ) {
-                                it.FineTuneSetter()
-                            }
-                        }
-                    }
-
-                    repeat(columns - row.size) {
-                        Spacer(Modifier.weight(1f))
+                GridRow(row, columns, cardSpacing, key = { it.name }) { item, modifier ->
+                    Card(
+                        colors = FGACardColors(),
+                        modifier = modifier,
+                    ) {
+                        item.FineTuneSetter()
                     }
                 }
             }

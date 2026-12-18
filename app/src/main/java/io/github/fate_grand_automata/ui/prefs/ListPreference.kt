@@ -58,42 +58,36 @@ fun <T> Pref<T>.ListPreference(
 
     val value = entries[selected] ?: summary
 
-    if (hint == null) {
-        Preference(
-            title = title,
-            summary = value,
-            singleLineTitle = singleLineTitle,
-            icon = icon,
-            enabled = enabled,
-            onClick = { dialog.show() },
-            modifier = modifier,
-        )
-    } else {
+    val summaryContent: (@Composable () -> Unit)? = when {
         // The value stands out from the explanation below it
-        Preference(
-            title = {
-                StatusWrapper(enabled) {
-                    Text(text = title, maxLines = if (singleLineTitle) 1 else Int.MAX_VALUE)
-                }
-            },
-            summary = {
-                StatusWrapper(enabled) {
-                    Column {
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = if (enabled) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                        )
+        hint != null -> {
+            {
+                Column {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = if (enabled) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                    )
 
-                        Text(text = hint, style = preferenceSummaryStyle)
-                    }
+                    Text(text = hint, style = preferenceSummaryStyle)
                 }
-            },
-            icon = icon,
-            enabled = enabled,
-            onClick = { dialog.show() },
-            modifier = modifier,
-        )
+            }
+        }
+
+        value.isNotBlank() -> {
+            { Text(text = value, style = preferenceSummaryStyle) }
+        }
+
+        else -> null
     }
+
+    Preference(
+        title = { PreferenceTitle(title, singleLineTitle, enabled) },
+        summary = summaryContent?.let { { StatusWrapper(enabled, it) } },
+        icon = icon,
+        enabled = enabled,
+        onClick = { dialog.show() },
+        modifier = modifier,
+    )
 }

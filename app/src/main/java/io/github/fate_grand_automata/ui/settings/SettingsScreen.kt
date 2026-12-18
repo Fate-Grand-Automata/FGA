@@ -5,20 +5,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,71 +35,49 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(), navigateToFineTune: () -
         vm.pickedDirectory(it)
     }
 
-    SettingsContent(
-        vm = vm,
-        goToFineTune = navigateToFineTune,
-        pickDirectory = { pickDirectory.launch(Uri.EMPTY) },
-    )
-}
-
-@Composable
-private fun SettingsContent(vm: SettingsViewModel, goToFineTune: () -> Unit, pickDirectory: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        Tabbed(
-            items = SettingsTab.entries.toList(),
-            heading = { Text(stringResource(it.stringRes)) },
-            content = {
-                Card(
-                    modifier = Modifier
-                        .padding(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                ) {
-                    val listState = rememberLazyListState()
-                    val entries = SettingsEntries()
-                        .apply {
-                            when (it) {
-                                SettingsTab.Battle -> battleGroup(vm.prefsCore)
-                                SettingsTab.Storage -> storageGroup(vm, onPickDirectory = pickDirectory)
-                                SettingsTab.Advanced -> advancedGroup(vm.prefsCore, goToFineTune = goToFineTune)
-                            }
-                        }
-                        .entries
-
-                    Box {
-                        SettingsGrid(
-                            entries = entries,
-                            state = listState,
-                        )
-
-                        ScrollDownButton(
-                            listState = listState,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 12.dp),
-                        )
+    Tabbed(
+        items = SettingsTab.entries.toList(),
+        heading = { Text(stringResource(it.stringRes)) },
+        content = {
+            val scrollState = rememberScrollState()
+            val entries = SettingsEntries()
+                .apply {
+                    when (it) {
+                        SettingsTab.Battle -> battleGroup(vm.prefsCore)
+                        SettingsTab.Storage -> storageGroup(vm, onPickDirectory = { pickDirectory.launch(Uri.EMPTY) })
+                        SettingsTab.Advanced -> advancedGroup(vm, goToFineTune = navigateToFineTune)
                     }
                 }
-            },
-            modifier = Modifier
-                .weight(1f),
-        )
-    }
+                .entries
+
+            Box {
+                SettingsGrid(
+                    entries = entries,
+                    state = scrollState,
+                )
+
+                ScrollDownButton(
+                    scrollState = scrollState,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 12.dp),
+                )
+            }
+        },
+        modifier = Modifier
+            .fillMaxSize(),
+    )
 }
 
 /**
  * Shows that the list continues below what fits on the screen, and scrolls down when tapped.
  */
 @Composable
-private fun ScrollDownButton(listState: LazyListState, modifier: Modifier = Modifier) {
+private fun ScrollDownButton(scrollState: ScrollState, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
 
     AnimatedVisibility(
-        visible = listState.canScrollForward,
+        visible = scrollState.canScrollForward,
         enter = fadeIn(),
         exit = fadeOut(),
         modifier = modifier,
@@ -111,7 +85,7 @@ private fun ScrollDownButton(listState: LazyListState, modifier: Modifier = Modi
         SmallFloatingActionButton(
             onClick = {
                 scope.launch {
-                    listState.animateScrollBy(listState.layoutInfo.viewportSize.height * 0.8f)
+                    scrollState.animateScrollBy(scrollState.viewportSize * 0.8f)
                 }
             },
             modifier = Modifier

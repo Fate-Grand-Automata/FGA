@@ -13,6 +13,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,8 +22,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,11 +34,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,13 +47,17 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.accessibility.TapperService
 import io.github.fate_grand_automata.runner.ScriptRunnerService
 import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
+import io.github.fate_grand_automata.shizuku.SHIZUKU_PERMISSION_REQUEST_CODE
 import io.github.fate_grand_automata.shizuku.isShizukuReady
-import io.github.fate_grand_automata.shizuku.shizukuUnavailableReason
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.OnResume
 import io.github.fate_grand_automata.ui.StartMediaProjection
+import io.github.fate_grand_automata.ui.TabAction
+import io.github.fate_grand_automata.ui.TabActionButton
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
+import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.remember
+import io.github.fate_grand_automata.ui.tabActionClearance
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
 import rikka.shizuku.Shizuku
 
@@ -95,11 +97,10 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         )
     }
 
-    var shizukuError by rememberSaveable { mutableStateOf<Int?>(null) }
-    val shizukuErrorDialog = FgaDialog()
-    shizukuErrorDialog.build {
+    val shizukuNotRunningDialog = FgaDialog()
+    shizukuNotRunningDialog.build {
         title(stringResource(R.string.setup_shizuku))
-        shizukuError?.let { message(stringResource(it)) }
+        message(stringResource(R.string.error_shizuku_not_running))
 
         buttons(
             onSubmit = {},
@@ -116,28 +117,21 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     // Picking the folder from the Start Service flow continues starting afterwards
     var startAfterPickingFolder by rememberSaveable { mutableStateOf(false) }
 
-    val pickDirectory: () -> Unit = {
-        startAfterPickingFolder = true
+    fun pickFolder(startAfterwards: Boolean) {
+        startAfterPickingFolder = startAfterwards
         dirPicker?.launch(Uri.EMPTY)
     }
 
-    val chooseFolder: () -> Unit = {
-        startAfterPickingFolder = false
-        dirPicker?.launch(Uri.EMPTY)
-    }
-
-    // Android has no callbacks for these, so they are checked again whenever FGA comes back
-    var hasUsableFolder by remember { mutableStateOf(vm.hasUsableRootDir(context)) }
-    var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
-    var shizukuRunning by remember { mutableStateOf(Shizuku.pingBinder()) }
-    var shizukuReady by remember { mutableStateOf(isShizukuReady()) }
+    // Android has no callbacks for most of these, so they are checked again whenever FGA comes back
+    var setup by remember { mutableStateOf(SetupState.read(context, vm)) }
+    val refreshSetup = { setup = SetupState.read(context, vm) }
 
     // Asking for Shizuku's permission from the Start Service flow continues starting once it's allowed
     var startAfterShizukuPermission by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val permissionListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
-            shizukuReady = isShizukuReady()
+            refreshSetup()
 
             if (grantResult != PackageManager.PERMISSION_GRANTED) {
                 startAfterShizukuPermission = false
@@ -145,12 +139,8 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         }
 
         // Shizuku can be started or stopped while FGA stays open
-        val refreshShizuku = {
-            shizukuRunning = Shizuku.pingBinder()
-            shizukuReady = isShizukuReady()
-        }
-        val binderReceivedListener = Shizuku.OnBinderReceivedListener(refreshShizuku)
-        val binderDeadListener = Shizuku.OnBinderDeadListener(refreshShizuku)
+        val binderReceivedListener = Shizuku.OnBinderReceivedListener(refreshSetup)
+        val binderDeadListener = Shizuku.OnBinderDeadListener(refreshSetup)
 
         Shizuku.addRequestPermissionResultListener(permissionListener)
         Shizuku.addBinderReceivedListener(binderReceivedListener)
@@ -171,22 +161,17 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         }
     }
 
-    val showShizukuError = {
-        shizukuError = shizukuUnavailableReason().resId
-        shizukuErrorDialog.show()
-    }
-
     fun toggleOverlayService() {
         toggling = false
 
         toggleOverlayService(
             context = context,
             vm = vm,
-            pickDirectory = pickDirectory,
+            pickDirectory = { pickFolder(startAfterwards = true) },
             requestNotifications = requestNotifications,
             showOverlayDisabled = { overlayDisabledDialog.show() },
             showAccessibilityDisabled = { accessibilityDisabledDialog.show() },
-            showShizukuNotRunning = showShizukuError,
+            showShizukuNotRunning = { shizukuNotRunningDialog.show() },
             requestShizukuPermission = {
                 startAfterShizukuPermission = true
                 Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
@@ -198,7 +183,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     dirPicker = rememberLauncherForActivityResult(OpenDocTreePersistable()) {
         if (it != null) {
             vm.storageProvider.setRoot(it)
-            hasUsableFolder = true
+            refreshSetup()
 
             if (startAfterPickingFolder) {
                 toggleOverlayService()
@@ -206,18 +191,15 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         }
     }
 
-    LaunchedEffect(shizukuReady) {
-        if (shizukuReady && startAfterShizukuPermission) {
+    LaunchedEffect(setup.shizukuReady) {
+        if (setup.shizukuReady && startAfterShizukuPermission) {
             startAfterShizukuPermission = false
             toggleOverlayService()
         }
     }
 
     OnResume {
-        hasUsableFolder = vm.hasUsableRootDir(context)
-        canDrawOverlays = Settings.canDrawOverlays(context)
-        shizukuRunning = Shizuku.pingBinder()
-        shizukuReady = isShizukuReady()
+        refreshSetup()
 
         if (toggling || vm.autoStartService) {
             toggleOverlayService()
@@ -228,32 +210,36 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     val accessibilityServiceStarted by TapperService.serviceStarted
     val useShizuku by vm.prefsCore.useShizuku.remember()
 
+    // Only the steps that still need doing
     val setupSteps = buildList {
-        add(
-            SetupStep(
-                title = stringResource(R.string.setup_folder),
-                done = hasUsableFolder,
-                action = SetupAction(stringResource(R.string.p_choose_folder_action), chooseFolder),
-            ),
-        )
+        if (!setup.hasUsableFolder) {
+            add(
+                SetupStep(
+                    title = stringResource(R.string.setup_folder),
+                    action = SetupAction(stringResource(R.string.p_choose_folder_action)) {
+                        pickFolder(startAfterwards = false)
+                    },
+                ),
+            )
+        }
 
-        add(
-            SetupStep(
-                title = stringResource(R.string.setup_overlay),
-                done = canDrawOverlays,
-                action = SetupAction(stringResource(R.string.setup_allow)) {
-                    navigate(MainScreenDestinations.OverlaySettings)
-                },
-            ),
-        )
+        if (!setup.canDrawOverlays) {
+            add(
+                SetupStep(
+                    title = stringResource(R.string.setup_overlay),
+                    action = SetupAction(stringResource(R.string.setup_allow)) {
+                        navigate(MainScreenDestinations.OverlaySettings)
+                    },
+                ),
+            )
+        }
 
-        if (useShizuku) {
+        if (useShizuku && !setup.shizukuReady) {
             add(
                 SetupStep(
                     title = stringResource(R.string.setup_shizuku),
-                    done = shizukuReady,
-                    hint = if (shizukuRunning) null else stringResource(R.string.setup_shizuku_not_running),
-                    action = if (shizukuRunning) {
+                    hint = if (setup.shizukuRunning) null else stringResource(R.string.setup_shizuku_not_running),
+                    action = if (setup.shizukuRunning) {
                         SetupAction(stringResource(R.string.setup_allow)) {
                             Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
                         }
@@ -262,11 +248,12 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
                     },
                 ),
             )
-        } else {
+        }
+
+        if (!useShizuku && !accessibilityServiceStarted) {
             add(
                 SetupStep(
                     title = stringResource(R.string.setup_accessibility),
-                    done = accessibilityServiceStarted,
                     action = SetupAction(stringResource(R.string.setup_turn_on)) {
                         navigate(MainScreenDestinations.AccessibilitySettings)
                     },
@@ -283,7 +270,22 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     )
 }
 
-private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1
+/** The setup checks that [MainScreen] reads itself, since Android doesn't report their changes. */
+private data class SetupState(
+    val hasUsableFolder: Boolean,
+    val canDrawOverlays: Boolean,
+    val shizukuRunning: Boolean,
+    val shizukuReady: Boolean,
+) {
+    companion object {
+        fun read(context: Context, vm: MainScreenViewModel) = SetupState(
+            hasUsableFolder = vm.hasUsableRootDir(context),
+            canDrawOverlays = Settings.canDrawOverlays(context),
+            shizukuRunning = Shizuku.pingBinder(),
+            shizukuReady = isShizukuReady(),
+        )
+    }
+}
 
 private fun toggleOverlayService(
     context: Context,
@@ -351,17 +353,14 @@ private fun MainScreenContent(
     toggleOverlayService: () -> Unit,
     setupSteps: List<SetupStep>,
 ) {
-    val setupDone = setupSteps.all { it.done }
+    val setupDone = setupSteps.isEmpty()
     val openWikiPage: (String) -> Unit = { navigate(MainScreenDestinations.WikiPage(it)) }
-
-    // Lets the last tiles scroll out from under the Start Service button
-    val buttonClearance = 88.dp
 
     /*
      * On landscape phones, foldables and tablets, the setup checklist gets its own column beside
      * the scripts. Without the checklist, the scripts use the full width instead.
      */
-    val sideBySide = !setupDone && LocalConfiguration.current.screenWidthDp >= 600
+    val sideBySide = !setupDone && isWideScreen
 
     Box(
         modifier = Modifier
@@ -386,8 +385,7 @@ private fun MainScreenContent(
 
                 ScriptGuideGrid(
                     openWikiPage = openWikiPage,
-                    contentPadding = PaddingValues(top = 16.dp, end = 16.dp, bottom = buttonClearance),
-                    header = { ScriptGuideIntro(Modifier.padding(horizontal = 4.dp)) },
+                    contentPadding = PaddingValues(top = 16.dp, end = 16.dp, bottom = tabActionClearance),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
@@ -402,16 +400,11 @@ private fun MainScreenContent(
 
                 ScriptGuideGrid(
                     openWikiPage = openWikiPage,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = buttonClearance),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = tabActionClearance),
                     header = {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            if (!setupDone) {
-                                SetupChecklist(setupSteps)
-                            }
-
-                            ScriptGuideIntro(Modifier.padding(horizontal = 4.dp))
+                        if (!setupDone) {
+                            // The grid's own spacing is smaller than the gap wanted below the checklist
+                            SetupChecklist(setupSteps, Modifier.padding(bottom = 6.dp))
                         }
                     },
                     modifier = Modifier
@@ -423,8 +416,6 @@ private fun MainScreenContent(
         OverlayServiceToggleButton(
             serviceStarted = overlayServiceStarted,
             toggleService = toggleOverlayService,
-            modifier = Modifier
-                .align(Alignment.BottomEnd),
         )
     }
 }
@@ -446,12 +437,9 @@ private fun MainHeading(navigate: (MainScreenDestinations) -> Unit) {
     )
 }
 
+/** Start Service, or Stop Service while it runs. */
 @Composable
-private fun OverlayServiceToggleButton(
-    serviceStarted: Boolean,
-    toggleService: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun BoxScope.OverlayServiceToggleButton(serviceStarted: Boolean, toggleService: () -> Unit) {
     val backgroundColor by animateColorAsState(
         if (serviceStarted) {
             MaterialTheme.colorScheme.error
@@ -467,23 +455,16 @@ private fun OverlayServiceToggleButton(
             MaterialTheme.colorScheme.onSecondary
         }
 
-    ExtendedFloatingActionButton(
-        text = {
-            Text(
-                stringResource(if (serviceStarted) R.string.stop_service else R.string.start_service),
-                color = foregroundColor,
-            )
-        },
-        onClick = toggleService,
-        icon = {
-            Icon(
-                painterResource(if (serviceStarted) R.drawable.ic_close else R.drawable.ic_launch),
-                contentDescription = "Toggle service",
-                tint = foregroundColor,
-            )
-        },
-        containerColor = backgroundColor,
-        modifier = modifier
-            .padding(16.dp),
+    TabActionButton(
+        tab = TopLevelDestination.Home,
+        action = TabAction(
+            label = stringResource(if (serviceStarted) R.string.stop_service else R.string.start_service),
+            // Not a play icon, since the overlay's play button starts the scripts
+            icon = if (serviceStarted) icon(R.drawable.ic_close) else icon(Icons.Default.PowerSettingsNew),
+            containerColor = backgroundColor,
+            contentColor = foregroundColor,
+            onClick = toggleService,
+        ),
+        extended = true,
     )
 }

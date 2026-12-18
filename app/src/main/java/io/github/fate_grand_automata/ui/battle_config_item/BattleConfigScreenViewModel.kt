@@ -98,4 +98,14 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
     fun delete() {
         prefs.removeBattleConfig(battleConfig.id)
     }
+
+    /*
+     * Runs once the editor leaves the back stack. A config's file stays empty until it's named,
+     * and the editor asks for the name first, so an empty one was left without a name.
+     */
+    override fun onCleared() {
+        if (battleConfigCore.sharedPrefs.all.isEmpty()) {
+            delete()
+        }
+    }
 }
