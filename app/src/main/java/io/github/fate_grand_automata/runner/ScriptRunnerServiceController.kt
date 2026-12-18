@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.runner
 
 import android.app.Service
 import android.content.Context
+import androidx.compose.runtime.snapshotFlow
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
@@ -13,6 +14,8 @@ import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
 import io.github.fate_grand_automata.shizuku.ShizukuConnection
+import io.github.fate_grand_automata.ui.runner.ScriptRunnerUIState
+import io.github.fate_grand_automata.ui.runner.ScriptRunnerUIStateHolder
 import io.github.fate_grand_automata.util.DisplayHelper
 import io.github.fate_grand_automata.util.ImageLoader
 import io.github.fate_grand_automata.util.KnownException
@@ -50,6 +53,7 @@ class ScriptRunnerServiceController @Inject constructor(
     private val messages: ScriptMessages,
     private val messageBox: ScriptRunnerMessageBox,
     private val shizukuConnection: ShizukuConnection,
+    private val uiStateHolder: ScriptRunnerUIStateHolder,
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
 ) {
     private val screenOffReceiver = ScreenOffReceiver()
@@ -57,7 +61,7 @@ class ScriptRunnerServiceController @Inject constructor(
     // Off until screenshots work, which can wait for the user's screen capture consent
     private var playButtonReady = false
 
-    private var foregroundAllowsPlayButton = false
+    private var playButtonWanted = false
 
     fun onDestroy() {
         Timber.i("Script runner service destroyed")
@@ -108,8 +112,14 @@ class ScriptRunnerServiceController @Inject constructor(
         }
 
         scope.launch(Dispatchers.Main) {
-            watchForegroundApp().collect {
-                foregroundAllowsPlayButton = it
+            combine(
+                watchForegroundApp(),
+                snapshotFlow { uiStateHolder.uiState != ScriptRunnerUIState.Idle },
+            ) { foregroundAllows, scriptActive ->
+                // A running or paused script keeps its pause and stop buttons in any app
+                foregroundAllows || scriptActive
+            }.collect {
+                playButtonWanted = it
                 updatePlayButton()
             }
         }
@@ -144,7 +154,7 @@ class ScriptRunnerServiceController @Inject constructor(
     }
 
     private fun updatePlayButton() {
-        if (playButtonReady && orientationAllowsPlayButton() && foregroundAllowsPlayButton) {
+        if (playButtonReady && orientationAllowsPlayButton() && playButtonWanted) {
             overlay.show()
         } else {
             overlay.hide()
@@ -179,8 +189,8 @@ class ScriptRunnerServiceController @Inject constructor(
         }
 
     /**
-     * Asks Shizuku for the foreground app every second. When Shizuku can't tell, the play button
-     * shows, so that tapping it reports what is wrong with Shizuku.
+     * Asks Shizuku for the foreground app every second. When Shizuku can't tell or fails, the
+     * play button shows, so that tapping it reports what is wrong with Shizuku.
      */
     private fun pollShizukuForFgo() = flow {
         while (true) {
@@ -188,6 +198,10 @@ class ScriptRunnerServiceController @Inject constructor(
                 try {
                     shizukuConnection.call { it.foregroundPackage() }
                 } catch (e: KnownException) {
+                    // Shizuku isn't running or permitted, which tapping the play button reports
+                    null
+                } catch (e: Exception) {
+                    Timber.w(e, "Couldn't get the foreground app from Shizuku")
                     null
                 }
             }
