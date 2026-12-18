@@ -44,6 +44,10 @@ subprojects {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
+
+    configurations.configureEach {
+        resolutionStrategy.force(libs.kotlin.metadata.jvm)
+    }
 }
 
 /**
