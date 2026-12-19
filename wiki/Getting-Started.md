@@ -50,7 +50,7 @@ Before your first battle, create a battle config: see [Battle](Battle).
 
 The navigation bar switches between these screens. It's at the bottom in portrait, and on the left in landscape and on tablets:
 
-- **Home:** the setup steps that are still missing, and which screen to open in FGO for each script. Tap a script to open its guide. **Start Service** is at the bottom right. Tap the build number to see the releases.
+- **Home:** the setup steps that are still missing. Once setup is done, it shows which screen to open in FGO for each script. Tap a script to open its guide. **Start Service** is at the bottom right. Tap the build number to see the releases.
 - **Battle Configs:** create and edit your [battle configs](Battle). On tablets and PC emulators, a config opens next to the list.
 - **Settings:** see [Settings](Settings). The app language is under **Advanced**.
 - **Help:** Troubleshooting, Discord and donations.

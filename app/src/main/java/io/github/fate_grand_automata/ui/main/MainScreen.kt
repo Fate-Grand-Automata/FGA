@@ -11,15 +11,13 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.launch
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -353,63 +351,34 @@ private fun MainScreenContent(
     toggleOverlayService: () -> Unit,
     setupSteps: List<SetupStep>,
 ) {
-    val setupDone = setupSteps.isEmpty()
-    val openWikiPage: (String) -> Unit = { navigate(MainScreenDestinations.WikiPage(it)) }
-
-    /*
-     * On landscape phones, foldables and tablets, the setup checklist gets its own column beside
-     * the scripts. Without the checklist, the scripts use the full width instead.
-     */
-    val sideBySide = !setupDone && isWideScreen
-
     Box(
         modifier = Modifier
             .fillMaxSize(),
     ) {
-        if (sideBySide) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize(),
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 16.dp),
-                ) {
-                    MainHeading(navigate)
-                    SetupChecklist(setupSteps, Modifier.padding(horizontal = 16.dp))
-                }
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+        ) {
+            MainHeading(navigate)
 
+            // The scripts can't run until setup is done, so the checklist has the screen to itself
+            if (setupSteps.isEmpty()) {
                 ScriptGuideGrid(
-                    openWikiPage = openWikiPage,
-                    contentPadding = PaddingValues(top = 16.dp, end = 16.dp, bottom = floatingButtonClearance),
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize(),
-            ) {
-                MainHeading(navigate)
-
-                ScriptGuideGrid(
-                    openWikiPage = openWikiPage,
+                    openWikiPage = { navigate(MainScreenDestinations.WikiPage(it)) },
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = floatingButtonClearance),
-                    header = {
-                        if (!setupDone) {
-                            // The grid's own spacing is smaller than the gap wanted below the checklist
-                            SetupChecklist(setupSteps, Modifier.padding(bottom = 6.dp))
-                        }
-                    },
                     modifier = Modifier
                         .weight(1f),
                 )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 16.dp, end = 16.dp, bottom = floatingButtonClearance),
+                ) {
+                    // Keeps each step's button close to its text on wide screens
+                    SetupChecklist(setupSteps, Modifier.widthIn(max = 560.dp))
+                }
             }
         }
 

@@ -83,16 +83,9 @@ private val scriptGroups = listOf(
 /**
  * The scripts FGA can run, grouped, as tiles that open their wiki page. Wider screens get more
  * columns, and the tiles in a row share the height of the tallest one.
- *
- * @param header shown above the instruction, scrolling with the groups
  */
 @Composable
-fun ScriptGuideGrid(
-    openWikiPage: (String) -> Unit,
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
-    header: @Composable () -> Unit = {},
-) {
+fun ScriptGuideGrid(openWikiPage: (String) -> Unit, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
     val spacing = 10.dp
 
     Column(
@@ -101,8 +94,6 @@ fun ScriptGuideGrid(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        header()
-
         Text(
             stringResource(R.string.home_scripts_title),
             style = MaterialTheme.typography.titleLarge,
