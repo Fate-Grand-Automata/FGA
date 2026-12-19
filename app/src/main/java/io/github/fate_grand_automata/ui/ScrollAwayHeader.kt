@@ -38,8 +38,9 @@ class ScrollAwayHeader : NestedScrollConnection {
             return Offset.Zero
         }
 
-        val previous = offset
-        offset = (offset + available.y).coerceIn(-height.toFloat(), 0f)
+        // The header may have gotten shorter since the offset was stored
+        val previous = offset.coerceIn(-height.toFloat(), 0f)
+        offset = (previous + available.y).coerceIn(-height.toFloat(), 0f)
 
         return Offset(0f, offset - previous)
     }
