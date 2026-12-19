@@ -8,17 +8,14 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
 @ScriptScope
-class Withdraw @Inject constructor(
-    api: IFgoAutomataApi
-) : IFgoAutomataApi by api {
+class Withdraw @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
     var count = 0
         private set
 
     /**
      * Checks if the window for withdrawing from the battle exists.
      */
-    fun needsToWithdraw() =
-        images[Images.Withdraw] in locations.withdrawRegion
+    fun needsToWithdraw() = images[Images.Withdraw] in locations.withdrawRegion
 
     /**
      * Handles withdrawing from battle. Depending on whether withdraw is enabled, the script either

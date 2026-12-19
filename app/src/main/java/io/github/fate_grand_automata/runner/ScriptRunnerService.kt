@@ -13,7 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ScriptRunnerService: Service() {
+class ScriptRunnerService : Service() {
     companion object {
         private val mServiceStarted = mutableStateOf(false)
         val serviceStarted: State<Boolean> = mServiceStarted
@@ -30,8 +30,7 @@ class ScriptRunnerService: Service() {
             ContextCompat.startForegroundService(context, intent)
         }
 
-        private fun makeServiceIntent(context: Context) =
-            Intent(context, ScriptRunnerService::class.java)
+        private fun makeServiceIntent(context: Context) = Intent(context, ScriptRunnerService::class.java)
 
         fun stopService(context: Context): Boolean {
             val intent = makeServiceIntent(context)

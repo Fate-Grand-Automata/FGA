@@ -12,11 +12,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import javax.inject.Inject
 
-
 @ScriptScope
-class TesseractOcrService @Inject constructor(
-    @param:ApplicationContext val context: Context
-) : OcrService {
+class TesseractOcrService @Inject constructor(@param:ApplicationContext val context: Context) : OcrService {
     private val lock = Any()
 
     /**
@@ -24,18 +21,17 @@ class TesseractOcrService @Inject constructor(
      */
     private var tessApi: TessBaseAPI? = null
 
-    private fun api(): TessBaseAPI =
-        tessApi ?: TessBaseAPI().also { api ->
-            try {
-                extractTesseractTrainingData()
-                api.init(context.filesDir.absolutePath, "eng")
-            } catch (e: Throwable) {
-                api.recycle()
-                throw e
-            }
-
-            tessApi = api
+    private fun api(): TessBaseAPI = tessApi ?: TessBaseAPI().also { api ->
+        try {
+            extractTesseractTrainingData()
+            api.init(context.filesDir.absolutePath, "eng")
+        } catch (e: Throwable) {
+            api.recycle()
+            throw e
         }
+
+        tessApi = api
+    }
 
     override fun detectText(pattern: Pattern): String {
         synchronized(lock) {
@@ -79,10 +75,7 @@ class TesseractOcrService @Inject constructor(
         }
     }
 
-    private fun copyFile(
-        am: AssetManager, assetName: String,
-        outFile: File
-    ) {
+    private fun copyFile(am: AssetManager, assetName: String, outFile: File) {
         try {
             am.open(assetName).use { `in` ->
                 FileOutputStream(outFile).use { out ->

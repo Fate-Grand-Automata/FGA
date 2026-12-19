@@ -14,7 +14,7 @@ class SupportScreenRefresher @Inject constructor(
     private val screen: SupportScreen,
     private val messages: IScriptMessages,
     private val connectionRetry: ConnectionRetry,
-    private val supportClassPicker: SupportClassPicker
+    private val supportClassPicker: SupportClassPicker,
 ) {
     private var lastSupportRefreshTimestamp: TimeMark? = null
     private val supportRefreshThreshold = 10.seconds
@@ -56,8 +56,10 @@ class SupportScreenRefresher @Inject constructor(
             while (true) {
                 when {
                     connectionRetry.needsToRetry() -> connectionRetry.retry()
+
                     // wait for dialogs to close
                     screen.isAnyDialogOpen() -> screen.delay(1.seconds)
+
                     screen.isListLoaded() -> return
                 }
 

@@ -46,10 +46,11 @@ When a script ends, FGA shows why it stopped, for example "AP ran out" or "Inven
 
 Before your first battle, create a battle config: see [Battle](Battle).
 
-## Main screen
+## FGA's screens
 
-- **Battle Configs:** create and edit your [battle configs](Battle).
-- **App Language**
-- **More options:** see [More Options](More-Options).
-- **Accessibility Service:** shows whether the service is enabled.
-- The header has links to Troubleshooting, Discord, and donations. Tap the build number to see the releases.
+The navigation bar switches between these screens. It's at the bottom in portrait, and on the left in landscape and on tablets:
+
+- **Home:** the setup steps that are still missing. Once setup is done, it shows which screen to open in FGO for each script. Tap a script to open its guide. **Start Service** is at the bottom right. Tap the build number to see the releases.
+- **Battle Configs:** create and edit your [battle configs](Battle). On tablets and PC emulators, a config opens next to the list.
+- **Settings:** see [Settings](Settings). The app language is under **Advanced**.
+- **Help:** Troubleshooting, Discord and donations.

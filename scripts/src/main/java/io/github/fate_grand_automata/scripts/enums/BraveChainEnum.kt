@@ -4,5 +4,5 @@ enum class BraveChainEnum {
     None,
     WithNP,
     Always,
-    Avoid
+    Avoid,
 }

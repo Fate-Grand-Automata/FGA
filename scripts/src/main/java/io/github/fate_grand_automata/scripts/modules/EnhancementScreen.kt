@@ -11,9 +11,7 @@ import javax.inject.Inject
  * Checks shared by the Servant, skill and CE enhancement screens.
  */
 @ScriptScope
-class EnhancementScreen @Inject constructor(
-    api: IFgoAutomataApi
-) : IFgoAutomataApi by api {
+class EnhancementScreen @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
 
     /**
      * The empty slot shown when no Servant (or CE, on the CE enhancement screen) is selected.
@@ -31,6 +29,7 @@ class EnhancementScreen @Inject constructor(
         get() = when (prefs.gameServer) {
             // KR has 2 OK buttons
             is GameServer.Kr -> listOf(images[Images.Ok], images[Images.OkKR])
+
             else -> listOf(images[Images.Ok])
         }
 

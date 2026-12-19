@@ -12,8 +12,8 @@ import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.TeamSlot
 import io.github.fate_grand_automata.scripts.modules.attack.BraveChainHandler
-import kotlin.test.Test
 import io.github.fate_grand_automata.scripts.modules.attack.ColorChainHandler
+import kotlin.test.Test
 
 class ColorChainTest {
     val cardTypeList = CardTypeEnum.entries
@@ -82,7 +82,7 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     npTypes = mapOf(
-                        FieldSlot.A to CardTypeEnum.Quick
+                        FieldSlot.A to CardTypeEnum.Quick,
                     ),
                 )?.map { it.card } ?: emptyList()
 
@@ -113,7 +113,7 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                     npTypes = mapOf(
-                        FieldSlot.B to CardTypeEnum.Quick
+                        FieldSlot.B to CardTypeEnum.Quick,
                     ),
                 )?.map { it.card } ?: emptyList()
 
@@ -121,7 +121,8 @@ class ColorChainTest {
                     CardTypeEnum.Quick to BraveChainEnum.None,
                     CardTypeEnum.Quick to BraveChainEnum.WithNP,
                     CardTypeEnum.Quick to BraveChainEnum.Always,
-                    CardTypeEnum.Quick to BraveChainEnum.Avoid, ->
+                    CardTypeEnum.Quick to BraveChainEnum.Avoid,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.B,
                             CommandCard.Face.E,
@@ -129,6 +130,7 @@ class ColorChainTest {
                             CommandCard.Face.C,
                             CommandCard.Face.D,
                         )
+
                     else -> assertThat(result, "$braveChainEnum, $cardType").isEmpty()
                 }
             }
@@ -146,14 +148,15 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                     npTypes = mapOf(
-                        FieldSlot.B to CardTypeEnum.Quick
+                        FieldSlot.B to CardTypeEnum.Quick,
                     ),
                     forceBraveChain = true,
                 )?.map { it.card } ?: emptyList()
 
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Quick to BraveChainEnum.None,
-                    CardTypeEnum.Quick to BraveChainEnum.Avoid, ->
+                    CardTypeEnum.Quick to BraveChainEnum.Avoid,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.B,
                             CommandCard.Face.E,
@@ -161,6 +164,7 @@ class ColorChainTest {
                             CommandCard.Face.C,
                             CommandCard.Face.D,
                         )
+
                     else -> assertThat(result, "$braveChainEnum, $cardType").isEmpty()
                 }
             }
@@ -178,14 +182,15 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                     npTypes = mapOf(
-                        FieldSlot.C to CardTypeEnum.Arts
+                        FieldSlot.C to CardTypeEnum.Arts,
                     ),
                 )?.map { it.card } ?: emptyList()
 
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Arts to BraveChainEnum.None,
                     CardTypeEnum.Arts to BraveChainEnum.Always,
-                    CardTypeEnum.Arts to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Arts to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, cardType.toString()).containsExactly(
                             CommandCard.Face.C,
                             CommandCard.Face.D,
@@ -318,7 +323,7 @@ class ColorChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.C), 0),
                     npTypes = mapOf(
                         FieldSlot.A to CardTypeEnum.Quick,
-                        FieldSlot.C to CardTypeEnum.Arts
+                        FieldSlot.C to CardTypeEnum.Arts,
                     ),
                 )?.map { it.card } ?: emptyList()
 
@@ -427,7 +432,8 @@ class ColorChainTest {
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Buster to BraveChainEnum.None,
                     CardTypeEnum.Buster to BraveChainEnum.Always,
-                    CardTypeEnum.Buster to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Buster to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, cardType.toString()).containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -457,7 +463,8 @@ class ColorChainTest {
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Buster to BraveChainEnum.None,
                     CardTypeEnum.Buster to BraveChainEnum.Always,
-                    CardTypeEnum.Buster to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Buster to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, cardType.toString()).containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -490,7 +497,8 @@ class ColorChainTest {
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Buster to BraveChainEnum.None,
                     CardTypeEnum.Buster to BraveChainEnum.Always,
-                    CardTypeEnum.Buster to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Buster to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -523,7 +531,8 @@ class ColorChainTest {
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Arts to BraveChainEnum.None,
                     CardTypeEnum.Arts to BraveChainEnum.Always,
-                    CardTypeEnum.Arts to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Arts to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.C,
                             CommandCard.Face.D,
@@ -551,7 +560,8 @@ class ColorChainTest {
 
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Buster to BraveChainEnum.None,
-                    CardTypeEnum.Buster to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Buster to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -559,7 +569,8 @@ class ColorChainTest {
                             CommandCard.Face.E,
                             CommandCard.Face.C,
                         )
-                    CardTypeEnum.Buster to BraveChainEnum.Always,->
+
+                    CardTypeEnum.Buster to BraveChainEnum.Always ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -567,7 +578,8 @@ class ColorChainTest {
                             CommandCard.Face.C,
                             CommandCard.Face.D,
                         )
-                    CardTypeEnum.Buster to BraveChainEnum.Avoid, ->
+
+                    CardTypeEnum.Buster to BraveChainEnum.Avoid ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -596,7 +608,7 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     npTypes = mapOf(
-                        FieldSlot.A to CardTypeEnum.Unknown
+                        FieldSlot.A to CardTypeEnum.Unknown,
                     ),
                 )?.map { it.card } ?: emptyList()
 
@@ -632,7 +644,7 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     npTypes = mapOf(
-                        FieldSlot.A to CardTypeEnum.Quick
+                        FieldSlot.A to CardTypeEnum.Quick,
                     ),
                 )?.map { it.card } ?: emptyList()
 
@@ -663,14 +675,15 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                     npTypes = mapOf(
-                        FieldSlot.C to CardTypeEnum.Arts
+                        FieldSlot.C to CardTypeEnum.Arts,
                     ),
                 )?.map { it.card } ?: emptyList()
 
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Arts to BraveChainEnum.None,
                     CardTypeEnum.Arts to BraveChainEnum.Always,
-                    CardTypeEnum.Arts to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Arts to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.C,
                             CommandCard.Face.D,
@@ -712,7 +725,7 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     npTypes = mapOf(
-                        FieldSlot.A to CardTypeEnum.Quick
+                        FieldSlot.A to CardTypeEnum.Quick,
                     ),
                 )?.map { it.card } ?: emptyList()
 
@@ -732,14 +745,15 @@ class ColorChainTest {
                     braveChainEnum = braveChainEnum,
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                     npTypes = mapOf(
-                        FieldSlot.C to CardTypeEnum.Arts
+                        FieldSlot.C to CardTypeEnum.Arts,
                     ),
                 )?.map { it.card } ?: emptyList()
 
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Arts to BraveChainEnum.None,
                     CardTypeEnum.Arts to BraveChainEnum.Always,
-                    CardTypeEnum.Arts to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Arts to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.C,
                             CommandCard.Face.D,
@@ -782,8 +796,8 @@ class ColorChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
                     npTypes = mapOf(
                         FieldSlot.A to CardTypeEnum.Quick,
-                        FieldSlot.B to CardTypeEnum.Quick
-                    )
+                        FieldSlot.B to CardTypeEnum.Quick,
+                    ),
                 )?.map { it.card } ?: emptyList()
 
                 assertThat(result, "$braveChainEnum, $cardType").isEmpty()
@@ -804,8 +818,8 @@ class ColorChainTest {
                     npTypes = mapOf(
                         FieldSlot.A to CardTypeEnum.Quick,
                         FieldSlot.B to CardTypeEnum.Quick,
-                        FieldSlot.C to CardTypeEnum.Quick
-                    )
+                        FieldSlot.C to CardTypeEnum.Quick,
+                    ),
                 )
 
                 when (cardType) {
@@ -830,7 +844,8 @@ class ColorChainTest {
                 when (cardType to braveChainEnum) {
                     CardTypeEnum.Buster to BraveChainEnum.None,
                     CardTypeEnum.Buster to BraveChainEnum.Always,
-                    CardTypeEnum.Buster to BraveChainEnum.WithNP, ->
+                    CardTypeEnum.Buster to BraveChainEnum.WithNP,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.A,
                             CommandCard.Face.B,
@@ -858,7 +873,7 @@ class ColorChainTest {
                     npTypes = mapOf(
                         FieldSlot.A to CardTypeEnum.Arts,
                         FieldSlot.B to CardTypeEnum.Arts,
-                    )
+                    ),
                 )?.map { it.card } ?: emptyList()
 
                 when (cardType) {
@@ -905,7 +920,7 @@ class ColorChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     npTypes = mapOf(
                         FieldSlot.A to CardTypeEnum.Buster,
-                    )
+                    ),
                 )?.map { it.card } ?: emptyList()
 
                 when (cardType to braveChainEnum) {
@@ -913,7 +928,8 @@ class ColorChainTest {
                     CardTypeEnum.Buster to BraveChainEnum.Always,
                     CardTypeEnum.Buster to BraveChainEnum.WithNP,
                     // Kama's NP with Kiyohime's cards is no Brave Chain
-                    CardTypeEnum.Buster to BraveChainEnum.Avoid, ->
+                    CardTypeEnum.Buster to BraveChainEnum.Avoid,
+                    ->
                         assertThat(result, "$braveChainEnum, $cardType").containsExactly(
                             CommandCard.Face.B,
                             CommandCard.Face.E,
@@ -976,6 +992,7 @@ class ColorChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 // The NP user is not the owner of the Arts cards, so this is no Brave Chain
                 CardTypeEnum.Arts ->
                     assertThat(result, cardType.toString()).containsExactly(
@@ -985,6 +1002,7 @@ class ColorChainTest {
                         CommandCard.Face.B,
                         CommandCard.Face.E,
                     )
+
                 else -> assertThat(result, cardType.toString()).isEmpty()
             }
         }
@@ -1009,6 +1027,7 @@ class ColorChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 // The NP user is not the owner of the Arts cards, so this is no Brave Chain
                 CardTypeEnum.Arts ->
                     assertThat(result, cardType.toString()).containsExactly(
@@ -1018,6 +1037,7 @@ class ColorChainTest {
                         CommandCard.Face.B,
                         CommandCard.Face.E,
                     )
+
                 else -> assertThat(result, cardType.toString()).isEmpty()
             }
         }
@@ -1042,6 +1062,7 @@ class ColorChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(result, cardType.toString()).isEmpty()
             }
         }
@@ -1066,6 +1087,7 @@ class ColorChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 // The NP user is not the owner of the Arts cards, so this is no Brave Chain
                 CardTypeEnum.Arts ->
                     assertThat(result, cardType.toString()).containsExactly(
@@ -1075,6 +1097,7 @@ class ColorChainTest {
                         CommandCard.Face.E,
                         CommandCard.Face.B,
                     )
+
                 else -> assertThat(result, cardType.toString()).isEmpty()
             }
         }
@@ -1099,6 +1122,7 @@ class ColorChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 // The NP user is not the owner of the Arts cards, so this is no Brave Chain
                 CardTypeEnum.Arts ->
                     assertThat(result, cardType.toString()).containsExactly(
@@ -1108,6 +1132,7 @@ class ColorChainTest {
                         CommandCard.Face.E,
                         CommandCard.Face.B,
                     )
+
                 else -> assertThat(result, cardType.toString()).isEmpty()
             }
         }
@@ -1132,6 +1157,7 @@ class ColorChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(result, cardType.toString()).isEmpty()
             }
         }

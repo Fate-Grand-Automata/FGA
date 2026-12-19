@@ -15,7 +15,7 @@ import kotlin.test.Test
 class BraveChainTest {
     val braveChainEnums = BraveChainEnum.entries
 
-    fun assertDefaultAvoidChain (
+    fun assertDefaultAvoidChain(
         cards: List<ParsedCard>,
         picked: List<CommandCard.Face>,
         braveChainEnum: BraveChainEnum,
@@ -45,6 +45,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -67,6 +68,7 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -89,8 +91,10 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                     picked = picked,
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.E,
@@ -98,6 +102,7 @@ class BraveChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -120,8 +125,10 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                     picked = picked,
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.C,
                         CommandCard.Face.D,
@@ -129,6 +136,7 @@ class BraveChainTest {
                         CommandCard.Face.B,
                         CommandCard.Face.E,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -151,6 +159,7 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -162,7 +171,7 @@ class BraveChainTest {
         for (braveChainEnum in braveChainEnums) {
             val picked = BraveChainHandler.pick(
                 cards = cards,
-                braveChainEnum = braveChainEnum
+                braveChainEnum = braveChainEnum,
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
@@ -171,6 +180,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -193,6 +203,7 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -215,8 +226,10 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                     picked = picked,
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.E,
@@ -224,6 +237,7 @@ class BraveChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -246,8 +260,10 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                     picked = picked,
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.C,
                         CommandCard.Face.D,
@@ -255,6 +271,7 @@ class BraveChainTest {
                         CommandCard.Face.E,
                         CommandCard.Face.B,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -275,6 +292,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 BraveChainEnum.Always ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -283,6 +301,7 @@ class BraveChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -308,8 +327,10 @@ class BraveChainTest {
                         CommandCard.Face.D,
                         CommandCard.Face.E,
                     )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.B,
@@ -317,6 +338,7 @@ class BraveChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -339,8 +361,10 @@ class BraveChainTest {
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                     picked = picked,
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.C,
                         CommandCard.Face.D,
@@ -348,6 +372,7 @@ class BraveChainTest {
                         CommandCard.Face.B,
                         CommandCard.Face.E,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -368,6 +393,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 BraveChainEnum.Always ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -376,6 +402,7 @@ class BraveChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -396,6 +423,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 BraveChainEnum.Always ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -404,6 +432,7 @@ class BraveChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -424,6 +453,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -446,8 +476,10 @@ class BraveChainTest {
                     picked = picked,
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.C,
                         CommandCard.Face.D,
@@ -455,6 +487,7 @@ class BraveChainTest {
                         CommandCard.Face.E,
                         CommandCard.Face.A,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -475,6 +508,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -497,8 +531,10 @@ class BraveChainTest {
                     picked = picked,
                     npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.C,
                         CommandCard.Face.D,
@@ -506,6 +542,7 @@ class BraveChainTest {
                         CommandCard.Face.A,
                         CommandCard.Face.B,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -526,6 +563,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -546,6 +584,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 BraveChainEnum.Always ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -554,6 +593,7 @@ class BraveChainTest {
                         CommandCard.Face.D,
                         CommandCard.Face.C,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -576,8 +616,10 @@ class BraveChainTest {
                     picked = picked,
                     npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.B,
@@ -585,6 +627,7 @@ class BraveChainTest {
                         CommandCard.Face.D,
                         CommandCard.Face.C,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -605,6 +648,7 @@ class BraveChainTest {
                     braveChainEnum = braveChainEnum,
                     picked = picked,
                 )
+
                 BraveChainEnum.Always -> assertThat(picked, braveChainEnum.toString()).containsExactly(
                     CommandCard.Face.B,
                     CommandCard.Face.E,
@@ -612,6 +656,7 @@ class BraveChainTest {
                     CommandCard.Face.D,
                     CommandCard.Face.C,
                 )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }
@@ -625,8 +670,11 @@ class BraveChainTest {
         ).orEmpty().map { it.card }
 
         assertThat(picked).containsExactly(
-            CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E,
-            CommandCard.Face.C, CommandCard.Face.D,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
         )
     }
 
@@ -647,8 +695,10 @@ class BraveChainTest {
                     picked = picked,
                     npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 )
+
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, ->
+                BraveChainEnum.Always,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.B,
                         CommandCard.Face.E,
@@ -656,6 +706,7 @@ class BraveChainTest {
                         CommandCard.Face.D,
                         CommandCard.Face.C,
                     )
+
                 else -> assertThat(picked, braveChainEnum.toString()).isEmpty()
             }
         }

@@ -6,10 +6,7 @@ import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 
 @ScriptScope
-class StageTracker @Inject constructor(
-    api: IFgoAutomataApi,
-    private val state: BattleState
-) : IFgoAutomataApi by api {
+class StageTracker @Inject constructor(api: IFgoAutomataApi, private val state: BattleState) : IFgoAutomataApi by api {
     fun checkCurrentStage() {
         if (didStageChange()) {
             state.nextStage()
@@ -28,22 +25,17 @@ class StageTracker @Inject constructor(
             val current = locations.battle.master.stageCountRegion
                 .getPattern("STAGE-COUNTER")
 
-            current.use {
-                val currentWithThreshold = current
-                    .threshold(stageCounterThreshold)
-
-                currentWithThreshold.use {
+            current
+                .use { it.threshold(stageCounterThreshold) }
+                .use { currentWithThreshold ->
                     // Matching the images which have background filtered out
-                    snapshot
-                        .findMatches(currentWithThreshold, prefs.platformPrefs.minSimilarity)
-                        .any()
+                    snapshot.findBestMatch(currentWithThreshold, prefs.platformPrefs.minSimilarity) != null
                 }
-            }
         } else {
             // Compare last screenshot with current screen to determine if stage changed or not.
             locations.battle.master.stageCountRegion.exists(
                 snapshot,
-                similarity = prefs.stageCounterSimilarity
+                similarity = prefs.stageCounterSimilarity,
             )
         }
 
@@ -53,13 +45,13 @@ class StageTracker @Inject constructor(
     private val stageCounterThreshold = 0.67
 
     private fun takeStageSnapshot() {
-        state.stageCountSnapshot =
-            locations.battle.master.stageCountRegion.getPattern("WAVE:${state.stage}")
+        val snapshot = locations.battle.master.stageCountRegion.getPattern("WAVE:${state.stage}")
 
-        if (prefs.stageCounterNew) {
+        state.stageCountSnapshot = if (prefs.stageCounterNew) {
             // Extract white pixels from the image which gets rid of the background.
-            state.stageCountSnapshot =
-                state.stageCountSnapshot?.threshold(stageCounterThreshold)
+            snapshot.use { it.threshold(stageCounterThreshold) }
+        } else {
+            snapshot
         }
     }
 }
