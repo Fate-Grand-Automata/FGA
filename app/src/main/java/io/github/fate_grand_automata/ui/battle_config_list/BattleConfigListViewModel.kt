@@ -80,6 +80,19 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode: StateFlow<Boolean> = _selectionMode
 
+    init {
+        // Drops configs deleted elsewhere, such as in the editor beside the list on large screens
+        viewModelScope.launch {
+            prefsCore.battleConfigList.asFlow().collect { ids ->
+                _selectedConfigs.value = selectedConfigs.value.intersect(ids)
+
+                if (selectedConfigs.value.isEmpty()) {
+                    endSelection()
+                }
+            }
+        }
+    }
+
     fun startSelection(id: String) {
         _selectedConfigs.value = setOf(id)
         _selectionMode.value = true
@@ -159,7 +172,12 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
                     }
 
                     if (json != null) {
-                        newConfig().import(BattleConfigFile.decode(json))
+                        val values = BattleConfigFile.decode(json)
+                        val guid = UUID.randomUUID().toString()
+
+                        // The config enters the list only once it has its data, so the editor never deletes it as unnamed
+                        prefs.forBattleConfig(guid).import(values)
+                        prefs.addBattleConfig(guid)
                     }
                 } catch (e: Exception) {
                     ++failed

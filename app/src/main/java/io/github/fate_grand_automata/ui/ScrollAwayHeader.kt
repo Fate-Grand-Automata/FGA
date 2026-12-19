@@ -50,7 +50,8 @@ fun Modifier.scrollAway(header: ScrollAwayHeader) = clipToBounds()
     .layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         header.height = placeable.height
-        val offset = header.offset.roundToInt()
+        // The header may have gotten shorter since the offset was stored
+        val offset = header.offset.coerceIn(-placeable.height.toFloat(), 0f).roundToInt()
 
         layout(placeable.width, placeable.height + offset) {
             placeable.place(0, offset)

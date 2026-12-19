@@ -77,19 +77,19 @@ class SupportImageExtractor(val context: Context, val storageProvider: StoragePr
         // Concurrent extractions would both create missing files, leading to "name (1).png" duplicates
         extractionLock.withLock {
             withContext(Dispatchers.IO) {
-                // Both folders are resolved up front, so picking another folder meanwhile can't split the images
-                val root = storageProvider.rootUri
-                val servantWriter = storageProvider.supportImageWriter(SupportImageKind.Servant)
-                val ceWriter = storageProvider.supportImageWriter(SupportImageKind.CE)
+                // Extracts again if another folder was picked meanwhile, so the folder in use gets the images
+                do {
+                    // Both folders are resolved up front, so picking another folder meanwhile can't split the images
+                    val root = storageProvider.rootUri
+                    val servantWriter = storageProvider.supportImageWriter(SupportImageKind.Servant)
+                    val ceWriter = storageProvider.supportImageWriter(SupportImageKind.CE)
 
-                storageProvider.createNoMediaFile()
-                extract(SupportImageKind.Servant, servantWriter)
-                extract(SupportImageKind.CE, ceWriter)
+                    storageProvider.createNoMediaFile()
+                    extract(SupportImageKind.Servant, servantWriter)
+                    extract(SupportImageKind.CE, ceWriter)
+                } while (storageProvider.rootUri != root)
 
-                // A folder picked meanwhile didn't receive the images
-                if (storageProvider.rootUri == root) {
-                    storageProvider.markSupportImagesExtracted()
-                }
+                storageProvider.markSupportImagesExtracted()
             }
         }
 
