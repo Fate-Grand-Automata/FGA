@@ -1,4 +1,7 @@
 {
+  "env": {
+    "AGENT_DEVICE_SCREENSHOT_SCALE": "0.35"
+  },
   "hooks": {
     "Stop": [
       {
