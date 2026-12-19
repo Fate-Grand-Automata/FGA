@@ -11,12 +11,18 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -26,6 +32,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.window.core.layout.WindowSizeClass
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.ui.FgaScreen
 import io.github.fate_grand_automata.ui.LocalNavigateBack
@@ -54,11 +61,22 @@ val isWideScreen: Boolean
     @Composable get() = LocalConfiguration.current.screenWidthDp >= 600
 
 /**
- * Whether the screen fits the battle config list and an open config side by side, like tablets and
- * PC emulators. Landscape phones are too short for it.
+ * How many panes fit side by side, by Material's window size classes. Screens shorter than 480dp,
+ * like landscape phones, get one pane even when they are wide.
  */
-val isLargeScreen: Boolean
-    @Composable get() = LocalConfiguration.current.let { it.screenWidthDp >= 840 && it.screenHeightDp >= 480 }
+@Composable
+private fun paneScaffoldDirective(): PaneScaffoldDirective {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
+    val directive = calculatePaneScaffoldDirective(windowAdaptiveInfo)
+    val tallEnough = windowAdaptiveInfo.windowSizeClass
+        .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+
+    return if (tallEnough) {
+        directive
+    } else {
+        directive.copy(maxHorizontalPartitions = 1, horizontalPartitionSpacerSize = 0.dp)
+    }
+}
 
 @Composable
 fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
@@ -72,12 +90,13 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
     )
 
     val wide = isWideScreen
-    val large = isLargeScreen
+    val paneDirective = paneScaffoldDirective()
+    val listBesideDetail = paneDirective.maxHorizontalPartitions > 1
 
     val currentTab = TopLevelDestination.of(backStack.lastOrNull() as? Route)
-        // On large screens an open config shares the screen with the list, so its tab stays selected
+        // An open config beside the list shares the screen with it, so its tab stays selected
         ?: TopLevelDestination.BattleConfigs.takeIf {
-            large &&
+            listBesideDetail &&
                 backStack.lastOrNull() is Route.BattleConfigItem &&
                 backStack.getOrNull(backStack.size - 2) == Route.BattleConfigList
         }
@@ -137,7 +156,7 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
                 ) {
                     FgaNavDisplay(
                         backStack = backStack,
-                        large = large,
+                        paneDirective = paneDirective,
                         vm = vm,
                         supportVm = supportVm,
                         modifier = Modifier
@@ -156,23 +175,26 @@ fun FgaApp(vm: MainScreenViewModel, supportVm: SupportViewModel) {
 @Composable
 private fun FgaNavDisplay(
     backStack: NavBackStack<NavKey>,
-    large: Boolean,
+    paneDirective: PaneScaffoldDirective,
     vm: MainScreenViewModel,
     supportVm: SupportViewModel,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
 
-    val listDetailStrategy = remember {
-        ListDetailSceneStrategy<NavKey> { NoConfigOpen() }
-    }
+    // Returns no scene when only one pane fits, so smaller screens show one entry at a time
+    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
+        // Back closes the open config; the default would leave the list too, since both panes stay
+        backNavigationBehavior = BackNavigationBehavior.PopLatest,
+        directive = paneDirective,
+    )
+    val listBesideDetail = paneDirective.maxHorizontalPartitions > 1
 
     NavDisplay(
         modifier = modifier,
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
-        // Smaller screens show one entry at a time
-        sceneStrategies = if (large) listOf(listDetailStrategy) else emptyList(),
+        sceneStrategies = listOf(listDetailStrategy),
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -233,7 +255,9 @@ private fun FgaNavDisplay(
                     },
                 )
             }
-            entry<Route.BattleConfigList>(metadata = tabTransitions + ListDetailScene.listPane()) {
+            entry<Route.BattleConfigList>(
+                metadata = tabTransitions + ListDetailSceneStrategy.listPane(detailPlaceholder = { NoConfigOpen() }),
+            ) {
                 BattleConfigListScreen(
                     vm = hiltViewModel(),
                     openConfig = (backStack.lastOrNull() as? Route.BattleConfigItem)?.id,
@@ -255,7 +279,12 @@ private fun FgaNavDisplay(
                     vm = hiltViewModel(),
                 )
             }
-            entry<Route.BattleConfigItem>(metadata = ListDetailScene.detailPane()) { key ->
+            entry<Route.BattleConfigItem>(
+                /* Beside the list, the scene takes its transitions from the config, so switching tabs
+                 * fades like it does from the list alone. On its own, the config slides in like other
+                 * screens. */
+                metadata = ListDetailSceneStrategy.detailPane() + if (listBesideDetail) tabTransitions else emptyMap(),
+            ) { key ->
                 val id = key.id
 
                 BattleConfigScreen(

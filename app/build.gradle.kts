@@ -95,6 +95,7 @@ kotlin {
         optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
         optIn.add("androidx.compose.foundation.layout.ExperimentalLayoutApi")
         optIn.add("androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi")
+        optIn.add("androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi")
     }
 }
 
@@ -134,6 +135,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.material3.window.size)
+    implementation(libs.compose.material3.adaptive.navigation3)
     implementation(libs.compose.material.icons.core)
     implementation(libs.compose.material.icons.extended)
 
