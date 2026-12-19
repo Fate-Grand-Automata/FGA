@@ -102,7 +102,7 @@ jobs:
         run: zip FGA-apk-${VERSION_CODE}.zip *.apk
       
       - name: Create release
-        uses: softprops/action-gh-release@v3.0.6
+        uses: softprops/action-gh-release@v3.1.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
