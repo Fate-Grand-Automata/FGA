@@ -44,6 +44,12 @@ subprojects {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
+
+    configurations.configureEach {
+        // Workaround for Hilt potentially lagging behind latest Kotlin:
+        // https://github.com/google/dagger/issues/5415
+        resolutionStrategy.force(libs.kotlin.metadata.jvm)
+    }
 }
 
 /**
