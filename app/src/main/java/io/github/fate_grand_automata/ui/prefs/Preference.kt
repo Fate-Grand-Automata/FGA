@@ -73,11 +73,7 @@ fun Preference(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     Preference(
-        title = {
-            StatusWrapper(enabled) {
-                Text(text = title, maxLines = if (singleLineTitle) 1 else Int.MAX_VALUE)
-            }
-        },
+        title = { PreferenceTitle(title, singleLineTitle, enabled) },
         summary = if (summary.isNotBlank()) {
             {
                 StatusWrapper(enabled) {
@@ -93,6 +89,13 @@ fun Preference(
         trailing = trailing,
         modifier = modifier,
     )
+}
+
+@Composable
+fun PreferenceTitle(title: String, singleLine: Boolean, enabled: Boolean) {
+    StatusWrapper(enabled) {
+        Text(text = title, maxLines = if (singleLine) 1 else Int.MAX_VALUE)
+    }
 }
 
 @Composable

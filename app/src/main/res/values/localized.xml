@@ -13,9 +13,14 @@
     <string name="support_imgs_extracted">"Support images extracted successfully"</string>
     <string name="support_imgs_extract_failed">"Couldn't extract support images"</string>
     <string name="battle_config_list_no_items">"No configs"</string>
+    <string name="battle_config_list_no_matches">"No config names or notes contain “%1$s”"</string>
+    <string name="battle_config_list_search">"Search"</string>
+    <string name="battle_config_list_search_hint">"Search names and notes"</string>
+    <string name="battle_config_list_search_close">"Close search"</string>
     <string name="battle_config_list_import">"Import"</string>
     <string name="battle_config_list_new">"New config"</string>
     <string name="battle_config_list_all">"All"</string>
+    <string name="battle_config_list_pick_one">"Tap a config to edit it here"</string>
     <string name="battle_config_list_export_all">"Export all"</string>
     <string name="battle_config_list_delete">"Delete"</string>
     <string name="battle_config_list_export_failed">"Failed to export %d item(s)"</string>
@@ -583,6 +588,7 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="battle_config_party_default">"Default"</string>
     <string name="battle_config_materials_none">"Don't count"</string>
     <string name="battle_config_notes_hint">"Add a note"</string>
+    <string name="battle_config_name_first">"Name the config to set up the rest of it"</string>
     <string name="battle_config_cmd_not_set">"Not recorded — open the Command Editor"</string>
     <string name="battle_config_cmd_invalid">"Invalid skill command: %1$s"</string>
     <string name="save">Save</string>

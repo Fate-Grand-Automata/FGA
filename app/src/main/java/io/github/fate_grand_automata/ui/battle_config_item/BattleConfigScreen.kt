@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -54,14 +57,18 @@ import io.github.fate_grand_automata.prefs.core.BattleConfigCore
 import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.models.CardPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.CardScore
+import io.github.fate_grand_automata.ui.FGACardColors
 import io.github.fate_grand_automata.ui.FGAMenuContainerColor
 import io.github.fate_grand_automata.ui.Heading
+import io.github.fate_grand_automata.ui.ScrollAwayHeader
 import io.github.fate_grand_automata.ui.VerticalDivider
 import io.github.fate_grand_automata.ui.card_priority.getColorRes
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
 import io.github.fate_grand_automata.ui.prefs.EditTextPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
+import io.github.fate_grand_automata.ui.prefs.PreferenceTextEditor
 import io.github.fate_grand_automata.ui.prefs.remember
+import io.github.fate_grand_automata.ui.scrollAway
 import io.github.fate_grand_automata.util.toSp
 
 @Composable
@@ -111,9 +118,13 @@ private fun BattleConfigContent(
         modifier = Modifier
             .fillMaxSize(),
     ) {
+        // Leaves more room for the cards, such as on landscape phones
+        val header = remember { ScrollAwayHeader() }
+
         Column(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize()
+                .nestedScroll(header),
         ) {
             val deleteConfirmDialog = FgaDialog()
             deleteConfirmDialog.build {
@@ -126,67 +137,42 @@ private fun BattleConfigContent(
                 )
             }
 
-            var actionsExpanded by remember { mutableStateOf(false) }
+            // A new config needs a name before anything else can be set
+            var hasName by remember { mutableStateOf(!config.isEmpty()) }
 
             Heading(
                 text = stringResource(R.string.battle_config_edit),
                 trailing = {
-                    Box {
-                        IconButton(onClick = { actionsExpanded = true }) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.p_more_options),
-                            )
-                        }
-
-                        DropdownMenu(
-                            expanded = actionsExpanded,
-                            onDismissRequest = { actionsExpanded = false },
-                            containerColor = FGAMenuContainerColor(),
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.battle_config_item_export)) },
-                                leadingIcon = { Icon(Icons.Default.FileDownload, contentDescription = null) },
-                                onClick = {
-                                    actionsExpanded = false
-                                    onExport()
-                                },
-                            )
-
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.battle_config_item_copy)) },
-                                leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
-                                onClick = {
-                                    actionsExpanded = false
-                                    onCopy()
-                                },
-                            )
-
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(R.string.battle_config_item_delete),
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                                onClick = {
-                                    actionsExpanded = false
-                                    deleteConfirmDialog.show()
-                                },
-                            )
-                        }
+                    if (hasName) {
+                        ConfigActionsMenu(
+                            onExport = onExport,
+                            onCopy = onCopy,
+                            onDelete = { deleteConfirmDialog.show() },
+                        )
+                    } else {
+                        // Keeps the menu button's space, so the cards don't move once the config is named
+                        Spacer(Modifier.size(48.dp))
                     }
                 },
+                modifier = Modifier
+                    .scrollAway(header),
             )
 
             val maxSkillText by vm.maxSkillText.collectAsState("")
+
+            if (!hasName) {
+                NameFirstCard(
+                    onSubmit = { name ->
+                        config.name.set(name)
+                        hasName = true
+                    },
+                    onCancel = { navigate(BattleConfigDestination.Back) },
+                    modifier = Modifier
+                        .padding(contentPadding),
+                )
+
+                return@Column
+            }
 
             BoxWithConstraints(
                 modifier = Modifier.weight(1f),
@@ -199,7 +185,7 @@ private fun BattleConfigContent(
                         horizontalArrangement = Arrangement.spacedBy(sectionSpacing),
                         modifier = Modifier
                             .verticalScroll(rememberScrollState())
-                            .padding(sectionSpacing),
+                            .padding(contentPadding),
                     ) {
                         Column(
                             verticalArrangement = Arrangement.spacedBy(sectionSpacing),
@@ -225,7 +211,7 @@ private fun BattleConfigContent(
                     }
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(sectionSpacing),
+                        contentPadding = contentPadding,
                         verticalArrangement = Arrangement.spacedBy(sectionSpacing),
                     ) {
                         item { NameAndNotesCard(config, cardModifier) }
@@ -249,6 +235,93 @@ private fun BattleConfigContent(
 
 private val twoColumnMinWidth = 720.dp
 private val sectionSpacing = 16.dp
+
+// No top padding, since the heading above already has its own
+private val contentPadding = PaddingValues(start = sectionSpacing, end = sectionSpacing, bottom = sectionSpacing)
+
+/** Export, Copy and Delete for the open config. */
+@Composable
+private fun ConfigActionsMenu(onExport: () -> Unit, onCopy: () -> Unit, onDelete: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.p_more_options),
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = FGAMenuContainerColor(),
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.battle_config_item_export)) },
+                leadingIcon = { Icon(Icons.Default.FileDownload, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onExport()
+                },
+            )
+
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.battle_config_item_copy)) },
+                leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onCopy()
+                },
+            )
+
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(R.string.battle_config_item_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onDelete()
+                },
+            )
+        }
+    }
+}
+
+/** The only thing shown for a config without a name. Back leaves the editor. */
+@Composable
+private fun NameFirstCard(onSubmit: (String) -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        colors = FGACardColors(),
+    ) {
+        PreferenceTextEditor(
+            label = stringResource(R.string.p_battle_config_name),
+            prefill = "",
+            validate = { it.isNotBlank() },
+            onSubmit = onSubmit,
+            onCancel = onCancel,
+            singleLine = true,
+        )
+
+        Text(
+            stringResource(R.string.battle_config_name_first),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier
+                .padding(16.dp),
+        )
+    }
+}
 
 @Composable
 private fun NameAndNotesCard(config: BattleConfigCore, modifier: Modifier = Modifier) {

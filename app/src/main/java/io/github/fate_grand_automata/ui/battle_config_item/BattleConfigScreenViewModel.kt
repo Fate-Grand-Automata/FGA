@@ -98,4 +98,11 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
     fun delete() {
         prefs.removeBattleConfig(battleConfig.id)
     }
+
+    // Runs once the editor leaves the back stack, and drops a new config that was left unnamed
+    override fun onCleared() {
+        if (battleConfigCore.isEmpty()) {
+            delete()
+        }
+    }
 }
