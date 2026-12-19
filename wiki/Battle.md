@@ -51,11 +51,11 @@ In FGA, tap **Battle Configs** in the navigation bar.
 
 ![Battle Configs image](img/battle/battle-configs.jpeg "Battle Configs")
 
-Tap **New config**.
+Tap **+** at the bottom right.
 
 ![Battle Configs - Create New Script](img/battle/create-new-config.jpeg "Battle Configs - Create New Script")
 
-Give it a name. The notes are optional, for example which Servants the config is meant for.
+Give it a name first. The other settings appear once it has one. The notes are optional, for example which Servants the config is meant for.
 
 ![Battle Configs - Name Script](img/battle/name-config.jpeg "Battle Configs - Name Script")
 
