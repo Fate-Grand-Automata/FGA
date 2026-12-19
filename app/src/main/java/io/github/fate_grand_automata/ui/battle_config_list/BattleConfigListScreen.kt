@@ -71,7 +71,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -80,16 +79,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -103,6 +97,7 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.BattleConfigCore
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.ui.GridRow
+import io.github.fate_grand_automata.ui.ScrollAwayHeader
 import io.github.fate_grand_automata.ui.TabAction
 import io.github.fate_grand_automata.ui.TabActionButton
 import io.github.fate_grand_automata.ui.battle_config_item.Material
@@ -111,9 +106,9 @@ import io.github.fate_grand_automata.ui.floatingButtonClearance
 import io.github.fate_grand_automata.ui.gridColumns
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.remember
+import io.github.fate_grand_automata.ui.scrollAway
 import io.github.fate_grand_automata.util.simpleStringRes
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * @param openConfig the ID of the config open beside the list on large screens, which is highlighted
@@ -280,7 +275,6 @@ private fun BattleConfigListContent(
         ) {
             Column(
                 modifier = Modifier
-                    .clipToBounds()
                     .scrollAway(header),
             ) {
                 // No title, since the navigation bar already shows which screen this is
@@ -418,50 +412,6 @@ private fun SearchField(
         modifier = modifier
             .focusRequester(focusRequester),
     )
-}
-
-/**
- * Moves a header up out of view while the content below it scrolls up, and brings it back as soon
- * as the content scrolls down. Pass it to [nestedScroll] on a parent of both, and to [scrollAway]
- * on the header.
- */
-private class ScrollAwayHeader : NestedScrollConnection {
-    var height = 0
-
-    // Keeps the header in view
-    var pinned = false
-        set(value) {
-            field = value
-
-            if (value) {
-                offset = 0f
-            }
-        }
-
-    // How far the header is moved up, from 0 to -height
-    var offset by mutableFloatStateOf(0f)
-
-    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (pinned) {
-            return Offset.Zero
-        }
-
-        val previous = offset
-        offset = (offset + available.y).coerceIn(-height.toFloat(), 0f)
-
-        return Offset(0f, offset - previous)
-    }
-}
-
-/** Takes only the part of the height that [header] leaves in view, so the content below moves up with it. */
-private fun Modifier.scrollAway(header: ScrollAwayHeader) = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    header.height = placeable.height
-    val offset = header.offset.roundToInt()
-
-    layout(placeable.width, placeable.height + offset) {
-        placeable.place(0, offset)
-    }
 }
 
 /** One chip per page, "All" or a server, each with its number of configs in [counts]. */

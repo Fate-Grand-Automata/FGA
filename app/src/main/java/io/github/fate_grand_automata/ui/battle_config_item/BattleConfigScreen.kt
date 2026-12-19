@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,7 @@ import io.github.fate_grand_automata.scripts.models.CardScore
 import io.github.fate_grand_automata.ui.FGACardColors
 import io.github.fate_grand_automata.ui.FGAMenuContainerColor
 import io.github.fate_grand_automata.ui.Heading
+import io.github.fate_grand_automata.ui.ScrollAwayHeader
 import io.github.fate_grand_automata.ui.VerticalDivider
 import io.github.fate_grand_automata.ui.card_priority.getColorRes
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
@@ -66,6 +68,7 @@ import io.github.fate_grand_automata.ui.prefs.EditTextPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.PreferenceTextEditor
 import io.github.fate_grand_automata.ui.prefs.remember
+import io.github.fate_grand_automata.ui.scrollAway
 import io.github.fate_grand_automata.util.toSp
 
 @Composable
@@ -115,9 +118,13 @@ private fun BattleConfigContent(
         modifier = Modifier
             .fillMaxSize(),
     ) {
+        // Leaves more room for the cards, such as on landscape phones
+        val header = remember { ScrollAwayHeader() }
+
         Column(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize()
+                .nestedScroll(header),
         ) {
             val deleteConfirmDialog = FgaDialog()
             deleteConfirmDialog.build {
@@ -147,6 +154,8 @@ private fun BattleConfigContent(
                         Spacer(Modifier.size(48.dp))
                     }
                 },
+                modifier = Modifier
+                    .scrollAway(header),
             )
 
             val maxSkillText by vm.maxSkillText.collectAsState("")

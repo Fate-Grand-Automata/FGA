@@ -45,6 +45,7 @@ fun Heading(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     subheading: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val navigateBack = LocalNavigateBack.current
     val start = leading ?: navigateBack?.let { back ->
@@ -58,12 +59,13 @@ fun Heading(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .padding(vertical = 16.dp),
-    ) {
-        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    Column(
+        modifier = modifier
+            // Landscape phones are short, so the heading takes less of their height
+            .padding(vertical = if (landscape) 4.dp else 16.dp),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -74,8 +76,8 @@ fun Heading(
             start?.invoke()
 
             Text(
-                if (landscape) text.uppercase() else text,
-                style = if (landscape) MaterialTheme.typography.titleSmall else MaterialTheme.typography.headlineMedium,
+                text,
+                style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.weight(1f),
             )
 
