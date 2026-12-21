@@ -10,7 +10,7 @@ workflows:
         - 'gradle/actions@v6.5.0'
         - 'maierj/fastlane-action@v3.2.0'
         - 'ruby/setup-ruby@v1.349.0'
-        - 'softprops/action-gh-release@v3.0.6'
+        - 'softprops/action-gh-release@v3.1.0'
     '.github/workflows/close-issues.yml':
         - 'actions-ecosystem/action-add-labels@v1.1.3'
         - 'peter-evans/close-issue@v3.0.2'
@@ -90,9 +90,9 @@ dependencies:
         commit: 'sha1-d04e0ade5751d863a3a446549819cebffb0a6973'
         owner_id: 210414
         repo_id: 231208785
-    'softprops/action-gh-release@v3.0.6':
-        ref: 'v3.0.6'
-        commit: 'sha1-76df9a0d4636bcedaa4271df5a97749b18adabf5'
+    'softprops/action-gh-release@v3.1.0':
+        ref: 'v3.1.0'
+        commit: 'sha1-b8fc24e13ab96efed5a0dd7ec0e96411a26065e3'
         owner_id: 2242
         repo_id: 204253808
     'thisisnacho/lock-issues@v.1.2.2':
