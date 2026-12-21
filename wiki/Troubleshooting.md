@@ -27,7 +27,11 @@ Also check that nothing covers the game, like overlays from other apps:
 
 ## Where's the PLAY button?
 
-The PLAY button only appears when your phone is in landscape, for example when you open FGO. If it still doesn't appear, try stopping and starting the Accessibility Service, and force-closing FGA, until it appears.
+The PLAY button only appears in landscape. With **Game Server** set to **Auto-detect** (the default), it also only appears while FGO is open.
+
+If you play a version of FGO that FGA doesn't recognize, for example one inside an app cloner, choose your server in the settings instead. The PLAY button then appears over every app in landscape, FGA included.
+
+If it still doesn't appear, try stopping and starting the Accessibility Service, and force-closing FGA, until it appears.
 
 If the button disappears overnight or when you lock your screen, battery optimization is at fault. See [#314](https://github.com/Fate-Grand-Automata/FGA/issues/314).
 
@@ -37,7 +41,9 @@ The bottom-left corner is ideal. In other places it may cover something FGA need
 
 ## The PLAY button is in the way when I watch videos
 
-In the FGA notification, press the arrow in the top right, then Stop.
+This only happens when you chose your server in the settings. Set **Game Server** back to **Auto-detect** to show the PLAY button only in FGO.
+
+Otherwise, in the FGA notification, press the arrow in the top right, then Stop.
 To get the PLAY button back, open FGA and start the service again.
 
 ## Pressing PLAY doesn't open the dialog

@@ -3,6 +3,8 @@ package io.github.fate_grand_automata.ui.highlight
 import android.app.Service
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.prefs.core.PrefsCore
@@ -16,6 +18,7 @@ import javax.inject.Inject
 class HighlightManager @Inject constructor(private val service: Service, private val prefsCore: PrefsCore) {
     private val regionsToHighlight = mutableMapOf<Region, HighlightColor>()
     private val windowManager = service.getSystemService(WindowManager::class.java)
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     @Volatile
     private var highlightView: HighlightView? = null
@@ -72,23 +75,22 @@ class HighlightManager @Inject constructor(private val service: Service, private
             .onFailure { Timber.w(it, "Failed to remove the highlight overlay") }
     }
 
+    /*
+     * The map is kept up to date while the overlay is hidden too, since a highlight can end while
+     * it is: a region left in the map would show up again the next time the overlay is shown.
+     * HighlightView reads the map while drawing, so it is only changed on the main thread.
+     */
     fun add(region: Region, color: HighlightColor) {
-        val view = highlightView ?: return
-
-        view.post {
+        mainHandler.post {
             regionsToHighlight[region] = color
-
-            view.invalidate()
+            highlightView?.invalidate()
         }
     }
 
     fun remove(region: Region) {
-        val view = highlightView ?: return
-
-        view.post {
+        mainHandler.post {
             regionsToHighlight.remove(region)
-
-            view.invalidate()
+            highlightView?.invalidate()
         }
     }
 }
