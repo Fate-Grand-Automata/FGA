@@ -51,6 +51,10 @@ class ScriptLauncherResponseHandler @Inject constructor(private val prefs: IPref
                 ScriptModeEnum.Battle
             }
 
+            is ScriptLauncherResponse.PlayButtonDetection -> {
+                ScriptModeEnum.PlayButtonDetection
+            }
+
             is ScriptLauncherResponse.ServantEnhancement -> {
                 ScriptModeEnum.ServantLevel
             }

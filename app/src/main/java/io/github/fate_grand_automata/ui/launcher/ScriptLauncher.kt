@@ -45,6 +45,8 @@ fun ScriptLauncher(
 
                 ScriptModeEnum.CEBomb -> ceBombLauncher(prefs, modifier)
 
+                ScriptModeEnum.PlayButtonDetection -> playButtonDetectionLauncher(prefsCore, modifier)
+
                 ScriptModeEnum.ServantLevel -> servantLevelLauncher(prefsCore.servantEnhancement, modifier)
 
                 ScriptModeEnum.Skill -> skillLauncher(skillUpgradeState, modifier)

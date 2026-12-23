@@ -7,6 +7,7 @@ enum class ScriptModeEnum {
     PresentBox,
     SupportImageMaker,
     CEBomb,
+    PlayButtonDetection,
     ServantLevel,
     Skill,
 }

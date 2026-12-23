@@ -8,6 +8,7 @@ import io.github.fate_grand_automata.scripts.entrypoints.AutoDetect
 import io.github.fate_grand_automata.scripts.entrypoints.AutoFriendGacha
 import io.github.fate_grand_automata.scripts.entrypoints.AutoGiftBox
 import io.github.fate_grand_automata.scripts.entrypoints.AutoLottery
+import io.github.fate_grand_automata.scripts.entrypoints.AutoNotifyError
 import io.github.fate_grand_automata.scripts.entrypoints.AutoServantLevel
 import io.github.fate_grand_automata.scripts.entrypoints.AutoSkillUpgrade
 import io.github.fate_grand_automata.scripts.entrypoints.SupportImageMaker
@@ -30,6 +31,8 @@ interface ScriptEntryPoint {
     fun skill(): AutoSkillUpgrade
 
     fun autoDetect(): AutoDetect
+
+    fun playButtonDetection(): AutoNotifyError
 
     /** Shared by auto-detection, the skill launcher and [AutoSkillUpgrade] within one run. */
     fun skillUpgradeState(): SkillUpgradeState
