@@ -28,7 +28,7 @@ Only configs whose [Server](#server) matches the current game server are shown.
 ## Refills
 
 - **Refill:** how many times to refill AP. The count goes down by the refills used, so it carries over to your next session.
-- **Apple type:** Copper, Blue, Silver, Gold or SQ. Tap the selected type again to turn refills off. SQ is hidden unless you turn off `Hide SQ in AP Resources` in [More Options](More-Options#battle).
+- **Apple type:** Copper, Blue, Silver, Gold or SQ. Tap the selected type again to turn refills off. SQ is hidden unless you turn off `Hide SQ in AP Resources` in [Settings](Settings#battle).
 - **Wait for AP Regeneration:** when the refills are used up, wait for AP to regenerate instead of stopping.
 
 ## Limits
@@ -47,15 +47,15 @@ The dialog saves everything when it closes, even when you press Cancel.
 
 ## Creating a config
 
-On the FGA main screen, open **Battle Configs**.
+In FGA, tap **Battle Configs** in the navigation bar.
 
 ![Battle Configs image](img/battle/battle-configs.jpeg "Battle Configs")
 
-Create a new config with the floating action button.
+Tap **+** at the bottom right.
 
 ![Battle Configs - Create New Script](img/battle/create-new-config.jpeg "Battle Configs - Create New Script")
 
-Give it a name. The notes are optional, for example which Servants the config is meant for.
+Give it a name first. The other settings appear once it has one. The notes are optional, for example which Servants the config is meant for.
 
 ![Battle Configs - Name Script](img/battle/name-config.jpeg "Battle Configs - Name Script")
 
@@ -118,7 +118,7 @@ Shuffles the command cards with **Master Skill 3** when the cards are bad. The 3
   - **No cards matching NP:** no card belongs to a Servant whose NP is used this turn.
 - **Wave:** the wave to check in. FGA shuffles at most once per battle.
 
-This doesn't work if `Skip servant face-card checks` is on in [More Options](More-Options#battle).
+This doesn't work if `Skip servant face-card checks` is on in [Settings](Settings#battle).
 
 ## Sharing configs
 

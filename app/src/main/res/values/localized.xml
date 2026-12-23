@@ -13,7 +13,14 @@
     <string name="support_imgs_extracted">"Support images extracted successfully"</string>
     <string name="support_imgs_extract_failed">"Couldn't extract support images"</string>
     <string name="battle_config_list_no_items">"No configs"</string>
+    <string name="battle_config_list_no_matches">"No config names or notes contain “%1$s”"</string>
+    <string name="battle_config_list_search">"Search"</string>
+    <string name="battle_config_list_search_hint">"Search names and notes"</string>
+    <string name="battle_config_list_search_close">"Close search"</string>
     <string name="battle_config_list_import">"Import"</string>
+    <string name="battle_config_list_new">"New config"</string>
+    <string name="battle_config_list_all">"All"</string>
+    <string name="battle_config_list_pick_one">"Tap a config to edit it here"</string>
     <string name="battle_config_list_export_all">"Export all"</string>
     <string name="battle_config_list_delete">"Delete"</string>
     <string name="battle_config_list_export_failed">"Failed to export %d item(s)"</string>
@@ -85,7 +92,6 @@ Skills"</string>
     <string name="support_img_namer_file_rename_failed">"Failed to rename to: '%s'"</string>
     <string name="p_refill">"Refill"</string>
     <string name="p_battle_config">"Battle Configs"</string>
-    <string name="p_battle_config_summary">"Manage configs for Battle script"</string>
     <string name="p_more_options">"More options"</string>
     <string name="p_limit">"Limit"</string>
     <string name="p_runs">"Runs"</string>
@@ -124,20 +130,19 @@ Skills"</string>
     <string name="p_enable_withdraw">"Enable Withdraw"</string>
     <string name="p_stop_on_ce_get">"Stop on CE GET"</string>
     <string name="p_stop_on_first_clear_rewards">"Stop on first-clear rewards"</string>
-    <string name="p_stop_on_ce_get_summary">"First-time quest completion rewards and Bond CEs (Experimental)"</string>
+    <string name="p_stop_on_ce_get_summary">"Stop when a CE is rewarded, like a Bond CE or a first-time quest reward. Experimental."</string>
     <string name="p_stop_on_out_of_command_spell">Ran out of Command Spell(s).</string>
     <string name="p_screenshot_drops">"Screenshot Drops"</string>
-    <string name="p_screenshot_drops_summary">"Saved to 'drops' folder"</string>
+    <string name="p_screenshot_drops_summary">"Save a screenshot of the drops after every battle, to the 'drops' folder"</string>
     <string name="p_screenshot_drops_unmodified">"Save unmodified screenshots"</string>
     <string name="p_screenshot_drops_unmodified_summary">"Save unmodified full-screen screenshots instead of cropped and rescaled screenshots"</string>
-    <string name="p_boost_item">"Boost Item"</string>
     <string name="p_servant_priority">"Servant Priority"</string>
     <string name="p_chain_priority">"Chain Priority"</string>
     <string name="p_brave_chains">"Brave Chains"</string>
     <string name="p_rearrange_cards">"Rearrange Cards"</string>
     <string name="p_rearrange_cards_summary">"Plays a high-priority card last for a bigger bonus"</string>
     <string name="p_skip_servant_face_checks">"Skip servant face-card checks"</string>
-    <string name="p_skip_servant_face_checks_summary">"Brave chains, servant priority, NP-matching card shuffle, etc. won't work"</string>
+    <string name="p_skip_servant_face_checks_summary">"Don't open each Servant's details at the start of a battle to learn which cards are theirs. Faster, but Brave Chains, Servant Priority and NP-matching card shuffle won't work."</string>
     <string name="p_wait_ap_regen_text">"Wait for AP Regeneration"</string>
     <string name="wait_ap_regen_toast_message">"Waiting for AP regeneration. Rechecking in %d minute(s)."</string>
     <string name="p_storage">"Storage"</string>
@@ -155,13 +160,25 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_debug_mode">"Debug mode"</string>
     <string name="p_debug_mode_summary">"Highlight the regions being matched"</string>
     <string name="p_record_screen">"Record Screen"</string>
-    <string name="p_record_screen_summary">"A file named 'record.mp4' will be saved to output folder.
-Copy or rename it if you want to keep it."</string>
+    <string name="p_record_screen_summary">"Record the screen while a script runs. Each recording is saved in FGA's folder, named with the date and time it started."</string>
     <string name="p_root_screenshot">"Use Root for Screenshots"</string>
-    <string name="p_root_screenshot_summary">"Useful on Nox (Android 7). Toggle service after changing this."</string>
+    <string name="p_root_screenshot_summary">"Take screenshots with root instead of screen capture. Useful on Nox (Android 7). Toggle service after changing this."</string>
+    <string name="p_use_shizuku">"Use Shizuku"</string>
+    <string name="p_use_shizuku_summary">"Tap, swipe and take screenshots through the Shizuku Service, without Accessibility or screen capture. Toggle service after changing this."</string>
+    <string name="shizuku_not_running">"Shizuku service is not running. Start it in the Shizuku app first."</string>
+    <string name="shizuku_permission_denied">"Shizuku permission was denied"</string>
     <string name="p_auto_start_service">"Auto-start service"</string>
     <string name="p_thresholded_stage_counter">"Thresholded stage counter detection"</string>
     <string name="p_check_for_updates">"Check for updates"</string>
+    <string name="p_game_server_summary">"The FGO server you play on. Auto-detect uses the FGO app that is open."</string>
+    <string name="p_enable_withdraw_summary">"When all your Servants are defeated, withdraw and keep farming instead of stopping"</string>
+    <string name="p_stop_on_first_clear_rewards_summary">"Stop on the rewards for clearing a quest the first time, like Saint Quartz or Mana Prisms"</string>
+    <string name="support_menu_extract_default_support_images_summary">"Copy the support images that come with FGA into the folder again"</string>
+    <string name="p_app_language_summary">"Only changes FGA's own screens, not the game server"</string>
+    <string name="p_fine_tune_summary">"Timing, swipe and image matching settings"</string>
+    <string name="p_auto_start_service_summary">"Start the service when you open FGA"</string>
+    <string name="p_game_area_mode_summary">"Where FGO is on the screen. Only change it if FGO doesn't fill the screen."</string>
+    <string name="p_thresholded_stage_counter_summary">"Another way to read the wave counter. Try it if commands are used in the wrong wave."</string>
     <string name="p_check_for_updates_summary">"Offer to install a new version when one is available on Google Play"</string>
     <string name="p_fine_tune">"Fine-tune"</string>
     <string name="p_fine_tune_support">"Support"</string>
@@ -209,6 +226,8 @@ Copy or rename it if you want to keep it."</string>
     <string name="p_fine_tune_wait_before_cards_hint">"Delay between clicking on Attack button and clicking on face-cards/NP. Slower devices might need longer delay."</string>
     <string name="p_fine_tune_wait_multiplier_hint">"Scales every wait and delay. Raise it to slow the whole script down, lower it to speed it up."</string>
     <string name="troubleshoot">"Troubleshooting"</string>
+    <string name="troubleshoot_summary">"Solutions for common problems"</string>
+    <string name="discord_summary">"Ask for help or report a bug"</string>
     <string name="battle_config_edit">"Edit config"</string>
     <string name="card_priority">"Card Priority"</string>
     <string name="p_refill_type_gold">"Gold"</string>
@@ -225,8 +244,6 @@ Copy or rename it if you want to keep it."</string>
     <string name="p_chain_type_buster">"Buster"</string>
     <string name="p_chain_type_mighty">"Mighty"</string>
     <string name="p_chain_type_avoid">"Avoid"</string>
-    <string name="p_boost_item_disabled">"Disabled"</string>
-    <string name="p_boost_item_skip">"Skip"</string>
     <string name="spam">"Spam mode"</string>
     <string name="spam_target">"Target"</string>
     <string name="spam_np">"NP:"</string>
@@ -271,11 +288,32 @@ Copy or rename it if you want to keep it."</string>
     <string name="p_support_class_mix">"Mix"</string>
     <string name="overlay_notification_text">"The FGA service is currently running to show the Play button and to take screenshots if needed."</string>
     <string name="notification_stop">"Stop"</string>
-    <string name="accessibility_service">"Accessibility Service: "</string>
-    <string name="accessibility_enabled">"ENABLED"</string>
-    <string name="accessibility_disabled">"DISABLED"</string>
-    <string name="accessibility_disable">"DISABLE"</string>
-    <string name="accessibility_enable_in_settings">"ENABLE IN SETTINGS"</string>
+    <string name="setup_title">"Before you start"</string>
+    <string name="setup_folder">"Folder for FGA's files"</string>
+    <string name="setup_overlay">"Display over other apps"</string>
+    <string name="setup_accessibility">"Accessibility service"</string>
+    <string name="setup_shizuku">"Shizuku Service"</string>
+    <string name="setup_shizuku_not_running">"Start it in the Shizuku app first."</string>
+    <string name="setup_allow">"Allow"</string>
+    <string name="setup_turn_on">"Turn on"</string>
+    <string name="nav_home">"Home"</string>
+    <string name="scroll_down">"Scroll down"</string>
+    <string name="settings">"Settings"</string>
+    <string name="help">"Help"</string>
+    <string name="home_scripts_title">"Open one of these in FGO, then tap the play button"</string>
+    <string name="script_group_quests">"Quests"</string>
+    <string name="script_group_enhancement">"Enhancement"</string>
+    <string name="script_group_summon">"Summon"</string>
+    <string name="script_group_lottery_events">"Lottery events"</string>
+    <string name="script_friend_point_summon">"Friend Point Summon"</string>
+    <string name="script_skill_enhancement">"Skill Enhancement"</string>
+    <string name="script_battle_screen">"The quest list with your quest at the top right, or its support selection"</string>
+    <string name="script_lottery_screen">"The event lottery"</string>
+    <string name="script_friend_point_summon_screen">"The FP summon screen"</string>
+    <string name="script_gift_box_screen">"Present Box with the filter being set to EXP cards"</string>
+    <string name="script_servant_enhancement_screen">"Enhancement → Servant or Ascension"</string>
+    <string name="script_skill_enhancement_screen">"Enhancement → Skill"</string>
+    <string name="script_support_image_maker_screen">"Support selection or Friend list"</string>
     <string name="accessibility_disabled_title">"Accessibility Disabled"</string>
     <string name="accessibility_disabled_message">"FGA will need to use Android accessibility features to simulate touch screen inputs for you in FGO.
 
@@ -436,13 +474,11 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="p_welcome">"Welcome to FGA!"</string>
     <string name="p_welcome_description">"This screen will guide you through the most important setup steps."</string>
     <string name="p_battery_optimization">"Battery optimization"</string>
-    <string name="p_battery_optimization_description">"FGA requires unrestricted battery settings, otherwise it will randomly stop working after some time.
-
-After pressing on the button, switch the app filter from \"Not optimized\" to \"All apps\" and set FGA to \"Do not optimize\"."</string>
+    <string name="p_battery_optimization_description">"FGA requires unrestricted battery settings, otherwise it will randomly stop working after some time."</string>
     <string name="p_battery_optimization_action">"Disable battery optimization"</string>
     <string name="p_battery_optimization_dontkillmyapp">"You may also need to disable more optimizations specific to your device. Guides are available on %s."</string>
     <string name="p_youtube_guide">"Youtube guide"</string>
-    <string name="p_youtube_guide_description">"It's recommended to watch the Youtube guide as it will teach you how to set up farming configurations."</string>
+    <string name="p_youtube_guide_description">"It's recommended to watch the YouTube guide as it will teach you how to set up farming configurations."</string>
     <string name="p_youtube_guide_action">"Open guide"</string>
     <string name="donate">"Donate"</string>
     <string name="support_imgs_extracting">"Extracting support images"</string>
@@ -504,9 +540,9 @@ After pressing on the button, switch the app filter from \"Not optimized\" to \"
     <string name="p_treat_support_like_own_servant_summary">Will do normal face card checks instead of looking for the "Support" icon on face cards. This solves problems with super-buffed Support Servants, but will break card priority if you have 2 of the same Servant in the party.</string>
 
     <string name="p_screenshot_bond">"Screenshot Bond"</string>
-    <string name="p_screenshot_bond_summary">"Experimental screenshot of bond level up regardless of level to 'bond' folder\nNote: Auto-click on another results screen might cause occasional missed screenshots, potentially skipping the bond level-up."</string>
+    <string name="p_screenshot_bond_summary">"Save a screenshot when a Servant's bond level goes up, to the 'bond' folder. Experimental, and it can miss some."</string>
     <string name="p_hide_sq_in_resource">Hide SQ in AP Resources</string>
-    <string name="p_hide_sq_in_resource_summary">Enable this option to hide the SQ in order to not accidentally click the SQ</string>
+    <string name="p_hide_sq_in_resource_summary">"Leave Saint Quartz out of the AP refill choices when you start a Battle, so you can't pick it by accident"</string>
 
     <string name="bond_level_up">Bond Level up!</string>
 
@@ -557,6 +593,7 @@ After pressing on the button, switch the app filter from \"Not optimized\" to \"
     <string name="battle_config_party_default">"Default"</string>
     <string name="battle_config_materials_none">"Don't count"</string>
     <string name="battle_config_notes_hint">"Add a note"</string>
+    <string name="battle_config_name_first">"Name the config to set up the rest of it"</string>
     <string name="battle_config_cmd_not_set">"Not recorded — open the Command Editor"</string>
     <string name="battle_config_cmd_invalid">"Invalid skill command: %1$s"</string>
     <string name="save">Save</string>
@@ -573,6 +610,14 @@ After pressing on the button, switch the app filter from \"Not optimized\" to \"
     <string name="error_no_virtual_display">"Screen capture couldn't be set up. Restart FGA and grant the screen capture permission again."</string>
     <string name="error_no_screenshot_received">"Screen capture didn't deliver any image. Restart FGA and grant the screen capture permission again."</string>
     <string name="error_screen_capture_stopped">"Screen capture was stopped. This happens when the system or another app takes it over, or when the display changes. Restart FGA and grant the screen capture permission again."</string>
+    <string name="error_shizuku_not_running">"The Shizuku Service isn't running.
+
+Go to the Shizuku app and start the Service.
+
+Alternatively, turn off \"Use Shizuku\" in Settings → Advanced."</string>
+    <string name="error_shizuku_connection_lost">"FGA lost its connection to the Shizuku Service.
+
+Restart the Service in the Shizuku app, then try again."</string>
     <string name="error_no_suitable_target_ce_found">"No suitable target CE found"</string>
     <string name="error_game_server_not_detected">"FGA couldn't detect which FGO server is running. Leave FGO and open it again, then retry.
 
@@ -607,30 +652,30 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <!-- Default CE Names -->
     <string name="ce_name_aerial_drive">Aerial Drive</string>
     <string name="ce_name_bella_lisa">Bella Lisa</string>
-    <string name="ce_name_beyond_the_night_without_the_snow_flower">Beyond the Night Without the Snow Flower</string>
-    <string name="ce_name_black_grail">Black Grail</string>
+    <string name="ce_name_beyond_the_night_without_the_snow_flower">To the Beyond, Bereft the Snowy Blossom</string>
+    <string name="ce_name_black_grail">The Black Grail</string>
     <string name="ce_name_blessed_bride">Blessed Bride</string>
     <string name="ce_name_chaldea_dinnertime">Chaldea Dinnertime</string>
     <string name="ce_name_chaldea_lunchtime">Chaldea Lunchtime</string>
     <string name="ce_name_chaldea_morning">Chaldea Morning</string>
     <string name="ce_name_chaldea_teatime">Chaldea Teatime</string>
-    <string name="ce_name_detective_fou">Detective Fou</string>
+    <string name="ce_name_detective_fou">Great Detective Foumes</string>
     <string name="ce_name_foreign_god">Foreign God</string>
     <string name="ce_name_from_nff_with_love">From NFF with Love</string>
-    <string name="ce_name_golden_sumo">Golden Sumo</string>
+    <string name="ce_name_golden_sumo">Golden Sumo: Boulder Tournament</string>
     <string name="ce_name_great_library_of_memories">Great Library of Memories</string>
-    <string name="ce_name_gudaguda_poster_girl">GudaGuda Poster Girl</string>
+    <string name="ce_name_gudaguda_poster_girl">GUDAGUDA Poster Girl</string>
     <string name="ce_name_gun_dealer">Gun Dealer</string>
     <string name="ce_name_holy_night_supper">Holy Night Supper</string>
     <string name="ce_name_kaleidoscope">Kaleidoscope</string>
-    <string name="ce_name_marshal_of_the_sorcerors">Marshal of the Sorcerors</string>
+    <string name="ce_name_marshal_of_the_sorcerors">Great Marshal of Magic</string>
     <string name="ce_name_mona_lisa">Mona Lisa</string>
     <string name="ce_name_needle_of_sincerity">Needle of Sincerity</string>
     <string name="ce_name_painting_summer">Painting Summer</string>
-    <string name="ce_name_report_check">Report Check</string>
-    <string name="ce_name_rising_against_the_azure_sky">Rising Against the Azure Sky</string>
+    <string name="ce_name_report_check">Checking Reports</string>
+    <string name="ce_name_rising_against_the_azure_sky">Standing beneath the Azure Sky</string>
     <string name="ce_name_secret_mission">Secret Mission</string>
     <string name="ce_name_sword_saints_of_wandering">Sword Saints of Wandering</string>
     <string name="ce_name_the_chaldean">The Chaldean</string>
-    <string name="ce_name_wings_of_manuscript">Wings of Manuscript</string>
+    <string name="ce_name_wings_of_manuscript">Manuscript\'s Wings</string>
 </resources>

@@ -60,11 +60,10 @@ class AppProvidesModule {
 
     @Singleton
     @Provides
-    fun providePrefMaker(@ApplicationContext context: Context) =
-        PrefMaker(
-            context.getSharedPreferences(
-                "${context.packageName}_preferences",
-                Context.MODE_PRIVATE
-            )
-        )
+    fun providePrefMaker(@ApplicationContext context: Context) = PrefMaker(
+        context.getSharedPreferences(
+            "${context.packageName}_preferences",
+            Context.MODE_PRIVATE,
+        ),
+    )
 }

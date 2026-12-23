@@ -27,26 +27,34 @@ fun ChipPreferenceItem(
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     StatusWrapper(enabled) {
         Card(
             colors = cardColors(
-                containerColor = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant
+                containerColor = if (isSelected) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                },
+                contentColor = if (isSelected) {
+                    MaterialTheme.colorScheme.onSecondary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             ),
             elevation = cardElevation(2.dp),
             modifier = modifier
                 .defaultMinSize(minWidth = 30.dp),
             onClick = onSelect,
-            enabled = enabled
+            enabled = enabled,
         ) {
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .padding(5.dp, 2.dp)
-                    .align(Alignment.CenterHorizontally)
+                    .align(Alignment.CenterHorizontally),
             )
         }
     }
@@ -61,7 +69,7 @@ fun <T> SingleSelectChip(
     icon: VectorIcon? = null,
     entries: Map<T, String> = emptyMap(),
     enabled: Boolean = true,
-    singleRow: Boolean = false
+    singleRow: Boolean = false,
 ) {
     Preference(
         title = { Text(title) },
@@ -71,7 +79,7 @@ fun <T> SingleSelectChip(
                 // column or a long translation can't push one of them onto its own line.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     entries.forEach { (key, value) ->
                         ChipPreferenceItem(
@@ -79,7 +87,7 @@ fun <T> SingleSelectChip(
                             isSelected = key == selected,
                             onSelect = { onSelectedChange(key) },
                             enabled = enabled,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
@@ -87,14 +95,14 @@ fun <T> SingleSelectChip(
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(0.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     entries.forEach { (key, value) ->
                         ChipPreferenceItem(
                             text = value,
                             isSelected = key == selected,
                             onSelect = { onSelectedChange(key) },
-                            enabled = enabled
+                            enabled = enabled,
                         )
                     }
                 }
@@ -102,7 +110,7 @@ fun <T> SingleSelectChip(
         },
         icon = icon,
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -113,7 +121,7 @@ fun <T> Pref<T>.SingleSelectChipPreference(
     icon: VectorIcon? = null,
     entries: Map<T, String> = emptyMap(),
     enabled: Boolean = true,
-    singleRow: Boolean = false
+    singleRow: Boolean = false,
 ) {
     var selected by remember()
 
@@ -125,7 +133,7 @@ fun <T> Pref<T>.SingleSelectChipPreference(
         entries = entries,
         enabled = enabled,
         modifier = modifier,
-        singleRow = singleRow
+        singleRow = singleRow,
     )
 }
 
@@ -137,26 +145,26 @@ fun <T> MultiSelectChip(
     modifier: Modifier = Modifier,
     icon: VectorIcon? = null,
     entries: Map<T, String> = emptyMap(),
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     Preference(
         title = { Text(title) },
         summary = {
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 entries.forEach { (key, value) ->
                     ChipPreferenceItem(
                         text = value,
                         isSelected = key in selected,
-                        onSelect = { onSelectedChange(selected.toggle(key)) }
+                        onSelect = { onSelectedChange(selected.toggle(key)) },
                     )
                 }
             }
         },
         icon = icon,
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -166,7 +174,7 @@ fun <T> Pref<Set<T>>.MultiSelectChipPreference(
     modifier: Modifier = Modifier,
     icon: VectorIcon? = null,
     entries: Map<T, String> = emptyMap(),
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     var selected by remember()
 
@@ -177,6 +185,6 @@ fun <T> Pref<Set<T>>.MultiSelectChipPreference(
         icon = icon,
         entries = entries,
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier,
     )
 }

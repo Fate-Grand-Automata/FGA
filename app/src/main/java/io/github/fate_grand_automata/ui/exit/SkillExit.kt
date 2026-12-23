@@ -26,17 +26,13 @@ import io.github.fate_grand_automata.util.KnownException
 import io.github.fate_grand_automata.util.displayMessage
 
 @Composable
-fun SkillExit(
-    exception: AutoSkillUpgrade.ExitException,
-    onClose: () -> Unit,
-    onCopy: () -> Unit
-) {
+fun SkillExit(exception: AutoSkillUpgrade.ExitException, onClose: () -> Unit, onCopy: () -> Unit) {
     FGATheme {
         Column {
             Text(
                 exception.reason.text(),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier.padding(16.dp),
             )
 
             Row(modifier = Modifier.padding(bottom = 16.dp)) {
@@ -46,7 +42,7 @@ fun SkillExit(
                         summary = summary,
                         modifier = Modifier
                             .weight(1f)
-                            .padding(horizontal = 4.dp)
+                            .padding(horizontal = 4.dp),
                     )
                 }
             }
@@ -72,19 +68,15 @@ fun SkillExit(
 }
 
 @Composable
-private fun SkillSummary(
-    skillNumber: Int,
-    summary: AutoSkillUpgrade.Summary,
-    modifier: Modifier = Modifier
-) {
+private fun SkillSummary(skillNumber: Int, summary: AutoSkillUpgrade.Summary, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
             stringResource(R.string.skill_upgrade_skill_number, skillNumber),
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
         )
 
         val startLevel = summary.startLevel
@@ -92,7 +84,7 @@ private fun SkillSummary(
         if (startLevel != null && endLevel != null && endLevel > startLevel) {
             Text(
                 stringResource(R.string.skill_upgrade_level_change, startLevel, endLevel),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
 
@@ -101,7 +93,7 @@ private fun SkillSummary(
                 it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -142,10 +134,10 @@ private fun PreviewSkillExit() {
             summaries = listOf(
                 AutoSkillUpgrade.Summary(4, 10, 10, SkillResult.TargetReached),
                 AutoSkillUpgrade.Summary(6, 8, 10, SkillResult.OutOfQP),
-                AutoSkillUpgrade.Summary(null, null, 0, SkillResult.Locked)
-            )
+                AutoSkillUpgrade.Summary(null, null, 0, SkillResult.Locked),
+            ),
         ),
         onClose = {},
-        onCopy = {}
+        onCopy = {},
     )
 }

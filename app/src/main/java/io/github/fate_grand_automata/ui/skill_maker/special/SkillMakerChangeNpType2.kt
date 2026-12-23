@@ -37,16 +37,13 @@ import io.github.fate_grand_automata.ui.skill_maker.utils.targetAStringRes
 import io.github.fate_grand_automata.ui.skill_maker.utils.targetBStringRes
 
 @Composable
-fun SkillMakerChangeNpType2(
-    onTargetLeft: () -> Unit,
-    onTargetRight: () -> Unit
-) {
+fun SkillMakerChangeNpType2(onTargetLeft: () -> Unit, onTargetRight: () -> Unit) {
     var changeNp2Type by remember { mutableStateOf(ChangeNp2Type.Generic) }
 
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         FGATitle(
             stringResource(changeNp2Type.stringRes),
@@ -57,37 +54,37 @@ fun SkillMakerChangeNpType2(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             TargetButton(
                 onClick = onTargetLeft,
                 color = colorResource(R.color.colorArtsResist),
-                text = stringResource(changeNp2Type.targetAStringRes)
+                text = stringResource(changeNp2Type.targetAStringRes),
             )
 
             TargetButton(
                 onClick = onTargetRight,
                 color = colorResource(R.color.colorBuster),
-                text = stringResource(changeNp2Type.targetBStringRes)
+                text = stringResource(changeNp2Type.targetBStringRes),
             )
         }
 
         Row(
             horizontalArrangement = Arrangement.SpaceEvenly,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Text(
                 stringResource(R.string.skill_maker_update_button_labels).uppercase(),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
-                textDecoration = TextDecoration.Underline
+                textDecoration = TextDecoration.Underline,
             )
         }
         Row(
             horizontalArrangement = Arrangement.SpaceEvenly,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             ChangeNp2Type.entries.filterNot {
                 it == ChangeNp2Type.Generic
@@ -99,7 +96,7 @@ fun SkillMakerChangeNpType2(
                     } else {
                         MaterialTheme.colorScheme.primary
                     },
-                    label = "Container Color, if ${entry.name} is selected"
+                    label = "Container Color, if ${entry.name} is selected",
                 )
                 val contentColor by animateColorAsState(
                     targetValue = if (changeNp2Type == entry) {
@@ -107,7 +104,7 @@ fun SkillMakerChangeNpType2(
                     } else {
                         MaterialTheme.colorScheme.onPrimary
                     },
-                    label = "Container Color, if ${entry.name} is selected"
+                    label = "Container Color, if ${entry.name} is selected",
                 )
                 Button(
                     onClick = {
@@ -122,11 +119,13 @@ fun SkillMakerChangeNpType2(
                             width = Dp.Hairline,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                    } else null,
+                    } else {
+                        null
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = containerColor,
-                        contentColor = contentColor
-                    )
+                        contentColor = contentColor,
+                    ),
                 ) {
                     Text(stringResource(entry.stringRes))
                 }
@@ -134,7 +133,6 @@ fun SkillMakerChangeNpType2(
         }
     }
 }
-
 
 @Preview(name = "Light Mode", widthDp = 600, heightDp = 300)
 @Preview(name = "Dark Mode", widthDp = 600, heightDp = 300, uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -144,6 +142,3 @@ fun TestChangeNpType2() {
         SkillMakerChangeNpType2(onTargetLeft = { }, onTargetRight = { })
     }
 }
-
-
-

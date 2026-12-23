@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -87,8 +88,8 @@ val typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp
-    )
+        fontSize = 16.sp,
+    ),
 )
 
 private val LightColors = lightColorScheme(
@@ -123,7 +124,6 @@ private val LightColors = lightColorScheme(
     scrim = md_theme_light_scrim,
 )
 
-
 private val DarkColors = darkColorScheme(
     primary = md_theme_dark_primary,
     onPrimary = md_theme_dark_onPrimary,
@@ -157,12 +157,19 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun FGAListItemColors() = ListItemDefaults.colors(
-    containerColor = MaterialTheme.colorScheme.surfaceVariant
+fun FGACardColors() = CardDefaults.cardColors(
+    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
 )
+
+@Composable
+fun FGAListItemColors() = ListItemDefaults.colors(
+    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+)
+
 @Composable
 fun FGAListItemColorsDisabled() = ListItemDefaults.colors(
-    containerColor = Color.Gray
+    containerColor = Color.Gray,
 )
 
 /**
@@ -182,14 +189,14 @@ fun FGAMenuContainerColor() = MaterialTheme.colorScheme.surfaceVariant
 fun FGASliderColors() = SliderDefaults.colors(
     thumbColor = MaterialTheme.colorScheme.primary,
     activeTrackColor = MaterialTheme.colorScheme.primary,
-    inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+    inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
 )
 
 @Composable
 fun FGATheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     background: Color = Color.Unspecified,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) {
         DarkColors
@@ -199,10 +206,10 @@ fun FGATheme(
 
     MaterialTheme(
         colorScheme = colors,
-        typography = typography
+        typography = typography,
     ) {
         Surface(
-            color = if (background == Color.Unspecified) MaterialTheme.colorScheme.background else background
+            color = if (background == Color.Unspecified) MaterialTheme.colorScheme.background else background,
         ) {
             PreventRtl {
                 content()
@@ -212,14 +219,12 @@ fun FGATheme(
 }
 
 @Composable
-fun FgaScreen(
-    content: @Composable BoxScope.() -> Unit
-) {
+fun FgaScreen(content: @Composable BoxScope.() -> Unit) {
     FGATheme {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
+                .systemBarsPadding(),
         ) {
             content()
         }

@@ -14,14 +14,14 @@ class CESelection @Inject constructor(
     api: IFgoAutomataApi,
     private val supportPrefs: ISupportPreferences,
     private val starChecker: SupportSelectionStarChecker,
-    private val grandChecker: SupportSelectionGrandChecker
+    private val grandChecker: SupportSelectionGrandChecker,
 ) : IFgoAutomataApi by api {
     private companion object {
         /*
          * Bond CE effect images are pretty small, so we need to lower the similarity threshold to
          * avoid false negatives when images are offset by half a pixel.
          */
-        const val bondEffectSimilarity = 0.6
+        const val BOND_EFFECT_SIMILARITY = 0.6
     }
 
     // These options are only shown in the UI while Grand Servant is enabled
@@ -41,7 +41,7 @@ class CESelection @Inject constructor(
             return !searchRegion.exists(images[Images.SupportBlankCE])
         }
 
-        if (isGrandServant(grandSearchRegion)) {
+        if (grandChecker.isGrand(bounds)) {
             val matched = ces
                 .flatMap { entry -> images.loadSupportPattern(SupportImageKind.CE, entry) }
                 .mapNotNull {
@@ -51,8 +51,14 @@ class CESelection @Inject constructor(
                     !supportPrefs.mlb || isGrandLimitBroken(it.region)
                 }
 
-            val grandCeRegion1 = locations.support.grandCeRegion1.copy(y = searchRegion.y + locations.support.grandCeRegion1.y)
-            val grandCeRegion3 = locations.support.grandCeRegion3.copy(y = searchRegion.y + locations.support.grandCeRegion3.y)
+            val grandCeRegion1 = locations.support.grandCeRegion1.copy(
+                y =
+                searchRegion.y + locations.support.grandCeRegion1.y,
+            )
+            val grandCeRegion3 = locations.support.grandCeRegion3.copy(
+                y =
+                searchRegion.y + locations.support.grandCeRegion3.y,
+            )
 
             val normalMatch = matched.any { grandCeRegion1.contains(it.region) }
             val rewardMatch = matched.any { grandCeRegion3.contains(it.region) }
@@ -73,7 +79,7 @@ class CESelection @Inject constructor(
             }
             val bondRegion = locations.support.bondCeRegion.copy(y = searchRegion.y + locations.support.bondCeRegion.y)
 
-            return bondRegion.exists(images[bondEffectImage], similarity = bondEffectSimilarity)
+            return bondRegion.exists(images[bondEffectImage], similarity = BOND_EFFECT_SIMILARITY)
         } else {
             val matched = ces
                 .flatMap { entry -> images.loadSupportPattern(SupportImageKind.CE, entry) }
@@ -83,9 +89,9 @@ class CESelection @Inject constructor(
                 .filter {
                     !supportPrefs.mlb || isLimitBroken(it.region)
                 }
-            return matched.isNotEmpty()
-                && !requireBothNormalAndRewardMatch
-                && bondCEEffect == BondCEEffectEnum.Ignore
+            return matched.isNotEmpty() &&
+                !requireBothNormalAndRewardMatch &&
+                bondCEEffect == BondCEEffectEnum.Ignore
         }
     }
 
@@ -96,18 +102,10 @@ class CESelection @Inject constructor(
         return starChecker.isStarPresent(limitBreakRegion)
     }
 
-    private fun isGrandServant(ces: Region): Boolean {
-        val multiCeLabelRegion = locations.support.grandCeLabelRegion
-            .copy(y = ces.y + 40)
-
-        return grandChecker.isGrandPresent(multiCeLabelRegion)
-    }
-
     private fun isGrandLimitBroken(craftEssence: Region): Boolean {
         val limitBreakRegion = locations.support.grandLimitBreakRegion
             .copy(y = craftEssence.y)
 
         return starChecker.isStarPresent(limitBreakRegion)
     }
-
 }

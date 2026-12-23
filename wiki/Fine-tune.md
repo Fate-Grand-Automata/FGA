@@ -1,4 +1,4 @@
-Fine-tune is in [More Options](More-Options#advanced) → Advanced → Fine-tune.
+Fine-tune is in [Settings](Settings#advanced) → Advanced → Fine-tune.
 
 The defaults work on most devices. Before reporting a problem, press **Reset to defaults** and check whether it still happens.
 Tap a setting to see its default value.

@@ -13,12 +13,7 @@ interface ImageMatcher {
      * @param timeout how long to search for before giving up
      * @param similarity the minimum similarity for this search
      */
-    fun exists(
-        region: Region,
-        image: Pattern,
-        timeout: Duration = Duration.ZERO,
-        similarity: Double? = null
-    ): Boolean
+    fun exists(region: Region, image: Pattern, timeout: Duration = Duration.ZERO, similarity: Double? = null): Boolean
 
     /**
      * Waits until the given image cannot be found in the [Region] anymore.
@@ -27,12 +22,7 @@ interface ImageMatcher {
      * @param timeout how long to wait for before giving up
      * @param similarity the minimum similarity for this search
      */
-    fun waitVanish(
-        region: Region,
-        image: Pattern,
-        timeout: Duration,
-        similarity: Double? = null
-    ): Boolean
+    fun waitVanish(region: Region, image: Pattern, timeout: Duration, similarity: Double? = null): Boolean
 
     /**
      * Searches for all occurrences of a given image in the [Region].
@@ -42,11 +32,7 @@ interface ImageMatcher {
      *
      * @return a list of all matches in the form of [Match] objects
      */
-    fun findAll(
-        region: Region,
-        pattern: Pattern,
-        similarity: Double? = null
-    ): List<Match>
+    fun findAll(region: Region, pattern: Pattern, similarity: Double? = null): List<Match>
 
     fun isWhite(region: Region): Boolean
     fun isBlack(region: Region): Boolean
@@ -63,7 +49,7 @@ interface ImageMatcher {
         items: Map<Pattern, Region>,
         timeout: Duration = Duration.ZERO,
         similarity: Double? = null,
-        requireAll: Boolean
+        requireAll: Boolean,
     ): Boolean
 }
 
@@ -73,7 +59,7 @@ class RealImageMatcher @Inject constructor(
     private val platformImpl: PlatformImpl,
     private val wait: Waiter,
     private val highlight: Highlighter,
-    private val transform: Transformer
+    private val transform: Transformer,
 ) : ImageMatcher {
     /**
      * Checks if the [Region] contains the provided image.
@@ -81,10 +67,7 @@ class RealImageMatcher @Inject constructor(
      * @param image the image to look for
      * @param similarity the minimum similarity for this search
      */
-    private fun Region.existsNow(
-        image: Pattern,
-        similarity: Double?
-    ) = findAll(this, image, similarity).any()
+    private fun Region.existsNow(image: Pattern, similarity: Double?) = findAll(this, image, similarity).any()
 
     /**
      * Repeats the invocation of the Condition until it returns `true` or until the timeout has
@@ -95,11 +78,8 @@ class RealImageMatcher @Inject constructor(
      * @return `true` if the function returned `true` at some point, `false` if the timeout was
      * reached
      */
-    private fun checkConditionLoop(
-        condition: () -> Boolean,
-        timeout: Duration = Duration.ZERO
-    ): Boolean {
-        //TODO throw exception if useSameSnapIn is active and timeout > 0
+    private fun checkConditionLoop(condition: () -> Boolean, timeout: Duration = Duration.ZERO): Boolean {
+        // TODO throw exception if useSameSnapIn is active and timeout > 0
 
         val endTimeMark = TimeSource.Monotonic.markNow() + timeout
 
@@ -132,7 +112,7 @@ class RealImageMatcher @Inject constructor(
         exitManager.checkExitRequested()
         return checkConditionLoop(
             { region.existsNow(image, similarity) },
-            timeout
+            timeout,
         )
     }
 
@@ -140,7 +120,7 @@ class RealImageMatcher @Inject constructor(
         exitManager.checkExitRequested()
         return checkConditionLoop(
             { !region.existsNow(image, similarity) },
-            timeout
+            timeout,
         )
     }
 
@@ -151,7 +131,7 @@ class RealImageMatcher @Inject constructor(
                 cropped
                     .findMatches(
                         pattern,
-                        similarity ?: platformImpl.prefs.minSimilarity
+                        similarity ?: platformImpl.prefs.minSimilarity,
                     )
                     .map {
                         exitManager.checkExitRequested()
@@ -167,39 +147,37 @@ class RealImageMatcher @Inject constructor(
 
         highlight(
             region,
-            color = if (matches.isNotEmpty()) HighlightColor.Success else HighlightColor.Error
+            color = if (matches.isNotEmpty()) HighlightColor.Success else HighlightColor.Error,
         )
-        
+
         return matches
     }
 
-    override fun isWhite(region: Region) =
-        screenshotManager.getScreenshot()
-            .crop(transform.toImage(region))
-            .use { it.isWhite() }
-            .also {
-                highlight(
-                    region,
-                    color = if (it) HighlightColor.Success else HighlightColor.Error
-                )
-            }
+    override fun isWhite(region: Region) = screenshotManager.getScreenshot()
+        .crop(transform.toImage(region))
+        .use { it.isWhite() }
+        .also {
+            highlight(
+                region,
+                color = if (it) HighlightColor.Success else HighlightColor.Error,
+            )
+        }
 
-    override fun isBlack(region: Region) =
-        screenshotManager.getScreenshot()
-            .crop(transform.toImage(region))
-            .use { it.isBlack() }
-            .also {
-                highlight(
-                    region,
-                    color = if (it) HighlightColor.Success else HighlightColor.Error
-                )
-            }
+    override fun isBlack(region: Region) = screenshotManager.getScreenshot()
+        .crop(transform.toImage(region))
+        .use { it.isBlack() }
+        .also {
+            highlight(
+                region,
+                color = if (it) HighlightColor.Success else HighlightColor.Error,
+            )
+        }
 
     override fun exists(
         items: Map<Pattern, Region>,
         timeout: Duration,
         similarity: Double?,
-        requireAll: Boolean
+        requireAll: Boolean,
     ): Boolean {
         exitManager.checkExitRequested()
         val imageCheck = {
@@ -220,12 +198,11 @@ class RealImageMatcher @Inject constructor(
                     screenshotManager.useSameSnapIn {
                         imageCheck()
                     }
-                }
-                else {
+                } else {
                     imageCheck()
                 }
             },
-            timeout
+            timeout,
         )
     }
 }

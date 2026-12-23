@@ -12,10 +12,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class CutoutManager @Inject constructor(
-    private val display: DisplayHelper,
-    private val prefsCore: PrefsCore,
-) {
+class CutoutManager @Inject constructor(private val display: DisplayHelper, private val prefsCore: PrefsCore) {
     private data class Cutout(val L: Int = 0, val T: Int = 0, val R: Int = 0, val B: Int = 0) {
         companion object {
             val NoCutouts = Cutout()
@@ -46,7 +43,7 @@ class CutoutManager @Inject constructor(
             displayCutout.safeInsetLeft,
             displayCutout.safeInsetTop,
             displayCutout.safeInsetRight,
-            displayCutout.safeInsetBottom
+            displayCutout.safeInsetBottom,
         )
 
         // Check if there is a cutout
@@ -78,7 +75,9 @@ class CutoutManager @Inject constructor(
 
         return when (prefsCore.gameAreaMode.get()) {
             GameAreaMode.Default -> Region(0, 0, w, h)
+
             GameAreaMode.Duo -> Region(192, 0, 2400, h)
+
             GameAreaMode.Custom -> {
                 val l = prefsCore.gameOffsetLeft.get()
                 val t = prefsCore.gameOffsetTop.get()

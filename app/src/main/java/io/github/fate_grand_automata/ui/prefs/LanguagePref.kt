@@ -20,7 +20,7 @@ class LanguagePref : Pref<String> {
             "zh-CN" to stringResource(R.string.language_zhCN),
             "zh-TW" to stringResource(R.string.language_zhTW),
             "ko" to stringResource(R.string.language_ko),
-            "vi" to stringResource(R.string.language_vi)
+            "vi" to stringResource(R.string.language_vi),
         )
     }
 
@@ -31,18 +31,14 @@ class LanguagePref : Pref<String> {
         // do nothing
     }
 
-    override fun getValue(thisRef: Any, property: KProperty<*>): String {
-        return get()
-    }
+    override fun getValue(thisRef: Any, property: KProperty<*>): String = get()
 
     override fun asCollector(): FlowCollector<String> {
         TODO("Not yet implemented")
     }
 
-    override fun asFlow(): Flow<String> {
-        return flow {
-            get()
-        }
+    override fun asFlow(): Flow<String> = flow {
+        get()
     }
 
     override fun asSyncCollector(throwOnFailure: Boolean): FlowCollector<String> {
@@ -57,17 +53,11 @@ class LanguagePref : Pref<String> {
         TODO("Not yet implemented")
     }
 
-    override fun get(): String {
-        return AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() ?: "en"
-    }
+    override fun get(): String = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() ?: "en"
 
-    override fun isNotSet(): Boolean {
-        return false
-    }
+    override fun isNotSet(): Boolean = false
 
-    override fun isSet(): Boolean {
-        return true
-    }
+    override fun isSet(): Boolean = true
 
     override suspend fun setAndCommit(value: String): Boolean {
         set(value)
@@ -76,12 +66,11 @@ class LanguagePref : Pref<String> {
 
     override fun set(value: String) {
         AppCompatDelegate.setApplicationLocales(
-            LocaleListCompat.forLanguageTags(value)
+            LocaleListCompat.forLanguageTags(value),
         )
     }
 
     override fun setValue(thisRef: Any, property: KProperty<*>, value: String) {
         set(value)
     }
-
 }

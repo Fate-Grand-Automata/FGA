@@ -15,7 +15,7 @@ import javax.inject.Inject
 @ScriptScope
 class BattleScreenLocations @Inject constructor(
     scriptAreaTransforms: IScriptAreaTransforms,
-    val master: MasterLocations
+    val master: MasterLocations,
 ) : IScriptAreaTransforms by scriptAreaTransforms {
     fun locate(orderChangeMember: OrderChangeMember) = when (orderChangeMember) {
         OrderChangeMember.Starting.A -> -1000
@@ -65,28 +65,35 @@ class BattleScreenLocations @Inject constructor(
     } + Location(if (isWide) 150 else 0, 0)
 
     val screenCheckRegion =
-        (if (isWide)
-            Region(-660, -210, 400, 175)
-        else Region(-455, -181, 336, 116))
+        (
+            if (isWide) {
+                Region(-660, -210, 400, 175)
+            } else {
+                Region(-455, -181, 336, 116)
+            }
+            )
             .xFromRight()
             .yFromBottom()
 
-    fun servantPresentRegion(slot: FieldSlot) =
-        slot.skill3().let {
-            val skill3Location = locate(it)
+    fun servantPresentRegion(slot: FieldSlot) = slot.skill3().let {
+        val skill3Location = locate(it)
 
-            Region(
-                skill3Location.x + 35,
-                skill3Location.y + 67,
-                120,
-                120
-            )
-        }
+        Region(
+            skill3Location.x + 35,
+            skill3Location.y + 67,
+            120,
+            120,
+        )
+    }
 
     val attackClick =
-        (if (isWide)
-            Location(-460, -230)
-        else Location(-260, -240))
+        (
+            if (isWide) {
+                Location(-460, -230)
+            } else {
+                Location(-260, -240)
+            }
+            )
             .xFromRight()
             .yFromBottom()
 
@@ -95,28 +102,24 @@ class BattleScreenLocations @Inject constructor(
     val extraInfoWindowCloseClick = Location(-300, 940).xFromRight()
     val skillUseRegion = Region(-210, 320, 420, 85).xFromCenter()
 
-    fun servantOpenDetailsClick(slot: FieldSlot) =
-        Location(locate(slot.skill2()).x, 810)
+    fun servantOpenDetailsClick(slot: FieldSlot) = Location(locate(slot.skill2()).x, 810)
 
-    fun servantChangeCheckRegion(slot: FieldSlot) =
-        slot.skill2().let {
-            val x = locate(it).x
+    fun servantChangeCheckRegion(slot: FieldSlot) = slot.skill2().let {
+        val x = locate(it).x
 
-            Region(x + 20, 865, 40, 80)
-        }
+        Region(x + 20, 865, 40, 80)
+    }
 
-    fun servantChangeSupportCheckRegion(slot: FieldSlot) =
-        slot.skill2().let {
-            val x = locate(it).x
+    fun servantChangeSupportCheckRegion(slot: FieldSlot) = slot.skill2().let {
+        val x = locate(it).x
 
-            Region(x + 25, 710, 300, 170)
-        }
+        Region(x + 25, 710, 300, 170)
+    }
 
-    fun imageRegion(skill: Skill.Servant) =
-        Region(22, 28, 30, 30) + locate(skill)
+    fun imageRegion(skill: Skill.Servant) = Region(22, 28, 30, 30) + locate(skill)
 
     val servantDetailsInfoClick = Location(-660, 110).xFromCenter()
-    
+
     val servantDetailsFaceCardRegion = Region(-685, 410, 110, 60).xFromCenter()
 
     /**

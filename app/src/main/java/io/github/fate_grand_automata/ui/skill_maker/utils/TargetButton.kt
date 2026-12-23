@@ -14,28 +14,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun TargetButton(
-    onClick: () -> Unit,
-    color: Color,
-    enabled: Boolean = true,
-    text: String
-) {
+fun TargetButton(onClick: () -> Unit, color: Color, enabled: Boolean = true, text: String) {
     Button(
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
             containerColor = color,
-            contentColor = Color.White
+            contentColor = Color.White,
         ),
         modifier = Modifier
             .height(75.dp)
             .width(120.dp),
-        enabled = enabled
+        enabled = enabled,
     ) {
         Text(
             text,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Clip,
-            fontSize = 17.sp
+            fontSize = 17.sp,
         )
     }
 }

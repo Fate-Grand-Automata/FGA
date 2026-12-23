@@ -47,7 +47,7 @@ jobs:
           distribution: ${{ env.JAVA_DISTRO }}
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Determine Version Name
         shell: bash
@@ -90,4 +90,9 @@ jobs:
         with:
           name: ${{ env.FGA_MAPPING_ARTIFACT_NAME }}
           path: ${{ env.FGA_MAPPING_PATH }}
+
+      # Runs last so that a formatting failure still leaves the PR with a test result and an APK.
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: ./gradlew spotlessCheck
 

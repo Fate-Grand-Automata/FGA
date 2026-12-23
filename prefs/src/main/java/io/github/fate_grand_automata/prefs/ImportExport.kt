@@ -43,12 +43,11 @@ object BattleConfigFile {
     }
 
     /** @throws kotlinx.serialization.SerializationException if [text] is not a JSON object. */
-    fun decode(text: String): Map<String, Any> =
-        json.parseToJsonElement(text).jsonObject
-            .mapNotNull { (key, element) ->
-                element.toPrefValue()?.let { key to it }
-            }
-            .toMap()
+    fun decode(text: String): Map<String, Any> = json.parseToJsonElement(text).jsonObject
+        .mapNotNull { (key, element) ->
+            element.toPrefValue()?.let { key to it }
+        }
+        .toMap()
 
     private fun Any?.toJson(): JsonElement? = when (this) {
         is String -> JsonPrimitive(this)

@@ -57,7 +57,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getCardsPerFieldSlotMap(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.A), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(3)
@@ -71,7 +71,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getCardsPerFieldSlotMap(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.B), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(3)
@@ -85,7 +85,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getCardsPerFieldSlotMap(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(3)
@@ -119,7 +119,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getFieldSlotsWithValidBraveChain(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.A), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
         )
 
         assertThat(result.size).isEqualTo(0)
@@ -130,7 +130,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getFieldSlotsWithValidBraveChain(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.B), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(1)
@@ -142,7 +142,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getFieldSlotsWithValidBraveChain(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(1)
@@ -154,7 +154,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getFieldSlotsWithValidBraveChain(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(0)
@@ -165,7 +165,7 @@ class AttackUtilsTest {
         val cards = AttackLineUps.Standard.lineup1
         val result = AttackUtils.getFieldSlotsWithValidBraveChain(
             cards = cards,
-            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B, CommandCard.NP.C), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B, CommandCard.NP.C), 0),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(0)
@@ -203,8 +203,8 @@ class AttackUtilsTest {
         val result = AttackUtils.getCardsPerCardTypeMap(
             cards = cards,
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
-            )
+                FieldSlot.A to CardTypeEnum.Quick,
+            ),
         )
 
         assertThat(result.size).isEqualTo(3)
@@ -219,8 +219,8 @@ class AttackUtilsTest {
         val result = AttackUtils.getCardsPerCardTypeMap(
             cards = cards,
             npTypes = mapOf(
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(3)
@@ -235,8 +235,8 @@ class AttackUtilsTest {
         val result = AttackUtils.getCardsPerCardTypeMap(
             cards = cards,
             npTypes = mapOf(
-                FieldSlot.C to CardTypeEnum.Arts
-            )
+                FieldSlot.C to CardTypeEnum.Arts,
+            ),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(3)
@@ -252,8 +252,8 @@ class AttackUtilsTest {
             cards = cards,
             npTypes = mapOf(
                 FieldSlot.A to CardTypeEnum.Quick,
-                FieldSlot.B to CardTypeEnum.Quick
-            )
+                FieldSlot.B to CardTypeEnum.Quick,
+            ),
         )
 
         assertThat(result.size, "Result.size").isEqualTo(3)
@@ -327,8 +327,10 @@ class AttackUtilsTest {
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, -> assertThat(result, braveChainEnum.toString())
+                BraveChainEnum.Always,
+                -> assertThat(result, braveChainEnum.toString())
                     .isEqualTo(FieldSlot.B)
+
                 else -> assertThat(result, braveChainEnum.toString()).isNull()
             }
         }
@@ -346,8 +348,10 @@ class AttackUtilsTest {
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, -> assertThat(result, braveChainEnum.toString())
+                BraveChainEnum.Always,
+                -> assertThat(result, braveChainEnum.toString())
                     .isEqualTo(FieldSlot.C)
+
                 else -> assertThat(result, braveChainEnum.toString()).isNull()
             }
         }
@@ -393,6 +397,7 @@ class AttackUtilsTest {
             when (braveChainEnum) {
                 BraveChainEnum.Always -> assertThat(result, braveChainEnum.toString())
                     .isEqualTo(FieldSlot.B)
+
                 else -> assertThat(result, braveChainEnum.toString()).isNull()
             }
         }
@@ -410,6 +415,7 @@ class AttackUtilsTest {
             when (braveChainEnum) {
                 BraveChainEnum.Always -> assertThat(result, braveChainEnum.toString())
                     .isEqualTo(FieldSlot.C)
+
                 else -> assertThat(result, braveChainEnum.toString()).isNull()
             }
         }
@@ -427,8 +433,10 @@ class AttackUtilsTest {
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, -> assertThat(result, braveChainEnum.toString())
+                BraveChainEnum.Always,
+                -> assertThat(result, braveChainEnum.toString())
                     .isEqualTo(FieldSlot.B)
+
                 else -> assertThat(result, braveChainEnum.toString()).isNull()
             }
         }
@@ -446,8 +454,10 @@ class AttackUtilsTest {
 
             when (braveChainEnum) {
                 BraveChainEnum.WithNP,
-                BraveChainEnum.Always, -> assertThat(result, braveChainEnum.toString())
+                BraveChainEnum.Always,
+                -> assertThat(result, braveChainEnum.toString())
                     .isEqualTo(FieldSlot.C)
+
                 else -> assertThat(result, braveChainEnum.toString()).isNull()
             }
         }
@@ -531,7 +541,7 @@ class AttackUtilsTest {
             cards = cards,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
+                FieldSlot.A to CardTypeEnum.Quick,
             ),
         )
 
@@ -545,7 +555,7 @@ class AttackUtilsTest {
             cards = cards,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Unknown
+                FieldSlot.A to CardTypeEnum.Unknown,
             ),
         )
 
@@ -580,7 +590,7 @@ class AttackUtilsTest {
             cards = cards,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
+                FieldSlot.A to CardTypeEnum.Quick,
             ),
         )
 
@@ -594,7 +604,7 @@ class AttackUtilsTest {
             cards = cards,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Unknown
+                FieldSlot.A to CardTypeEnum.Unknown,
             ),
         )
 
@@ -639,7 +649,7 @@ class AttackUtilsTest {
             cards = cards,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
+                FieldSlot.A to CardTypeEnum.Quick,
             ),
         )
 
@@ -674,7 +684,7 @@ class AttackUtilsTest {
             cards = cards,
             npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
             npTypes = mapOf(
-                FieldSlot.A to CardTypeEnum.Quick
+                FieldSlot.A to CardTypeEnum.Quick,
             ),
         )
 

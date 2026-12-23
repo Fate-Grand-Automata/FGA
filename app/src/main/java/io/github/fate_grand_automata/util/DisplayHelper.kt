@@ -6,14 +6,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DisplayHelper @Inject constructor(
-    windowManager: WindowManager
-) {
+class DisplayHelper @Inject constructor(windowManager: WindowManager) {
     private val display = windowManager.defaultDisplay
 
     val metrics: DisplayMetrics
         get() =
-        DisplayMetrics().also { display.getRealMetrics(it) }
+            DisplayMetrics().also { display.getRealMetrics(it) }
 
     val rotation get() = display.rotation
 }

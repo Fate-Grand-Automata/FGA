@@ -14,10 +14,12 @@ class PreferredSupportSelection @Inject constructor(
     api: IFgoAutomataApi,
     private val boundsFinder: SupportBoundsFinder,
     private val friendChecker: SupportFriendChecker,
+    private val grandChecker: SupportSelectionGrandChecker,
     private val servantSelection: ServantSelection,
     private val ceSelection: CESelection,
-    private val friendSelection: FriendSelection
-) : SupportSelectionProvider, IFgoAutomataApi by api {
+    private val friendSelection: FriendSelection,
+) : SupportSelectionProvider,
+    IFgoAutomataApi by api {
     private val servants = supportPrefs.preferredServants
     private val ces = supportPrefs.preferredCEs
     private val friendNames = supportPrefs.friendNames
@@ -25,7 +27,7 @@ class PreferredSupportSelection @Inject constructor(
     private data class ScrollBarState(
         val topScrollbar: Boolean = false,
         val movedScrollbar: Boolean = false,
-        val bottomScrollbar: Boolean = false
+        val bottomScrollbar: Boolean = false,
     ) {
         fun resultWhenNoMatch(): SupportSelectionResult = when {
             topScrollbar -> SupportSelectionResult.ScrollDown
@@ -65,7 +67,7 @@ class PreferredSupportSelection @Inject constructor(
 
         return ScrollBarState(
             movedScrollbar = images[Images.SupportScrollBarMoved] in locations.support.topScrollbarRegion,
-            bottomScrollbar = images[Images.SupportScrollBarBottom] in locations.support.bottomScrollbarRegion
+            bottomScrollbar = images[Images.SupportScrollBarBottom] in locations.support.bottomScrollbarRegion,
         )
     }
 
@@ -75,11 +77,14 @@ class PreferredSupportSelection @Inject constructor(
         }
 
         return if (
+            (!supportPrefs.grandServant || grandChecker.isGrand(bounds)) &&
             servantSelection.check(servants, bounds) &&
             ceSelection.check(ces, bounds) &&
             (!supportPrefs.friendsOnly || friendSelection.check(friendNames, bounds))
         ) {
             bounds.region
-        } else null
+        } else {
+            null
+        }
     }
 }

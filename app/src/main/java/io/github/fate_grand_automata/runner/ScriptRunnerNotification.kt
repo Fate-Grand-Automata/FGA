@@ -1,7 +1,9 @@
 package io.github.fate_grand_automata.runner
 
 import android.Manifest.permission.POST_NOTIFICATIONS
-import android.app.*
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -17,42 +19,38 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
-import io.github.fate_grand_automata.util.Notifications
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.main.MainActivity
+import io.github.fate_grand_automata.util.Notifications
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 @ServiceScoped
-class ScriptRunnerNotification @Inject constructor(
-    private val service: Service,
-    private val vibrator: Vibrator
-) {
-
+class ScriptRunnerNotification @Inject constructor(private val service: Service, private val vibrator: Vibrator) {
     private fun startBuildNotification(): NotificationCompat.Builder {
         val activityIntent = PendingIntent
             .getActivity(
                 service,
                 0,
                 Intent(service, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_IMMUTABLE,
             )
 
         val stopIntent = PendingIntent.getBroadcast(
             service,
             1,
             Intent(service, NotificationReceiver::class.java).apply {
-                putExtra(keyAction, actionStop)
+                putExtra(KEY_ACTION, ACTION_STOP)
             },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
         val stopAction = NotificationCompat.Action.Builder(
             R.drawable.ic_close,
             service.getString(R.string.notification_stop),
-            stopIntent
+            stopIntent,
         ).build()
 
         return NotificationCompat.Builder(service, Notifications.SCRIPT_SERVICE_CHANNEL)
@@ -60,8 +58,10 @@ class ScriptRunnerNotification @Inject constructor(
             .setContentTitle(service.getString(R.string.app_name))
             .setContentText(service.getString(R.string.overlay_notification_text))
             // show full message on expand
-            .setStyle(NotificationCompat.BigTextStyle()
-                .bigText(service.getString(R.string.overlay_notification_text)))
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(service.getString(R.string.overlay_notification_text)),
+            )
             .setSmallIcon(R.mipmap.notification_icon)
             .setColor(service.getColor(R.color.colorBusterWeak))
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -95,12 +95,12 @@ class ScriptRunnerNotification @Inject constructor(
                 service.startForeground(
                     Notifications.SCRIPT_SERVICE_ID,
                     builder.build(),
-                    foregroundServiceType
+                    foregroundServiceType,
                 )
             } else {
                 service.startForeground(
                     Notifications.SCRIPT_SERVICE_ID,
-                    builder.build()
+                    builder.build(),
                 )
             }
         } catch (e: RuntimeException) {
@@ -124,8 +124,8 @@ class ScriptRunnerNotification @Inject constructor(
             .build()
 
         // Android 13+ needs a notification permission
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-            || ContextCompat.checkSelfPermission(service, POST_NOTIFICATIONS) == PERMISSION_GRANTED
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(service, POST_NOTIFICATIONS) == PERMISSION_GRANTED
         ) {
             // only show notification if allowed
             NotificationManagerCompat.from(service).notify(Notifications.SCRIPT_MESSAGE_ID, notification)
@@ -139,8 +139,8 @@ class ScriptRunnerNotification @Inject constructor(
             vibrator.vibrate(
                 VibrationEffect.createOneShot(
                     duration.inWholeMilliseconds,
-                    VibrationEffect.DEFAULT_AMPLITUDE
-                )
+                    VibrationEffect.DEFAULT_AMPLITUDE,
+                ),
             )
         } else {
             @Suppress("DEPRECATION")
@@ -154,8 +154,8 @@ class ScriptRunnerNotification @Inject constructor(
     }
 
     companion object {
-        const val actionStop = "ACTION_STOP"
-        const val keyAction = "action"
+        const val ACTION_STOP = "ACTION_STOP"
+        const val KEY_ACTION = "action"
     }
 
     @AndroidEntryPoint
@@ -168,8 +168,8 @@ class ScriptRunnerNotification @Inject constructor(
         lateinit var prefs: IPreferences
 
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.getStringExtra(keyAction)) {
-                actionStop -> ScriptRunnerService.stopService(context)
+            when (intent.getStringExtra(KEY_ACTION)) {
+                ACTION_STOP -> ScriptRunnerService.stopService(context)
             }
         }
     }
