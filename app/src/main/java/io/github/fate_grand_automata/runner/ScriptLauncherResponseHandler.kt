@@ -57,7 +57,6 @@ class ScriptLauncherResponseHandler @Inject constructor(private val prefs: IPref
 
             is ScriptLauncherResponse.ServantEnhancement -> {
                 ScriptModeEnum.ServantLevel
-
             }
 
             is ScriptLauncherResponse.Skill -> ScriptModeEnum.Skill

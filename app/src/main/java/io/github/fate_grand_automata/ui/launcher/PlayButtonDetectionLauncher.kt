@@ -34,36 +34,32 @@ import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.ui.prefs.remember
 
 @Composable
-fun playButtonDetectionLauncher(
-    prefsCore: PrefsCore,
-    modifier: Modifier = Modifier
-): ScriptLauncherResponseBuilder {
-
+fun playButtonDetectionLauncher(prefsCore: PrefsCore, modifier: Modifier = Modifier): ScriptLauncherResponseBuilder {
     Column(
         modifier = modifier
             .padding(horizontal = 16.dp)
-            .padding(top = 5.dp)
+            .padding(top = 5.dp),
     ) {
         Text(
             stringResource(R.string.p_script_mode_play_button_detection),
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
         )
 
         Divider(
             modifier = Modifier
                 .padding(5.dp)
-                .padding(bottom = 8.dp)
+                .padding(bottom = 8.dp),
         )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         ) {
             Text(
                 text = stringResource(R.string.p_play_button_detection_explanation),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
 
             DrawLocationGuide(
@@ -75,7 +71,7 @@ fun playButtonDetectionLauncher(
 
         Divider(
             modifier = Modifier
-                .padding(vertical = 4.dp)
+                .padding(vertical = 4.dp),
         )
 
         val ignorePlayButtonDetectionWarning = prefsCore.ignorePlayButtonDetectionWarning.remember()
@@ -84,12 +80,12 @@ fun playButtonDetectionLauncher(
             modifier = Modifier
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.p_ignore_play_button_detection_further_warning),
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
 
             Switch(
@@ -97,25 +93,20 @@ fun playButtonDetectionLauncher(
                 onCheckedChange = { ignorePlayButtonDetectionWarning.value = it },
             )
         }
-
-
     }
-
 
     return ScriptLauncherResponseBuilder(
         canBuild = { true },
-        build = { ScriptLauncherResponse.PlayButtonDetection }
+        build = { ScriptLauncherResponse.PlayButtonDetection },
     )
 }
 
 @Composable
-private fun DrawLocationGuide(
-    modifier: Modifier = Modifier,
-) {
+private fun DrawLocationGuide(modifier: Modifier = Modifier) {
     val colors = listOf(
         MaterialTheme.colorScheme.onBackground,
         MaterialTheme.colorScheme.onSecondary,
-        MaterialTheme.colorScheme.onPrimary
+        MaterialTheme.colorScheme.onPrimary,
     )
 
     val transition = rememberInfiniteTransition(label = "infinite transition")
@@ -126,9 +117,9 @@ private fun DrawLocationGuide(
         typeConverter = Int.VectorConverter,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 2000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "transition between colors"
+        label = "transition between colors",
     )
 
     val color = colors[colorIndex % colors.size]
@@ -139,12 +130,12 @@ private fun DrawLocationGuide(
 
     Box(
         modifier = modifier,
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Canvas(
             modifier = Modifier
                 .height(100.dp)
-                .width(175.dp)
+                .width(175.dp),
         ) {
             drawRect(color = primaryContainerColor)
             drawPath(
@@ -159,16 +150,14 @@ private fun DrawLocationGuide(
                     lineTo(size.width * 1 / 4, size.height * 7 / 8)
                 },
                 color = color,
-                style = Stroke(width = 4f)
+                style = Stroke(width = 4f),
             )
             // play button
             drawCircle(
                 color = onPrimaryContainerColor,
                 radius = 10f,
-                center = Offset(0 + 10f, size.height - 10f)
+                center = Offset(0 + 10f, size.height - 10f),
             )
         }
     }
-
-
 }

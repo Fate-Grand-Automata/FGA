@@ -46,7 +46,6 @@ fun ScriptRunnerUI(
     enabled: Boolean,
     isRecording: Boolean,
 ) {
-
     LaunchedEffect(key1 = Unit, block = {
         onPosition()
     })
@@ -66,12 +65,12 @@ fun ScriptRunnerUI(
         ) {
             val dragModifier = Modifier
                 .pointerInput(Unit) {
-                    detectDragGestures (
+                    detectDragGestures(
                         onDragEnd = onDragEnd,
                         onDrag = { change, dragAmount ->
                             change.consume()
                             onDrag(dragAmount.x, dragAmount.y)
-                        }
+                        },
                     )
                 }
 

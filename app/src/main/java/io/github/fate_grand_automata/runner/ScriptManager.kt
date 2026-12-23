@@ -265,6 +265,7 @@ class ScriptManager @Inject constructor(
             is AutoNotifyError.ExitException -> {
                 // do nothing
             }
+
             is AutoServantLevel.ExitException -> {
                 val msg = when (val reason = e.reason) {
                     AutoServantLevel.ExitReason.NoServantSelected ->
@@ -291,7 +292,6 @@ class ScriptManager @Inject constructor(
                         context.getString(R.string.servant_enhancement_perform_ascension_failed)
                 }
                 messageBox.show(scriptExitedString, msg)
-
             }
 
             is AutoSkillUpgrade.ExitException -> {

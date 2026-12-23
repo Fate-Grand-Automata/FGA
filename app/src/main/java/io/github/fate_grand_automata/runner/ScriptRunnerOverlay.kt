@@ -109,8 +109,8 @@ class ScriptRunnerOverlay @Inject constructor(
                         0,
                         minOf(display.metrics.heightPixels, display.metrics.widthPixels),
                         layout.measuredWidth,
-                        layout.measuredHeight
-                    )
+                        layout.measuredHeight,
+                    ),
                 )
             } else {
                 it.set(
@@ -118,8 +118,8 @@ class ScriptRunnerOverlay @Inject constructor(
                         scriptCtrlBtnLayoutParams.x,
                         scriptCtrlBtnLayoutParams.y,
                         layout.measuredWidth,
-                        layout.measuredHeight
-                    )
+                        layout.measuredHeight,
+                    ),
                 )
             }
         }

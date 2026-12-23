@@ -25,7 +25,7 @@ class ScriptAreaTransforms @Inject constructor(
 
     override val scriptAreaRaw: Region = Region(
         Location(),
-        gameAreaManager.gameArea.size
+        gameAreaManager.gameArea.size,
     )
 
     override val isWide = scriptArea.size.isWide()
