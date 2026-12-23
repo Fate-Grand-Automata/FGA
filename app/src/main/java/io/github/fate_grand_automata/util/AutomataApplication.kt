@@ -13,9 +13,19 @@ class AutomataApplication : Application() {
         initLogging()
 
         OpenCVLoader.initLocal()
+
+        setupNotificationChannels()
     }
 
     private fun initLogging() {
         Timber.plant(FgaTree())
+    }
+
+    private fun setupNotificationChannels() {
+        try {
+            Notifications.createChannels(this)
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to create notification channels")
+        }
     }
 }

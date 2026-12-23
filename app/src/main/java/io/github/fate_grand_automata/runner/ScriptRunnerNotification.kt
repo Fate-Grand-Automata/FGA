@@ -1,10 +1,7 @@
 package io.github.fate_grand_automata.runner
 
 import android.Manifest.permission.POST_NOTIFICATIONS
-import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -24,6 +21,7 @@ import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.main.MainActivity
+import io.github.fate_grand_automata.util.Notifications
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.Duration
@@ -31,53 +29,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @ServiceScoped
 class ScriptRunnerNotification @Inject constructor(private val service: Service, private val vibrator: Vibrator) {
-
-    private object Channels {
-        const val SERVICE = "service"
-        const val OLD = "fategrandautomata-notifications"
-        const val MESSAGE = "message"
-    }
-
-    private object Ids {
-        const val FOREGROUND_NOTIFICATION = 1
-
-        const val MESSAGE_NOTIFICATION = 2
-    }
-
-    init {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notifyManager = NotificationManagerCompat.from(service)
-
-            NotificationChannel(
-                Channels.SERVICE,
-                "Service Running",
-                NotificationManager.IMPORTANCE_LOW,
-            ).apply {
-                description = "Ongoing notification that the service is running in the background"
-
-                setShowBadge(false)
-                notifyManager.createNotificationChannel(this)
-            }
-
-            NotificationChannel(
-                Channels.MESSAGE,
-                "Messages",
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply {
-                description = "Plays sound on Script exit and other events"
-
-                setShowBadge(false)
-                notifyManager.createNotificationChannel(this)
-            }
-
-            try {
-                // Delete the old channel
-                notifyManager.deleteNotificationChannel(Channels.OLD)
-            } catch (e: Exception) {
-            }
-        }
-    }
-
     private fun startBuildNotification(): NotificationCompat.Builder {
         val activityIntent = PendingIntent
             .getActivity(
@@ -102,7 +53,7 @@ class ScriptRunnerNotification @Inject constructor(private val service: Service,
             stopIntent,
         ).build()
 
-        return NotificationCompat.Builder(service, Channels.SERVICE)
+        return NotificationCompat.Builder(service, Notifications.SCRIPT_SERVICE_CHANNEL)
             .setOngoing(true)
             .setContentTitle(service.getString(R.string.app_name))
             .setContentText(service.getString(R.string.overlay_notification_text))
@@ -142,13 +93,13 @@ class ScriptRunnerNotification @Inject constructor(private val service: Service,
                 }
 
                 service.startForeground(
-                    Ids.FOREGROUND_NOTIFICATION,
+                    Notifications.SCRIPT_SERVICE_ID,
                     builder.build(),
                     foregroundServiceType,
                 )
             } else {
                 service.startForeground(
-                    Ids.FOREGROUND_NOTIFICATION,
+                    Notifications.SCRIPT_SERVICE_ID,
                     builder.build(),
                 )
             }
@@ -164,7 +115,7 @@ class ScriptRunnerNotification @Inject constructor(private val service: Service,
     }
 
     fun message(msg: String) {
-        val notification = NotificationCompat.Builder(service, Channels.MESSAGE)
+        val notification = NotificationCompat.Builder(service, Notifications.SCRIPT_MESSAGE_CHANNEL)
             .setContentTitle(service.getString(R.string.app_name))
             .setContentText(msg)
             .setSmallIcon(R.mipmap.notification_icon)
@@ -177,7 +128,7 @@ class ScriptRunnerNotification @Inject constructor(private val service: Service,
             ContextCompat.checkSelfPermission(service, POST_NOTIFICATIONS) == PERMISSION_GRANTED
         ) {
             // only show notification if allowed
-            NotificationManagerCompat.from(service).notify(Ids.MESSAGE_NOTIFICATION, notification)
+            NotificationManagerCompat.from(service).notify(Notifications.SCRIPT_MESSAGE_ID, notification)
         }
 
         vibrate(100.milliseconds)
@@ -199,7 +150,7 @@ class ScriptRunnerNotification @Inject constructor(private val service: Service,
 
     fun hideMessage() {
         NotificationManagerCompat.from(service)
-            .cancel(Ids.MESSAGE_NOTIFICATION)
+            .cancel(Notifications.SCRIPT_MESSAGE_ID)
     }
 
     companion object {
