@@ -7,7 +7,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.IMPORTANCE_LOW
 import io.github.fate_grand_automata.R
 
-
 /**
  * Helper method to build a notification channel group.
  *
@@ -60,7 +59,6 @@ object Notifications {
 
     private val deprecatedChannels = listOf("fategrandautomata-notifications")
 
-
     /**
      * Creates the notification channels introduced in Android Oreo.
      * This won't do anything on Android versions that don't support notification channels.
@@ -84,8 +82,8 @@ object Notifications {
                     setName(context.getString(R.string.notification_script_message))
                     setDescription(context.getString(R.string.notification_script_message_desc))
                     setShowBadge(false)
-                }
-            )
+                },
+            ),
         )
     }
 }
