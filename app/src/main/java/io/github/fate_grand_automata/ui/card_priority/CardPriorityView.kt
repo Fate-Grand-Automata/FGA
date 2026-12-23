@@ -25,20 +25,18 @@ import io.github.fate_grand_automata.ui.Heading
 import kotlinx.coroutines.launch
 
 @Composable
-fun CardPriorityView(
-    items: SnapshotStateList<CardPriorityListItem>
-) {
-    val pagerState = rememberPagerState(pageCount = {items.size},)
+fun CardPriorityView(items: SnapshotStateList<CardPriorityListItem>) {
+    val pagerState = rememberPagerState(pageCount = { items.size })
     val scope = rememberCoroutineScope()
 
     Box(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
         ) {
             Heading(stringResource(R.string.card_priority))
 
@@ -54,7 +52,7 @@ fun CardPriorityView(
                 state = pagerState,
                 verticalAlignment = Alignment.Top,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             ) {
                 Column {
                     Row(
@@ -62,7 +60,7 @@ fun CardPriorityView(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp, 5.dp)
-                            .padding(top = 11.dp)
+                            .padding(top = 11.dp),
                     ) {
                         Text(stringResource(R.string.card_priority_high))
                         Text(stringResource(R.string.card_priority_low))

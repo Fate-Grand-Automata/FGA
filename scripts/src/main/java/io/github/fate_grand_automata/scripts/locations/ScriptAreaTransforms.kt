@@ -15,12 +15,12 @@ class ScriptAreaTransforms @Inject constructor(
     prefs: IPreferences,
     scale: Scale,
     gameAreaManager: GameAreaManager,
-    platformImpl: PlatformImpl
+    platformImpl: PlatformImpl,
 ) : IScriptAreaTransforms {
     override val scriptArea =
         Region(
             Location(),
-            gameAreaManager.gameArea.size * (1 / scale.scriptToScreen)
+            gameAreaManager.gameArea.size * (1 / scale.scriptToScreen),
         )
 
     override val isWide = scriptArea.size.isWide()
@@ -29,21 +29,15 @@ class ScriptAreaTransforms @Inject constructor(
 
     override val canLongSwipe = platformImpl.canLongSwipe
 
-    override fun Location.xFromCenter() =
-        this + Location(scriptArea.center.x, 0)
+    override fun Location.xFromCenter() = this + Location(scriptArea.center.x, 0)
 
-    override fun Region.xFromCenter() =
-        this + Location(scriptArea.center.x, 0)
+    override fun Region.xFromCenter() = this + Location(scriptArea.center.x, 0)
 
-    override fun Location.xFromRight() =
-        this + Location(scriptArea.right, 0)
+    override fun Location.xFromRight() = this + Location(scriptArea.right, 0)
 
-    override fun Region.xFromRight() =
-        this + Location(scriptArea.right, 0)
+    override fun Region.xFromRight() = this + Location(scriptArea.right, 0)
 
-    override fun Location.yFromBottom() =
-        this + Location(0, scriptArea.bottom)
+    override fun Location.yFromBottom() = this + Location(0, scriptArea.bottom)
 
-    override fun Region.yFromBottom() =
-        this + Location(0, scriptArea.bottom)
+    override fun Region.yFromBottom() = this + Location(0, scriptArea.bottom)
 }

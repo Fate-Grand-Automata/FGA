@@ -12,10 +12,7 @@ import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
 
-class SupportImageExtractor(
-    val context: Context,
-    val storageProvider: StorageProvider
-) {
+class SupportImageExtractor(val context: Context, val storageProvider: StorageProvider) {
     private val SupportImageKind.assetFolder
         get() = "Support/" + when (this) {
             SupportImageKind.Servant -> "servant"
@@ -23,26 +20,25 @@ class SupportImageExtractor(
             SupportImageKind.Friend -> "friend"
         }
 
-    private fun extract(kind: SupportImageKind) {
+    private fun extract(kind: SupportImageKind, writer: SupportImageWriter) {
         val assetFolder = kind.assetFolder
         val assets = context.assets
-        val writer = storageProvider.supportImageWriter(kind)
 
         for (assetFileName in assets.list(assetFolder)!!) {
-            val assetPath = "${assetFolder}/$assetFileName"
+            val assetPath = "$assetFolder/$assetFileName"
             val subFiles = assets.list(assetPath) ?: emptyArray()
 
             // This is a folder
             if (subFiles.isNotEmpty()) {
                 for (subFileName in subFiles) {
-                    val subAssetPath = "${assetPath}/$subFileName"
+                    val subAssetPath = "$assetPath/$subFileName"
                     val subOutName = "$assetFileName/$subFileName"
 
                     copyAssetToFile(
                         assets,
                         subAssetPath,
                         writer,
-                        subOutName
+                        subOutName,
                     )
                 }
             } else {
@@ -50,7 +46,7 @@ class SupportImageExtractor(
                     assets,
                     assetPath,
                     writer,
-                    assetFileName
+                    assetFileName,
                 )
             }
         }
@@ -75,16 +71,24 @@ class SupportImageExtractor(
                 Timber.w("Digests were not equal")
             }
         } while (!MessageDigest.isEqual(originalDigest.digest(), copiedFileDigest.digest()))
-
     }
 
     suspend fun extract() =
         // Concurrent extractions would both create missing files, leading to "name (1).png" duplicates
         extractionLock.withLock {
             withContext(Dispatchers.IO) {
-                storageProvider.createNoMediaFile()
-                extract(SupportImageKind.Servant)
-                extract(SupportImageKind.CE)
+                // Extracts again if another folder was picked meanwhile, so the folder in use gets the images
+                do {
+                    // Both folders are resolved up front, so picking another folder meanwhile can't split the images
+                    val root = storageProvider.rootUri
+                    val servantWriter = storageProvider.supportImageWriter(SupportImageKind.Servant)
+                    val ceWriter = storageProvider.supportImageWriter(SupportImageKind.CE)
+
+                    storageProvider.createNoMediaFile()
+                    extract(SupportImageKind.Servant, servantWriter)
+                    extract(SupportImageKind.CE, ceWriter)
+                } while (storageProvider.rootUri != root)
+
                 storageProvider.markSupportImagesExtracted()
             }
         }

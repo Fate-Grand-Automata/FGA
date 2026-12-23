@@ -13,7 +13,7 @@ object MightyChainHandler {
     const val TOTAL_UNIQUE_CARD_TYPES_PERMITTED = 3
 
     // Returns null if uniqueCards cannot be found
-    fun pick (
+    fun pick(
         cards: List<ParsedCard>,
         npUsage: NPUsage = NPUsage.none,
         npTypes: Map<FieldSlot, CardTypeEnum> = emptyMap(),
@@ -25,22 +25,27 @@ object MightyChainHandler {
         // Try to ensure unknown is handled
         val nonUnknownCards = AttackUtils.getValidNonUnknownCards(cards)
         if (!AttackUtils.isChainable(
-            cards = nonUnknownCards,
-            npUsage = npUsage,
-            npTypes = npTypes,
-        )) {
+                cards = nonUnknownCards,
+                npUsage = npUsage,
+                npTypes = npTypes,
+            )
+        ) {
             return null
         }
 
         val uniqueCardTypesFromNp = npTypes.values.toSet()
-        val cardCountPerCardTypeMap = cardCountPerCardTypeMap ?: AttackUtils.getCardsPerCardTypeMap(nonUnknownCards, npTypes)
+        val cardCountPerCardTypeMap =
+            cardCountPerCardTypeMap ?: AttackUtils.getCardsPerCardTypeMap(nonUnknownCards, npTypes)
         if (!isMightyChainAllowed(
-            cards = nonUnknownCards,
-            npUsage = npUsage,
-            uniqueCardTypesFromNp = uniqueCardTypesFromNp,
-            npTypes = npTypes,
-            cardCountPerCardTypeMap = cardCountPerCardTypeMap
-        )) return null
+                cards = nonUnknownCards,
+                npUsage = npUsage,
+                uniqueCardTypesFromNp = uniqueCardTypesFromNp,
+                npTypes = npTypes,
+                cardCountPerCardTypeMap = cardCountPerCardTypeMap,
+            )
+        ) {
+            return null
+        }
 
         // Check for Brave Chain
         val braveChainFieldSlot = AttackUtils.getBraveChainFieldSlot(
@@ -88,9 +93,9 @@ object MightyChainHandler {
         while (uniqueCardTypes.size < cardsToFind) {
             var filteredCards = cachedFilteredCards.filter {
                 // Always look for a different card type
-                it.type !in uniqueCardTypes
-                // It should never reach here due to needing uniqueCardTypes, but just in case
-                && it !in selectedCards
+                it.type !in uniqueCardTypes &&
+                    // It should never reach here due to needing uniqueCardTypes, but just in case
+                    it !in selectedCards
             }
             cachedFilteredCards = filteredCards
 
@@ -132,7 +137,7 @@ object MightyChainHandler {
         return combinedCards
     }
 
-    fun getMightyChainWithoutBraveChain (
+    fun getMightyChainWithoutBraveChain(
         cards: List<ParsedCard>,
         selectedCards: List<ParsedCard>,
         npUsage: NPUsage = NPUsage.none,
@@ -156,9 +161,9 @@ object MightyChainHandler {
                 newSelection.add(card)
                 continue
             }
-            val validReplacements = cards.filter{
-                it.type == card.type
-                && it.fieldSlot != card.fieldSlot
+            val validReplacements = cards.filter {
+                it.type == card.type &&
+                    it.fieldSlot != card.fieldSlot
             }
             if (validReplacements.isEmpty()) {
                 newSelection.add(card)
@@ -178,7 +183,7 @@ object MightyChainHandler {
         return null
     }
 
-    fun isMightyChainAllowed (
+    fun isMightyChainAllowed(
         cards: List<ParsedCard>,
         npUsage: NPUsage,
         npTypes: Map<FieldSlot, CardTypeEnum> = emptyMap(),
@@ -204,15 +209,15 @@ object MightyChainHandler {
 
         // Success if
         return (
-                // number of nps is 1
-                npUsageSize == 1
+            // number of nps is 1
+            npUsageSize == 1 ||
                 // or number of nps do not match with unique size
                 // scenarios:
                 // 1 NP = no problem, we proceed
                 // 3 NP = Even if it doesn't match, it doesn't matter to us since all are filled
                 // 2 NP (different) = 2 unique == 2 nps (clear to proceed)
                 // 2 NP (same) = 2 clash already. No mighty chain here
-                || uniqueCardTypesFromNp.size == npUsageSize
-        )
+                uniqueCardTypesFromNp.size == npUsageSize
+            )
     }
 }

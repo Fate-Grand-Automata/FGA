@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,14 +25,13 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
-import androidx.core.net.toUri
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
     val prefsCore: PrefsCore,
     val prefs: IPreferences,
     val storageProvider: StorageProvider,
-    @ApplicationContext context: Context
+    @ApplicationContext context: Context,
 ) : ViewModel() {
 
     init {
@@ -68,46 +68,40 @@ class MainScreenViewModel @Inject constructor(
 
     val autoStartService
         get() =
-            prefsCore.autoStartService.get()
-                    && oncePerActivityStart.getAndSet(false)
-                    && !ScriptRunnerService.serviceStarted.value
+            prefsCore.autoStartService.get() &&
+                oncePerActivityStart.getAndSet(false) &&
+                !ScriptRunnerService.serviceStarted.value
 
     private val oncePerActivityStart = AtomicBoolean(false)
     fun activityStarted() = oncePerActivityStart.set(true)
 
-    // Activity context is needed since we can't show AlertDialog with Application context.
-    fun ensureRootDir(context: Context, pickDirectory: () -> Unit): Boolean {
+    /** Whether a folder is chosen and FGA can still access it. */
+    fun hasUsableRootDir(context: Context): Boolean {
         val dirRoot = prefsCore.dirRoot.get()
 
-        if (dirRoot.isBlank()) {
-            AlertDialog.Builder(context)
-                .setTitle(R.string.p_choose_folder_title)
-                .setMessage(R.string.p_choose_folder_message)
-                .setPositiveButton(R.string.p_choose_folder_action) { _, _ ->
-                    pickDirectory()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+        return dirRoot.isNotBlank() && DocumentFile.fromTreeUri(context, dirRoot.toUri())?.exists() == true
+    }
 
-            return false
+    // Activity context is needed since we can't show AlertDialog with Application context.
+    fun ensureRootDir(context: Context, pickDirectory: () -> Unit): Boolean {
+        if (hasUsableRootDir(context)) {
+            return true
         }
 
-        val docFile = DocumentFile.fromTreeUri(context, dirRoot.toUri())
+        val neverChosen = prefsCore.dirRoot.get().isBlank()
 
-        if (docFile?.exists() != true) {
-            AlertDialog.Builder(context)
-                .setTitle(R.string.p_choose_folder_not_exist_title)
-                .setMessage(R.string.p_choose_folder_not_exist_message)
-                .setPositiveButton(R.string.p_choose_folder_action) { _, _ ->
-                    pickDirectory()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+        AlertDialog.Builder(context)
+            .setTitle(if (neverChosen) R.string.p_choose_folder_title else R.string.p_choose_folder_not_exist_title)
+            .setMessage(
+                if (neverChosen) R.string.p_choose_folder_message else R.string.p_choose_folder_not_exist_message,
+            )
+            .setPositiveButton(R.string.p_choose_folder_action) { _, _ ->
+                pickDirectory()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
 
-            return false
-        }
-
-        return true
+        return false
     }
 
     fun onStartMediaProjectionResult(context: Context, intent: Intent?) {

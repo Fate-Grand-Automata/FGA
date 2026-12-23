@@ -9,8 +9,8 @@ import io.github.fate_grand_automata.scripts.enums.CardTypeEnum
 import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.NPUsage
-import kotlin.test.Test
 import io.github.fate_grand_automata.scripts.modules.attack.AvoidChainHandler
+import kotlin.test.Test
 
 class AvoidChainTest {
     val braveChainEnums = BraveChainEnum.entries
@@ -37,7 +37,7 @@ class AvoidChainTest {
     @Test
     fun `Standard - lineup2 (1SB,5SQ,2KQ,3NA,4NA)`() {
         val cards = AttackLineUps.Standard.lineup2
-            for (braveChainEnum in braveChainEnums) {
+        for (braveChainEnum in braveChainEnums) {
             val picked = AvoidChainHandler.pick(
                 cards = cards,
                 braveChainEnum = braveChainEnum,
@@ -82,8 +82,8 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
-                )
+                    FieldSlot.A to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -105,13 +105,14 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Quick
-                )
+                    FieldSlot.B to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.Always,
-                BraveChainEnum.WithNP ->
+                BraveChainEnum.WithNP,
+                ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
                         CommandCard.Face.E,
@@ -119,6 +120,7 @@ class AvoidChainTest {
                         CommandCard.Face.C,
                         CommandCard.Face.D,
                     )
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -140,14 +142,16 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.C), 0),
                 npTypes = mapOf(
-                    FieldSlot.C to CardTypeEnum.Arts
-                )
+                    FieldSlot.C to CardTypeEnum.Arts,
+                ),
             )?.map { it.card } ?: emptyList()
 
             when (braveChainEnum) {
                 BraveChainEnum.Always,
-                BraveChainEnum.WithNP ->
+                BraveChainEnum.WithNP,
+                ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -157,7 +161,6 @@ class AvoidChainTest {
                         CommandCard.Face.E,
                     )
             }
-
         }
     }
 
@@ -170,10 +173,10 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
             )?.map { it.card } ?: emptyList()
 
-
             when (braveChainEnum) {
                 BraveChainEnum.Always ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -195,15 +198,16 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Buster
+                    FieldSlot.B to CardTypeEnum.Buster,
                 ),
             )?.map { it.card } ?: emptyList()
 
-
             when (braveChainEnum) {
                 BraveChainEnum.Always,
-                BraveChainEnum.WithNP ->
+                BraveChainEnum.WithNP,
+                ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -225,7 +229,7 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
                 npTypes = mapOf(
-                    FieldSlot.B to CardTypeEnum.Buster
+                    FieldSlot.B to CardTypeEnum.Buster,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -245,6 +249,7 @@ class AvoidChainTest {
             when (braveChainEnum) {
                 BraveChainEnum.Avoid ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -269,6 +274,7 @@ class AvoidChainTest {
             when (braveChainEnum) {
                 BraveChainEnum.Avoid ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -293,6 +299,7 @@ class AvoidChainTest {
             when (braveChainEnum) {
                 BraveChainEnum.Avoid ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.E,
@@ -318,6 +325,7 @@ class AvoidChainTest {
             when (braveChainEnum) {
                 BraveChainEnum.Avoid ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.A,
@@ -343,6 +351,7 @@ class AvoidChainTest {
             when (braveChainEnum) {
                 BraveChainEnum.Avoid ->
                     assertThat(picked, braveChainEnum.toString()).isEmpty()
+
                 else ->
                     assertThat(picked, braveChainEnum.toString()).containsExactly(
                         CommandCard.Face.E,
@@ -413,8 +422,8 @@ class AvoidChainTest {
                 npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.C), 0),
                 npTypes = mapOf(
                     FieldSlot.A to CardTypeEnum.Quick,
-                    FieldSlot.C to CardTypeEnum.Arts
-                )
+                    FieldSlot.C to CardTypeEnum.Arts,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -437,8 +446,8 @@ class AvoidChainTest {
                 npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
                 npTypes = mapOf(
                     FieldSlot.A to CardTypeEnum.Quick,
-                    FieldSlot.B to CardTypeEnum.Quick
-                )
+                    FieldSlot.B to CardTypeEnum.Quick,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -461,8 +470,8 @@ class AvoidChainTest {
                 npUsage = NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 0),
                 npTypes = mapOf(
                     FieldSlot.A to CardTypeEnum.Buster,
-                    FieldSlot.B to CardTypeEnum.Buster
-                )
+                    FieldSlot.B to CardTypeEnum.Buster,
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).containsExactly(
@@ -487,7 +496,7 @@ class AvoidChainTest {
                     FieldSlot.A to CardTypeEnum.Quick,
                     FieldSlot.B to CardTypeEnum.Quick,
                     FieldSlot.C to CardTypeEnum.Arts,
-                )
+                ),
             )?.map { it.card } ?: emptyList()
 
             assertThat(picked, braveChainEnum.toString()).isEmpty()
@@ -503,7 +512,7 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Unknown
+                    FieldSlot.A to CardTypeEnum.Unknown,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -559,7 +568,7 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
+                    FieldSlot.A to CardTypeEnum.Quick,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -582,7 +591,7 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Unknown
+                    FieldSlot.A to CardTypeEnum.Unknown,
                 ),
             )?.map { it.card } ?: emptyList()
 
@@ -651,7 +660,7 @@ class AvoidChainTest {
                 braveChainEnum = braveChainEnum,
                 npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
                 npTypes = mapOf(
-                    FieldSlot.A to CardTypeEnum.Quick
+                    FieldSlot.A to CardTypeEnum.Quick,
                 ),
             )?.map { it.card } ?: emptyList()
 

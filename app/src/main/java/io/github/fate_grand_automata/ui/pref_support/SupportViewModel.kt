@@ -20,9 +20,7 @@ import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
-class SupportViewModel @Inject constructor(
-    val storageProvider: StorageProvider
-) : ViewModel() {
+class SupportViewModel @Inject constructor(val storageProvider: StorageProvider) : ViewModel() {
     var servants: Map<String, String> by mutableStateOf(emptyMap())
         private set
     var ces: Map<String, String> by mutableStateOf(emptyMap())
@@ -30,10 +28,7 @@ class SupportViewModel @Inject constructor(
     var friends: Map<String, String> by mutableStateOf(emptyMap())
         private set
 
-    private suspend fun getSupportImages(
-        context: Context,
-        kind: SupportImageKind
-    ) = try {
+    private suspend fun getSupportImages(context: Context, kind: SupportImageKind) = try {
         withContext(Dispatchers.IO) {
             storageProvider.list(kind)
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it })

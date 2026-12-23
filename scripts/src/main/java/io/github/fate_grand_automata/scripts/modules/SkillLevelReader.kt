@@ -5,7 +5,7 @@ import io.github.fate_grand_automata.scripts.Images
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 
-const val maxSkillLevel = 10
+const val MAX_SKILL_LEVEL = 10
 
 sealed interface SkillLevel {
     /** The level label is empty. */
@@ -21,9 +21,7 @@ sealed interface SkillLevel {
  * Reads the "Lv. N/10" label under a skill on the Skill Enhancement screen.
  */
 @ScriptScope
-class SkillLevelReader @Inject constructor(
-    api: IFgoAutomataApi,
-) : IFgoAutomataApi by api {
+class SkillLevelReader @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
 
     /**
      * Reads the level of one skill from the current screen.
@@ -56,7 +54,7 @@ fun parseSkillLevel(text: String): SkillLevel {
     val cleaned = text.replace('O', '0').replace('o', '0')
 
     val number = levelBeforeSlash.find(cleaned)?.groupValues?.get(1)
-    val level = number?.toIntOrNull()?.takeIf { it in 1..maxSkillLevel }
+    val level = number?.toIntOrNull()?.takeIf { it in 1..MAX_SKILL_LEVEL }
         ?: return SkillLevel.Unreadable
 
     return SkillLevel.Known(level)

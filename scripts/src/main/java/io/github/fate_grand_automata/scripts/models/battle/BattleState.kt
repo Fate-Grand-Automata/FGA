@@ -6,7 +6,7 @@ import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 @ScriptScope
-class BattleState @Inject constructor() {
+class BattleState @Inject constructor() : AutoCloseable {
     private var timestamp = TimeSource.Monotonic.markNow()
     fun markStartTime() {
         timestamp = TimeSource.Monotonic.markNow()
@@ -44,6 +44,7 @@ class BattleState @Inject constructor() {
             minTurnsPerRun = minOf(minTurnsPerRun, runState.totalTurns)
             averageTurnsPerRun = totalTurns / runs.toDouble()
 
+            runState.close()
             runState = RunState()
         }
 
@@ -74,4 +75,6 @@ class BattleState @Inject constructor() {
     fun nextStage() = runState.nextStage()
 
     fun nextRun() = ++runs
+
+    override fun close() = runState.close()
 }

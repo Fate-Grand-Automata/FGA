@@ -19,9 +19,10 @@
 - [Support Image Maker](Support-Image-Maker)
 
 **Settings**
-- [More Options](More-Options)
+- [Settings](Settings)
 - [Fine-tune](Fine-tune)
 - [Game Area detection](Game-Area-detection)
+- [Shizuku](Shizuku)
 - [Emulators](Running-on-Emulators)
 
 **About**

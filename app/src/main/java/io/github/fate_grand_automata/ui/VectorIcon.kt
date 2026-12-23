@@ -11,20 +11,17 @@ sealed class VectorIcon {
     @Composable
     abstract fun asPainter(): Painter
 
-    class Drawable(@param:DrawableRes val res: Int): VectorIcon() {
+    class Drawable(@param:DrawableRes val res: Int) : VectorIcon() {
         @Composable
         override fun asPainter() = painterResource(res)
     }
 
-    class Vector(val vector: ImageVector): VectorIcon() {
+    class Vector(val vector: ImageVector) : VectorIcon() {
         @Composable
-        override fun asPainter() =
-            rememberVectorPainter(vector)
+        override fun asPainter() = rememberVectorPainter(vector)
     }
 }
 
-fun icon(@DrawableRes res: Int) =
-    VectorIcon.Drawable(res)
+fun icon(@DrawableRes res: Int) = VectorIcon.Drawable(res)
 
-fun icon(vector: ImageVector) =
-    VectorIcon.Vector(vector)
+fun icon(vector: ImageVector) = VectorIcon.Vector(vector)

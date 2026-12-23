@@ -14,10 +14,8 @@ data class Size(val width: Int, val height: Int) {
     /**
      * Returns a new [Size] where X and Y were multiplied with [scale].
      */
-    operator fun times(scale: Double): Size {
-        return Size(
-            (width * scale).roundToInt(),
-            (height * scale).roundToInt()
-        )
-    }
+    operator fun times(scale: Double): Size = Size(
+        (width * scale).roundToInt(),
+        (height * scale).roundToInt(),
+    )
 }

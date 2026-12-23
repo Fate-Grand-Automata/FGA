@@ -33,7 +33,8 @@ object AttackPriorityHandler {
                 cards = nonUnknownCards,
                 npUsage = npUsage,
                 npTypes = npTypes,
-            )) {
+            )
+        ) {
             // Slot information can still form a Brave Chain when colors are missing, including for an NP.
             // Avoid uses the default picker here, which can reorder a hand even with too few readable colors.
             if (braveChainEnum != BraveChainEnum.Avoid) {
@@ -74,6 +75,7 @@ object AttackPriorityHandler {
                         npUsage = npUsage,
                     )
                 }
+
                 AttackPriorityEnum.CardChainPriority -> {
                     if (cardChainPlan != null) continue
 
@@ -94,10 +96,12 @@ object AttackPriorityHandler {
                     val cardsNeeded = 3 - npUsage.nps.size
                     cardChainPlan = candidate?.takeIf { (order) ->
                         requiredBraveSlot == null || (
-                            order.size >= cardsNeeded && order.take(cardsNeeded).all { it.fieldSlot == requiredBraveSlot }
-                        )
+                            order.size >= cardsNeeded &&
+                                order.take(cardsNeeded).all { it.fieldSlot == requiredBraveSlot }
+                            )
                     }
                 }
+
                 else -> continue
             }
         }
@@ -136,8 +140,10 @@ object AttackPriorityHandler {
                 if (cards[1].isStunned) return cards
                 1
             }
+
             // Move the next strongest face to the final position. If the NP opens, move the strongest there.
             npUsage.nps.size <= 1 && npUsage.cardsBeforeNP == 0 -> minOf(cards.size, 3 - npUsage.nps.size) - 1
+
             else -> return cards
         }
         val reordered = cards.toMutableList().also { Collections.swap(it, swapWith - 1, swapWith) }
