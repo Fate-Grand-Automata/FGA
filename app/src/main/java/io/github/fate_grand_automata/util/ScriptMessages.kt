@@ -20,7 +20,7 @@ import kotlin.time.DurationUnit
 class ScriptMessages @Inject constructor(
     service: Service,
     private val notification: ScriptRunnerNotification,
-    private val prefs: IPreferences
+    private val prefs: IPreferences,
 ) : IScriptMessages {
     private val context: Context = service
 
@@ -40,133 +40,134 @@ class ScriptMessages @Inject constructor(
 
     fun notify(message: String) = notification.message(message)
 
-    override fun log(item: ScriptLog) =
-        when (item) {
-            ScriptLog.DefaultSupportBounds -> {
-                Timber.d("Default Region being returned")
-            }
+    override fun log(item: ScriptLog) = when (item) {
+        ScriptLog.DefaultSupportBounds -> {
+            Timber.d("Default Region being returned")
+        }
 
-            is ScriptLog.CurrentParty -> {
-                Timber.d("Current Party: ${item.party}")
-            }
+        is ScriptLog.CurrentParty -> {
+            Timber.d("Current Party: ${item.party}")
+        }
 
-            is ScriptLog.MaxSkills -> {
-                Timber.d(
-                    // Detected skill levels as string for debugging
-                    item.isSkillMaxed
-                        .zip(item.needMaxedSkills)
-                        .joinToString("/") { (success, shouldBeMaxed) ->
-                            when {
-                                !shouldBeMaxed -> "x"
-                                success -> "10"
-                                else -> "f"
-                            }
+        is ScriptLog.MaxSkills -> {
+            Timber.d(
+                // Detected skill levels as string for debugging
+                item.isSkillMaxed
+                    .zip(item.needMaxedSkills)
+                    .joinToString("/") { (success, shouldBeMaxed) ->
+                        when {
+                            !shouldBeMaxed -> "x"
+                            success -> "10"
+                            else -> "f"
                         }
-                )
-            }
-
-            ScriptLog.DefaultMasterOffset -> {
-                Timber.d("Defaulting master offset")
-            }
-
-            is ScriptLog.ClickingNPs -> {
-                Timber.d("Clicking NP(s): ${item.nps}")
-            }
-
-            is ScriptLog.ClickingCards -> {
-                Timber.d("Clicking cards: ${item.cards}")
-            }
-
-            is ScriptLog.NPsGroupedByFaceCards -> {
-                Timber.d("NPs grouped with Face-cards: ${item.groups}")
-            }
-
-            is ScriptLog.SupportFaceCardGroup -> {
-                Timber.d("Support group: ${item.group}")
-            }
-
-            is ScriptLog.FaceCardGroups -> {
-                Timber.d("Face-card groups: ${item.groups}")
-            }
-
-            is ScriptLog.ServantEnteredSlot -> {
-                Timber.d("Servant: ${item.servant} in Slot: ${item.slot}")
-            }
-
-            is ScriptLog.CardsBelongToServant -> {
-                val supportText = if (item.isSupport) "Support " else ""
-                Timber.d("${item.cards} belong to ${supportText}${item.servant}")
-            }
-
-            // Warning level, so that it also shows up in release and CI builds
-            is ScriptLog.NpCardTypeNotDetected -> {
-                val scores = item.scores.entries.joinToString { (type, score) -> "$type: %.2f".format(score) }
-                Timber.w("Could not detect the NP card type of ${item.servant} (needs %.2f). Scores: $scores".format(item.minSimilarity))
-            }
+                    },
+            )
         }
 
-    override fun notify(action: ScriptNotify) =
-        when (action) {
-            ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
-            ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
-            is ScriptNotify.FailedToDetermineCards -> {
-                var msg = context.getString(R.string.failed_to_determine_card, action.cards)
-                if (action.unknownCardTypes) {
-                    msg += "\n" + context.getString(R.string.unknown_card_type)
-                }
-                if (action.unknownServants) {
-                    msg += "\n" + context.getString(R.string.unknown_servant_card)
-                }
-
-                toast(msg)
-
-                Timber.d(msg)
-            }
-
-            is ScriptNotify.SupportListUpdatingIn -> {
-                toast(
-                    context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0))
-                )
-            }
-
-            is ScriptNotify.WaitForAPRegen -> {
-                toast(
-                    context.getString(R.string.wait_ap_regen_toast_message, action.minutes)
-                )
-            }
-
-            is ScriptNotify.BetweenRuns -> {
-                val msg = makeRefillAndRunsMessage(
-                    timesRefilled = action.refills,
-                    timesRan = action.runs,
-                    ceDropCount = action.ceDrops
-                )
-
-                toast(msg)
-            }
-            is ScriptNotify.BondLevelUp -> {
-                notify(
-                    context.getString(R.string.bond_level_up)
-                )
-            }
+        ScriptLog.DefaultMasterOffset -> {
+            Timber.d("Defaulting master offset")
         }
 
-    private fun makeRefillAndRunsMessage(
-        timesRan: Int,
-        timesRefilled: Int,
-        ceDropCount: Int
-    ) = buildString {
+        is ScriptLog.ClickingNPs -> {
+            Timber.d("Clicking NP(s): ${item.nps}")
+        }
+
+        is ScriptLog.ClickingCards -> {
+            Timber.d("Clicking cards: ${item.cards}")
+        }
+
+        is ScriptLog.NPsGroupedByFaceCards -> {
+            Timber.d("NPs grouped with Face-cards: ${item.groups}")
+        }
+
+        is ScriptLog.SupportFaceCardGroup -> {
+            Timber.d("Support group: ${item.group}")
+        }
+
+        is ScriptLog.FaceCardGroups -> {
+            Timber.d("Face-card groups: ${item.groups}")
+        }
+
+        is ScriptLog.ServantEnteredSlot -> {
+            Timber.d("Servant: ${item.servant} in Slot: ${item.slot}")
+        }
+
+        is ScriptLog.CardsBelongToServant -> {
+            val supportText = if (item.isSupport) "Support " else ""
+            Timber.d("${item.cards} belong to ${supportText}${item.servant}")
+        }
+
+        // Warning level, so that it also shows up in release and CI builds
+        is ScriptLog.NpCardTypeNotDetected -> {
+            val scores = item.scores.entries.joinToString { (type, score) -> "$type: %.2f".format(score) }
+            Timber.w(
+                "Could not detect the NP card type of ${item.servant} (needs %.2f). Scores: $scores".format(
+                    item.minSimilarity,
+                ),
+            )
+        }
+    }
+
+    override fun notify(action: ScriptNotify) = when (action) {
+        ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
+
+        ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
+
+        is ScriptNotify.FailedToDetermineCards -> {
+            var msg = context.getString(R.string.failed_to_determine_card, action.cards)
+            if (action.unknownCardTypes) {
+                msg += "\n" + context.getString(R.string.unknown_card_type)
+            }
+            if (action.unknownServants) {
+                msg += "\n" + context.getString(R.string.unknown_servant_card)
+            }
+
+            toast(msg)
+
+            Timber.d(msg)
+        }
+
+        is ScriptNotify.SupportListUpdatingIn -> {
+            toast(
+                context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0)),
+            )
+        }
+
+        is ScriptNotify.WaitForAPRegen -> {
+            toast(
+                context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
+            )
+        }
+
+        is ScriptNotify.BetweenRuns -> {
+            val msg = makeRefillAndRunsMessage(
+                timesRefilled = action.refills,
+                timesRan = action.runs,
+                ceDropCount = action.ceDrops,
+            )
+
+            toast(msg)
+        }
+
+        is ScriptNotify.BondLevelUp -> {
+            notify(
+                context.getString(R.string.bond_level_up),
+            )
+        }
+    }
+
+    private fun makeRefillAndRunsMessage(timesRan: Int, timesRefilled: Int, ceDropCount: Int) = buildString {
         val perServerConfigPref = prefs.selectedServerConfigPref
 
         if (perServerConfigPref.shouldLimitRuns && perServerConfigPref.limitRuns > 0) {
             appendLine(
-                context.getString(R.string.times_ran_out_of, timesRan, perServerConfigPref.limitRuns)
+                context.getString(R.string.times_ran_out_of, timesRan, perServerConfigPref.limitRuns),
             )
         }
 
         if (ceDropCount > 0) {
             appendLine(
-                context.getString(R.string.ces_dropped, ceDropCount)
+                context.getString(R.string.ces_dropped, ceDropCount),
             )
         }
 
@@ -174,7 +175,7 @@ class ScriptMessages @Inject constructor(
             val refillRepetitions = perServerConfigPref.currentAppleCount
             if (refillRepetitions > 0) {
                 appendLine(
-                    context.getString(R.string.refills_used_out_of, timesRefilled, refillRepetitions)
+                    context.getString(R.string.refills_used_out_of, timesRefilled, refillRepetitions),
                 )
             }
         }

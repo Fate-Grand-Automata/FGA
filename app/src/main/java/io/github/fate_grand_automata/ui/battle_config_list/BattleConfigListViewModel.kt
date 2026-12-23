@@ -11,14 +11,19 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.BattleConfigFile
 import io.github.fate_grand_automata.prefs.core.BattleConfigCore
 import io.github.fate_grand_automata.prefs.core.PrefsCore
+import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.util.toggle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -26,26 +31,39 @@ import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
-class BattleConfigListViewModel @Inject constructor(
-    prefsCore: PrefsCore,
-    val prefs: IPreferences
-) : ViewModel() {
-    val battleConfigItems = prefsCore
+class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val prefs: IPreferences) : ViewModel() {
+    /** A config with the server and name it is sorted by, and the notes it can be searched by. */
+    data class Item(val config: BattleConfigCore, val server: GameServer?, val name: String, val notes: String) {
+        fun matches(query: String) = name.contains(query, ignoreCase = true) || notes.contains(query, ignoreCase = true)
+    }
+
+    // Configs without a server first, then NA, JP, CN, TW, KR
+    private val itemOrder = compareBy<Item, Int?>(nullsFirst()) { item ->
+        item.server?.let { GameServers.values.indexOf(it) }
+    }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+
+    /**
+     * The configs sorted by server, then by name. It updates when a config's server, name or
+     * notes change too, such as in the editor beside the list on large screens.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val battleConfigItems: Flow<List<Item>> = prefsCore
         .battleConfigList
         .asFlow()
-        .map { list ->
-            list
-                .map { key -> prefsCore.forBattleConfig(key) }
-                .sortedWith(
-                    compareBy<BattleConfigCore, Int?>((nullsFirst())) {
-                        // sort by null, NA, JP, CN, TW, KR
-                        it.server.get().asGameServer()?.let { server ->
-                            GameServers.values.indexOf(server)
-                        }
-                    }.thenBy(String.CASE_INSENSITIVE_ORDER) {
-                        it.name.get()
-                    }
-                )
+        .flatMapLatest { keys ->
+            val items = keys.map { key ->
+                val config = prefsCore.forBattleConfig(key)
+
+                combine(config.server.asFlow(), config.name.asFlow(), config.notes.asFlow()) { server, name, notes ->
+                    Item(config, server.asGameServer(), name, notes)
+                }
+            }
+
+            if (items.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(items) { it.sortedWith(itemOrder) }
+            }
         }
 
     private val _selectedConfigs = MutableStateFlow(emptySet<String>())
@@ -62,6 +80,19 @@ class BattleConfigListViewModel @Inject constructor(
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode: StateFlow<Boolean> = _selectionMode
 
+    init {
+        // Drops configs deleted elsewhere, such as in the editor beside the list on large screens
+        viewModelScope.launch {
+            prefsCore.battleConfigList.asFlow().collect { ids ->
+                _selectedConfigs.value = selectedConfigs.value.intersect(ids)
+
+                if (selectedConfigs.value.isEmpty()) {
+                    endSelection()
+                }
+            }
+        }
+    }
+
     fun startSelection(id: String) {
         _selectedConfigs.value = setOf(id)
         _selectionMode.value = true
@@ -71,10 +102,11 @@ class BattleConfigListViewModel @Inject constructor(
         _selectionMode.value = false
     }
 
-    private fun configsToExport() =
-        if (selectionMode.value) {
-            selectedConfigs.value.map { prefs.forBattleConfig(it) }
-        } else prefs.battleConfigs
+    private fun configsToExport() = if (selectionMode.value) {
+        selectedConfigs.value.map { prefs.forBattleConfig(it) }
+    } else {
+        prefs.battleConfigs
+    }
 
     fun newConfig(): IBattleConfig {
         val guid = UUID.randomUUID().toString()
@@ -140,7 +172,12 @@ class BattleConfigListViewModel @Inject constructor(
                     }
 
                     if (json != null) {
-                        newConfig().import(BattleConfigFile.decode(json))
+                        val values = BattleConfigFile.decode(json)
+                        val guid = UUID.randomUUID().toString()
+
+                        // The config enters the list only once it has its data, so the editor never deletes it as unnamed
+                        prefs.forBattleConfig(guid).import(values)
+                        prefs.addBattleConfig(guid)
                     }
                 } catch (e: Exception) {
                     ++failed

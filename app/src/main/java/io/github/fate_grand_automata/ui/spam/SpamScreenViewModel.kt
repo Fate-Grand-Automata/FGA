@@ -18,11 +18,8 @@ import io.github.fate_grand_automata.scripts.models.SkillSpamTarget
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 
 @HiltViewModel(assistedFactory = SpamScreenViewModel.Factory::class)
-class SpamScreenViewModel @AssistedInject constructor(
-    prefs: IPreferences,
-    prefsCore: PrefsCore,
-    @Assisted id: String
-) : ViewModel() {
+class SpamScreenViewModel @AssistedInject constructor(prefs: IPreferences, prefsCore: PrefsCore, @Assisted id: String) :
+    ViewModel() {
     val battleConfig = prefs.forBattleConfig(id)
     val battleConfigCore = prefsCore.forBattleConfig(id)
 
@@ -32,36 +29,30 @@ class SpamScreenViewModel @AssistedInject constructor(
     }
     private val spamConfig = battleConfig.spam
 
-    data class NpSpamState(
-        val spamMode: MutableState<SpamEnum>,
-        val waves: MutableState<Set<Int>>
-    )
+    data class NpSpamState(val spamMode: MutableState<SpamEnum>, val waves: MutableState<Set<Int>>)
 
     data class SkillSpamState(
         val spamMode: MutableState<SpamEnum>,
         val target: MutableState<SkillSpamTarget>,
-        val waves: MutableState<Set<Int>>
+        val waves: MutableState<Set<Int>>,
     )
 
-    data class SpamState(
-        val np: NpSpamState,
-        val skills: List<SkillSpamState>
-    )
+    data class SpamState(val np: NpSpamState, val skills: List<SkillSpamState>)
 
     val spamStates = spamConfig
         .map {
             SpamState(
                 np = NpSpamState(
                     mutableStateOf(it.np.spam),
-                    mutableStateOf(it.np.waves)
+                    mutableStateOf(it.np.waves),
                 ),
                 skills = it.skills.map { skill ->
                     SkillSpamState(
                         spamMode = mutableStateOf(skill.spam),
                         target = mutableStateOf(skill.target),
-                        waves = mutableStateOf(skill.waves)
+                        waves = mutableStateOf(skill.waves),
                     )
-                }
+                },
             )
         }
 
@@ -91,7 +82,7 @@ class SpamScreenViewModel @AssistedInject constructor(
         },
         SpamPreset(R.string.spam_preset_no_spam) {
             applyPreset(it, SpamEnum.None)
-        }
+        },
     )
 
     fun save() {
@@ -99,15 +90,15 @@ class SpamScreenViewModel @AssistedInject constructor(
             ServantSpamConfig(
                 np = NpSpamConfig(
                     spam = it.np.spamMode.value,
-                    waves = it.np.waves.value
+                    waves = it.np.waves.value,
                 ),
                 skills = it.skills.map { skill ->
                     SkillSpamConfig(
                         spam = skill.spamMode.value,
                         target = skill.target.value,
-                        waves = skill.waves.value
+                        waves = skill.waves.value,
                     )
-                }
+                },
             )
         }
     }

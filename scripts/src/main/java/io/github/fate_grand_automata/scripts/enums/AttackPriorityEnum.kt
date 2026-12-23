@@ -4,7 +4,8 @@ enum class AttackPriorityEnum {
     BraveChainPriority,
     CardChainPriority,
     ServantPriority,
-    CardColorPriority;
+    CardColorPriority,
+    ;
 
     companion object {
         // It is defined separately here instead of using the order of the enum definition

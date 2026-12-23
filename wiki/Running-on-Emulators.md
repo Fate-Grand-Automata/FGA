@@ -4,7 +4,7 @@ On Nox, FGA needs Root to work since MediaProjection doesn't seem to work.
 
 - Make sure you're using an **Android 7** instance of Nox.
   Use [MultiDrive](https://www.bignox.com/blog/how-to-run-multiple-android-instances-with-nox-app-player/) for managing/creating Nox instances.
-- In FGA, turn ON `More options` → `Advanced` → `Use Root for Screenshots`, then restart the FGA service.
+- In FGA, turn ON `Settings` → `Advanced` → `Use Root for Screenshots`, then restart the FGA service.
 - You also need to enable `Root` from Nox's settings. See [How to root Nox](https://www.bignox.com/blog/how-to-root-nox-app-player/).
 
 ## Bluestacks
@@ -25,7 +25,7 @@ These settings are tested, some other may also work:
 ## MEmu
 
 - Enable Root Mode in the MEmu's `Engine` settings
-- Enable `Use Root for Screenshots` under `More options` → `Advanced`
+- Enable `Use Root for Screenshots` under `Settings` → `Advanced`
 
 ## LDPlayer
 

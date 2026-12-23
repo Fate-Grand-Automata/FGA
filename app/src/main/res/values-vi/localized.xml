@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_disable">"TẮT"</string>
-    <string name="accessibility_disabled">"TẮT"</string>
     <string name="accessibility_disabled_go_to_settings">"Tới cài đặt"</string>
     <string name="accessibility_disabled_message">"FGA sẽ cần sử dụng các tính năng trợ năng của Android để mô phỏng chạm màn hình cho bạn trong FGO.
 
 Vui lòng bật khả năng truy cập cho ứng dụng này từ cài đặt Hệ thống. Nếu nó đã Bật, hãy TẮT nó và bắt đầu lại."</string>
     <string name="accessibility_disabled_title">"Khả năng truy cập bị vô hiệu hóa"</string>
-    <string name="accessibility_enable_in_settings">"BẬT TRONG CÀI ĐẶT"</string>
-    <string name="accessibility_enabled">"ĐÃ BẬT"</string>
-    <string name="accessibility_service">"Dịch vụ tiếp cận: "</string>
     <string name="avg_time_per_run">"Thời gian trung bình mỗi lần chạy: %s"</string>
     <string name="battle_config_cmd_invalid">"Câu lệnh kỹ năng không hợp lệ: %1$s"</string>
     <string name="battle_config_cmd_not_set">"Chưa ghi — hãy mở Trình chỉnh sửa câu lệnh"</string>
@@ -22,6 +17,7 @@ Vui lòng bật khả năng truy cập cho ứng dụng này từ cài đặt H�
     <string name="battle_config_item_delete_confirm_title">"Xác nhận xóa"</string>
     <string name="battle_config_item_export">"Xuất"</string>
     <string name="battle_config_item_export_failed">"Thất bại khi xuất ra"</string>
+    <string name="battle_config_list_all">"Tất cả"</string>
     <string name="battle_config_list_delete">"Xóa"</string>
     <string name="battle_config_list_delete_confirm_message">"Bạn có chắc muốn xóa %d cấu hình này không?"</string>
     <string name="battle_config_list_delete_confirm_title">"Xác nhận xóa"</string>
@@ -29,6 +25,7 @@ Vui lòng bật khả năng truy cập cho ứng dụng này từ cài đặt H�
     <string name="battle_config_list_export_failed">"Thất bại trong việc xuất %d vật phẩm"</string>
     <string name="battle_config_list_import">"Nhập vào"</string>
     <string name="battle_config_list_import_failed">"Thất bại khi nhập %d vật phẩm "</string>
+    <string name="battle_config_list_new">"Cấu hình mới"</string>
     <string name="battle_config_list_no_items">"Không có cấu hình"</string>
     <string name="battle_config_materials_none">"Không đếm"</string>
     <string name="battle_config_notes_hint">"Thêm ghi chú"</string>
@@ -53,6 +50,7 @@ Vui lòng bật khả năng truy cập cho ứng dụng này từ cài đặt H�
     <string name="clear">"Xóa"</string>
     <string name="config_state_off">"Tắt"</string>
     <string name="config_state_on">"Bật"</string>
+    <string name="discord_summary">"Hỏi trợ giúp hoặc báo lỗi"</string>
     <string name="dismiss">"Đóng"</string>
     <string name="donate">"Quyên tặng"</string>
     <string name="draw_overlay_disabled_message">"Vui lòng cho phép ứng dụng này đè lên các ứng dụng khác. Nó được sử dụng để vẽ ra các nút điều khiển."</string>
@@ -71,10 +69,20 @@ Nếu phiên bản FGO của bạn không được nhận diện hoặc chạy t
     <string name="error_no_suitable_target_ce_found">"Không tìm thấy CE mục tiêu phù hợp"</string>
     <string name="error_no_virtual_display">"Không thể thiết lập chụp màn hình. Hãy khởi động lại FGA và cấp lại quyền chụp màn hình."</string>
     <string name="error_screen_capture_stopped">"Chức năng chụp màn hình đã bị dừng. Điều này xảy ra khi hệ thống hoặc một ứng dụng khác chiếm quyền chụp màn hình, hoặc khi màn hình hiển thị thay đổi. Hãy khởi động lại FGA và cấp lại quyền chụp màn hình."</string>
+    <string name="error_shizuku_connection_lost">"FGA đã mất kết nối với Dịch vụ Shizuku.
+
+Hãy khởi động lại Dịch vụ trong ứng dụng Shizuku rồi thử lại."</string>
+    <string name="error_shizuku_not_running">"Dịch vụ Shizuku chưa chạy.
+
+Hãy vào ứng dụng Shizuku và khởi động Dịch vụ.
+
+Hoặc tắt \"Dùng Shizuku\" trong Cài đặt → Nâng cao."</string>
     <string name="error_support_folder_is_empty">"Thư mục [%1$s]: '%2$s' trống!"</string>
     <string name="failed_to_determine_card">"Không xác định được Thẻ: %s"</string>
     <string name="fine_tune_menu_reset_to_defaults">"Quay lại thiết lập mặc định"</string>
     <string name="first_clear_rewards">"Phần thưởng cho lần chơi đầu tiên!"</string>
+    <string name="help">"Trợ giúp"</string>
+    <string name="home_scripts_title">"Mở một trong các màn hình này trong FGO, sau đó nhấn nút phát"</string>
     <string name="inventory_full">"Kho đầy"</string>
     <string name="lottery_currency_depleted">"Hết vé lotto"</string>
     <string name="mat_amnesty_bell">"Tiny Bell of Amnesty"</string>
@@ -168,6 +176,7 @@ Nếu phiên bản FGO của bạn không được nhận diện hoặc chạy t
     <string name="mat_wine">"Mysterious Divine Wine"</string>
     <string name="mat_young_horn">"Warhorse's Young Horn"</string>
     <string name="mats_farmed">"%d nguyên liệu được farm"</string>
+    <string name="nav_home">"Trang chủ"</string>
     <string name="navigate_back">"Quay lại"</string>
     <string name="no_embers_found">"Không thể tìm thấy Embers trên màn hình. Đảm bảo rằng bạn đã lọc thẻ EXP."</string>
     <string name="note">"Lưu ý:"</string>
@@ -177,17 +186,17 @@ Nếu phiên bản FGO của bạn không được nhận diện hoặc chạy t
     <string name="overlay_notification_text">"Dịch vụ đang chạy"</string>
     <string name="p_advanced">"Nâng cao"</string>
     <string name="p_app_language">"Ngôn ngữ ứng dụng"</string>
+    <string name="p_app_language_summary">"Chỉ thay đổi giao diện của FGA, không thay đổi máy chủ game"</string>
     <string name="p_auto_choose_target">"Luôn tự động chọn mục tiêu"</string>
     <string name="p_auto_start_service">"Tự khởi động dịch vụ"</string>
+    <string name="p_auto_start_service_summary">"Khởi động dịch vụ khi bạn mở FGA"</string>
     <string name="p_battery_optimization">"Tối ưu hóa pin"</string>
     <string name="p_battery_optimization_action">"Vô hiệu hóa tối ưu hóa pin"</string>
-    <string name="p_battery_optimization_description">"FGA yêu cầu cài đặt không tối ưu hóa pin, nếu không nó sẽ bất chợt ngừng hoạt động sau một thời gian.
-
-Sau khi nhấn nút, hãy chuyển bộ lọc ứng dụng từ \"Không được tối ưu hóa\" sang \"Tất cả ứng dụng\" và đặt FGA thành \"Không tối ưu hóa\"."</string>
+    <string name="p_battery_optimization_description">"FGA yêu cầu cài đặt không tối ưu hóa pin, nếu không nó sẽ bất chợt ngừng hoạt động sau một thời gian."</string>
 
     <!-- Fuzzy -->
     <string name="p_battery_optimization_dontkillmyapp">"Bạn cũng có thể cần phải tắt nhiều tối ưu hóa cụ thể hơn cho thiết bị của mình. Hướng dẫn có sẵn trên %s."</string>
-    <string name="p_battle_config">"Cấu hình cho trận chiến"</string>
+    <string name="p_battle_config">"Cấu hình trận"</string>
     <string name="p_battle_config_card_priority">"Ưu tiên thẻ"</string>
     <string name="p_battle_config_cmd">"Câu lệnh"</string>
     <string name="p_battle_config_name">"Tên"</string>
@@ -196,7 +205,6 @@ Sau khi nhấn nút, hãy chuyển bộ lọc ứng dụng từ \"Không đượ
     <string name="p_battle_config_raid_delay">"Độ trễ lượt Raid"</string>
     <string name="p_battle_config_raid_delay_message">"Thêm độ trễ lượt cho các trận Raid."</string>
     <string name="p_battle_config_server">"Máy chủ"</string>
-    <string name="p_battle_config_summary">"Quản lí cấu hình cho cấu hình trận đấu"</string>
     <string name="p_battle_config_support">"Hỗ trợ"</string>
     <string name="p_battle_config_support_also_check_all">"Đánh dấu tất cả"</string>
     <string name="p_battle_config_support_bond_ce_effect_preference">"Ưu tiên hiệu ứng CE Bond"</string>
@@ -210,7 +218,6 @@ Sau khi nhấn nút, hãy chuyển bộ lọc ứng dụng từ \"Không đượ
     <string name="p_battle_config_support_pref_servants">"Servants được ưu tiên"</string>
     <string name="p_battle_config_support_require_both_normal_and_reward_match">"Khớp cả ô tự do và ô tăng thưởng (Bond/FP/QP/EXP)"</string>
     <string name="p_battle_config_support_selection_mode">"Lựa chọn chế độ"</string>
-    <string name="p_boost_item">"Vật phẩm tăng cường"</string>
     <string name="p_check_for_updates">"Kiểm tra cập nhật"</string>
     <string name="p_check_for_updates_summary">"Đề nghị cài đặt phiên bản mới khi có bản mới trên Google Play"</string>
     <string name="p_choose_app_language">"Chọn ngôn ngữ ứng dụng"</string>
@@ -236,13 +243,11 @@ Sau khi nhấn nút, hãy chuyển bộ lọc ứng dụng từ \"Không đượ
     <string name="p_fine_tune_wait_before_turn_hint">"Độ trễ trước khi chuỗi kỹ năng bắt đầu sau khi phát hiện màn hình chiến đấu. Thiết bị chậm có thể cần độ trễ lâu hơn."</string>
     <string name="p_fine_tune_wait_multiplier_hint">"Nhân mọi thời gian chờ và độ trễ. Tăng lên để làm chậm toàn bộ tập lệnh, giảm xuống để tăng tốc."</string>
     <string name="p_hide_sq_in_resource">"Ẩn SQ trong danh sách hồi AP"</string>
-    <string name="p_hide_sq_in_resource_summary">"Bật tùy chọn này để ẩn SQ, tránh vô tình nhấn vào SQ"</string>
+    <string name="p_hide_sq_in_resource_summary">"Loại SQ khỏi các lựa chọn hồi AP khi bắt đầu Trận đánh, để bạn không vô tình chọn nó"</string>
     <string name="p_screenshot_bond">"Chụp màn hình Bond"</string>
-    <string name="p_screenshot_bond_summary">"Thử nghiệm: chụp màn hình khi Bond lên cấp, bất kể cấp độ, vào thư mục 'bond'\nLưu ý: Tự động nhấp ở màn hình kết quả khác có thể thỉnh thoảng làm lỡ ảnh chụp, có thể bỏ qua lần Bond lên cấp."</string>
+    <string name="p_screenshot_bond_summary">"Lưu ảnh chụp màn hình khi cấp Bond của Servant tăng, vào thư mục 'bond'. Thử nghiệm, có thể bỏ sót một vài lần."</string>
     <string name="p_servant_priority">"Ưu tiên Servant"</string>
     <string name="p_chain_priority">"Ưu tiên Chain"</string>
-    <string name="p_boost_item_disabled">"Tắt"</string>
-    <string name="p_boost_item_skip">"Bỏ qua"</string>
     <string name="p_brave_chains">"Brave Chains"</string>
     <string name="p_brave_chains_avoid">"Tránh"</string>
     <string name="p_chain_type_quick">"Quick"</string>
@@ -266,7 +271,9 @@ LƯU Ý: Bạn có thể phải sử dụng 'Hiển thị bộ nhớ trong' tron
     <string name="p_debug_mode">"Chế độ gỡ lỗi"</string>
     <string name="p_debug_mode_summary">"Đánh dấu các khu vực được đánh dấu"</string>
     <string name="p_enable_withdraw">"Bật \"Đầu hàng\""</string>
+    <string name="p_enable_withdraw_summary">"Khi tất cả Servant bị hạ gục, rút lui và tiếp tục farm thay vì dừng lại"</string>
     <string name="p_fine_tune">"Tinh chỉnh"</string>
+    <string name="p_fine_tune_summary">"Cài đặt thời gian, vuốt và khớp hình ảnh"</string>
     <string name="p_fine_tune_click_delay">"Khoảng thời gian nhấp chuột nhiều lần"</string>
     <string name="p_fine_tune_click_duration">"Thời lượng nhấp chuột"</string>
     <string name="p_fine_tune_clicks">"Số nhấp chuột"</string>
@@ -299,7 +306,9 @@ LƯU Ý: Bạn có thể phải sử dụng 'Hiển thị bộ nhớ trong' tron
     <string name="p_game_area_default">"Mặc định"</string>
     <string name="p_game_area_duo">"Surface Duo"</string>
     <string name="p_game_area_mode">"Chế độ khu vực trò chơi"</string>
+    <string name="p_game_area_mode_summary">"Vị trí của FGO trên màn hình. Chỉ thay đổi nếu FGO không lấp đầy màn hình."</string>
     <string name="p_game_server">"Máy chủ của game"</string>
+    <string name="p_game_server_summary">"Máy chủ FGO bạn đang chơi. \"Tự động nhận diện\" dựa vào ứng dụng FGO đang mở."</string>
     <string name="p_game_server_auto_detect">"Tự động nhận diện"</string>
     <string name="p_limit">"Giới hạn"</string>
     <string name="p_mats">"Nguyên vật liệu"</string>
@@ -312,8 +321,7 @@ LƯU Ý: Bạn có thể phải sử dụng 'Hiển thị bộ nhớ trong' tron
     <string name="p_rearrange_cards_summary">"Đánh thẻ ưu tiên cao cuối cùng để nhận thưởng lớn hơn"</string>
     <string name="p_receive_embers">"Thẻ EXP nhận được"</string>
     <string name="p_record_screen">"Quay màn hình"</string>
-    <string name="p_record_screen_summary">"Một tệp có tên 'record.mp4' sẽ được lưu vào thư mục đầu ra.
-Sao chép hoặc đổi tên nó nếu bạn muốn giữ nó."</string>
+    <string name="p_record_screen_summary">"Quay màn hình khi script đang chạy. Mỗi bản ghi được lưu trong thư mục của FGA, đặt tên theo ngày giờ bắt đầu."</string>
     <string name="p_refill">"Làm đầy lại"</string>
 
     <!-- Fuzzy -->
@@ -324,10 +332,10 @@ Sao chép hoặc đổi tên nó nếu bạn muốn giữ nó."</string>
     <string name="p_refill_type_sq">"SQ"</string>
     <string name="p_roll_limit">"Lượng quay giới hạn"</string>
     <string name="p_root_screenshot">"Sử dụng quyền Root cho ảnh chụp màn hình"</string>
-    <string name="p_root_screenshot_summary">"Hữu ích trên Nox (Android 7). Chuyển đổi dịch vụ sau khi thay đổi điều này."</string>
+    <string name="p_root_screenshot_summary">"Chụp màn hình bằng quyền root thay vì quyền chụp màn hình. Hữu ích trên Nox (Android 7). Chuyển đổi dịch vụ sau khi thay đổi điều này."</string>
     <string name="p_runs">"Số lượt chạy"</string>
     <string name="p_screenshot_drops">"Ảnh chụp màn hình"</string>
-    <string name="p_screenshot_drops_summary">"Đã lưu vào thư mục 'Drops'"</string>
+    <string name="p_screenshot_drops_summary">"Lưu ảnh chụp màn hình vật phẩm rơi sau mỗi trận vào thư mục 'drops'"</string>
     <string name="p_screenshot_drops_unmodified">"Lưu ảnh chụp màn hình chưa sửa đổi"</string>
     <string name="p_screenshot_drops_unmodified_summary">"Lưu ảnh chụp màn hình toàn màn hình chưa sửa đổi thay vì ảnh chụp màn hình bị cắt và thay đổi kích thước"</string>
     <string name="p_script_mode_battle">"Trận đánh"</string>
@@ -342,14 +350,15 @@ Sao chép hoặc đổi tên nó nếu bạn muốn giữ nó."</string>
     <string name="p_shuffle_cards_when_no_np_matching">"Không có thẻ phù hợp với NP"</string>
     <string name="p_shuffle_cards_when_none">"Không có"</string>
     <string name="p_skip_servant_face_checks">"Bỏ qua việc kiểm tra thẻ Servant"</string>
-    <string name="p_skip_servant_face_checks_summary">"Brave chains, ưu tiên servants, xáo trộn thẻ NP phù hợp, v.v. sẽ không hoạt động"</string>
+    <string name="p_skip_servant_face_checks_summary">"Không mở thông tin từng Servant khi bắt đầu trận để biết thẻ nào thuộc về họ. Nhanh hơn, nhưng Brave Chains, ưu tiên Servant và xáo trộn thẻ NP phù hợp sẽ không hoạt động."</string>
     <string name="p_spam_danger">"Nguy hiểm"</string>
     <string name="p_spam_none">"Không có"</string>
     <string name="p_spam_spam">"Spam"</string>
     <string name="p_spam_summary">"Chế độ nguy hiểm yêu cầu Tự động nhắm mục tiêu"</string>
     <string name="p_stop_on_ce_get">"Dừng lại khi lấy được CE"</string>
-    <string name="p_stop_on_ce_get_summary">"Phần thưởng hoàn thành nhiệm vụ lần đầu và CE Bond (Thử nghiệm)"</string>
+    <string name="p_stop_on_ce_get_summary">"Dừng khi nhận được CE, như CE Bond hoặc phần thưởng hoàn thành nhiệm vụ lần đầu. Thử nghiệm."</string>
     <string name="p_stop_on_first_clear_rewards">"Dừng lại ở phần thưởng đầu tiên"</string>
+    <string name="p_stop_on_first_clear_rewards_summary">"Dừng khi nhận phần thưởng hoàn thành nhiệm vụ lần đầu, như Saint Quartz hoặc Mana Prism"</string>
     <string name="p_stop_on_out_of_command_spell">"Đã hết Command Spell."</string>
     <string name="p_storage">"Kho"</string>
     <string name="p_story_skip">"Bỏ qua cốt truyện"</string>
@@ -370,8 +379,11 @@ Sao chép hoặc đổi tên nó nếu bạn muốn giữ nó."</string>
     <string name="p_support_mode_manual">"Thủ công"</string>
     <string name="p_support_mode_preferred">"Ưu tiên"</string>
     <string name="p_thresholded_stage_counter">"Phát hiện bộ đếm giai đoạn ngưỡng"</string>
+    <string name="p_thresholded_stage_counter_summary">"Một cách khác để đọc bộ đếm wave. Hãy thử nếu lệnh được dùng sai wave."</string>
     <string name="p_treat_support_like_own_servant">"Coi Servant hỗ trợ như Servant của bạn"</string>
     <string name="p_treat_support_like_own_servant_summary">"Sẽ kiểm tra thẻ như bình thường thay vì tìm biểu tượng \"Support\" trên thẻ. Điều này giải quyết vấn đề với Servant hỗ trợ được buff quá mạnh, nhưng sẽ làm hỏng ưu tiên thẻ nếu bạn có 2 Servant giống nhau trong tổ đội."</string>
+    <string name="p_use_shizuku">"Dùng Shizuku"</string>
+    <string name="p_use_shizuku_summary">"Chạm, vuốt và chụp màn hình thông qua Dịch vụ Shizuku, không cần trợ năng hay quyền chụp màn hình. Chuyển đổi dịch vụ sau khi thay đổi điều này."</string>
     <string name="p_wait_ap_regen_text">"Chờ AP hồi lại"</string>
     <string name="p_welcome">"Chào mừng đến với FGA!"</string>
     <string name="p_welcome_description">"Màn hình này sẽ hướng dẫn bạn qua các bước thiết lập quan trọng nhất."</string>
@@ -389,9 +401,23 @@ Sao chép hoặc đổi tên nó nếu bạn muốn giữ nó."</string>
     <string name="root_failed">"Không thể truy cập quyền root"</string>
     <string name="save">"Lưu"</string>
     <string name="screen_turned_off">"Cấu hình bị tạm dừng do màn hình tắt"</string>
+    <string name="script_battle_screen">"Danh sách nhiệm vụ với nhiệm vụ của bạn ở góc trên bên phải, hoặc màn hình chọn Support của nhiệm vụ đó"</string>
     <string name="script_exited">"Tập lệnh đã thoát"</string>
+    <string name="script_friend_point_summon">"Triệu hồi bằng Friend Point"</string>
+    <string name="script_friend_point_summon_screen">"Màn hình triệu hồi bằng FP"</string>
+    <string name="script_gift_box_screen">"Present Box với bộ lọc đặt thành thẻ EXP"</string>
+    <string name="script_group_enhancement">"Cường hóa"</string>
+    <string name="script_group_lottery_events">"Sự kiện Lotto"</string>
+    <string name="script_group_quests">"Nhiệm vụ"</string>
+    <string name="script_group_summon">"Triệu hồi"</string>
+    <string name="script_lottery_screen">"Màn hình Lotto của sự kiện"</string>
     <string name="script_msg_ap_ran_out">"AP đã hết!"</string>
     <string name="script_paused">"Cấu hình bị tạm dừng"</string>
+    <string name="script_servant_enhancement_screen">"Enhancement → Servant hoặc Ascension"</string>
+    <string name="script_skill_enhancement">"Cường hóa kỹ năng"</string>
+    <string name="script_skill_enhancement_screen">"Enhancement → Skill"</string>
+    <string name="script_support_image_maker_screen">"Màn hình chọn Support hoặc danh sách bạn bè"</string>
+    <string name="scroll_down">"Cuộn xuống"</string>
     <string name="servant_enhancement">"Cường hóa Servant"</string>
     <string name="servant_enhancement_aborted">"Đã hủy cường hóa"</string>
     <string name="servant_enhancement_max_level">"Đã đạt cấp tối đa"</string>
@@ -405,6 +431,17 @@ Sao chép hoặc đổi tên nó nếu bạn muốn giữ nó."</string>
     <string name="servant_enhancement_redirect_grail">"Chuyển sang Palingenesis khi đạt giới hạn cấp"</string>
     <string name="servant_enhancement_redirect_grail_success">"Đã chuyển sang Palingenesis"</string>
     <string name="servert_enhancement_warning_notice">"Tập lệnh này sẽ dùng tính năng tự động chọn để chọn Embers."</string>
+    <string name="settings">"Cài đặt"</string>
+    <string name="setup_accessibility">"Dịch vụ trợ năng"</string>
+    <string name="setup_allow">"Cho phép"</string>
+    <string name="setup_folder">"Thư mục chứa tệp của FGA"</string>
+    <string name="setup_overlay">"Hiển thị trên các ứng dụng khác"</string>
+    <string name="setup_shizuku">"Dịch vụ Shizuku"</string>
+    <string name="setup_shizuku_not_running">"Hãy khởi động nó trong ứng dụng Shizuku trước."</string>
+    <string name="setup_title">"Trước khi bắt đầu"</string>
+    <string name="setup_turn_on">"Bật"</string>
+    <string name="shizuku_not_running">"Dịch vụ Shizuku chưa chạy. Hãy khởi động nó trong ứng dụng Shizuku trước."</string>
+    <string name="shizuku_permission_denied">"Quyền Shizuku đã bị từ chối"</string>
     <string name="skill_maker_arts">"Art"</string>
     <string name="skill_maker_atk_cards_before_np">"Thẻ trước Bảo Khí"</string>
     <string name="skill_maker_atk_done">"Xong"</string>
@@ -530,6 +567,7 @@ Master"</string>
     <string name="support_imgs_extracting">"Trích xuất hình ảnh hỗ trợ"</string>
     <string name="support_list_updated_in">"Danh sách hỗ trợ sẽ được cập nhật sau %s"</string>
     <string name="support_menu_extract_default_support_images">"Xuất ra hình ảnh hỗ trợ mặc định"</string>
+    <string name="support_menu_extract_default_support_images_summary">"Sao chép lại các hình ảnh hỗ trợ đi kèm FGA vào thư mục"</string>
     <string name="support_selection_manual">"Lựa chọn hỗ trợ được đặt thành Thủ công"</string>
     <string name="support_selection_preferred_not_set">"Khi sử dụng chế độ lựa chọn hỗ trợ 'ưa thích', hãy chỉ định ít nhất một Servanthoặc CE."</string>
     <string name="tapper_service_description">"Dịch vụ trợ năng này được sử dụng để thực hiện các thao tác nhấp và vuốt mà không cần quyền root. Nó cũng cho phép tự động phát hiện phiên bản FGO (NA/JP/CN/TW/KR) bằng cách kiểm tra tên APK của game trước. Trong trường hợp bạn thấy dịch vụ gặp trục trặc, hãy thử TẮT nó rồi BẬT lại. Nếu vẫn không hoạt động, bạn có thể phải điều chỉnh cài đặt Tối ưu hóa pin của thiết bị cho ứng dụng."</string>
@@ -538,6 +576,7 @@ Master"</string>
     <string name="times_rolled">"Đã quay %d lần"</string>
     <string name="times_withdrew">"Đã đầu hàng %d lần"</string>
     <string name="troubleshoot">"Xử lý sự cố"</string>
+    <string name="troubleshoot_summary">"Giải pháp cho các vấn đề thường gặp"</string>
     <string name="turns_count">"Lượt: %d"</string>
 
     <!-- Fuzzy -->

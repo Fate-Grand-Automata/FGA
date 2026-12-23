@@ -43,7 +43,7 @@ fun SkillMakerChoice2(
     slot: SkillSlot,
     onOption1: () -> Unit,
     onOption2: () -> Unit,
-    onTarget: (firstTarget: ServantTarget) -> Unit
+    onTarget: (firstTarget: ServantTarget) -> Unit,
 ) {
     val entries = remember(slot) { Choice2Type.inSlot(slot) }
     var choice2Type by remember { mutableStateOf(Choice2Type.Generic) }
@@ -53,10 +53,10 @@ fun SkillMakerChoice2(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         FGATitle(
-            stringResource(choice2Type.stringRes)
+            stringResource(choice2Type.stringRes),
         )
 
         Row(
@@ -64,7 +64,7 @@ fun SkillMakerChoice2(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             TargetButton(
                 onClick = {
@@ -100,22 +100,25 @@ fun SkillMakerChoice2(
         Row(
             horizontalArrangement = Arrangement.SpaceEvenly,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Text(
                 stringResource(
-                    if (mustSelect) R.string.skill_maker_select_button_labels
-                    else R.string.skill_maker_update_button_labels
+                    if (mustSelect) {
+                        R.string.skill_maker_select_button_labels
+                    } else {
+                        R.string.skill_maker_update_button_labels
+                    },
                 ).uppercase(),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
-                textDecoration = TextDecoration.Underline
+                textDecoration = TextDecoration.Underline,
             )
         }
         Row(
             horizontalArrangement = Arrangement.SpaceEvenly,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             entries.forEach { entry ->
                 val containerColor by animateColorAsState(
@@ -124,7 +127,7 @@ fun SkillMakerChoice2(
                     } else {
                         MaterialTheme.colorScheme.primary
                     },
-                    label = "Container Color, if ${entry.name} is selected"
+                    label = "Container Color, if ${entry.name} is selected",
                 )
                 val contentColor by animateColorAsState(
                     targetValue = if (choice2Type == entry) {
@@ -132,7 +135,7 @@ fun SkillMakerChoice2(
                     } else {
                         MaterialTheme.colorScheme.onPrimary
                     },
-                    label = "Container Color, if ${entry.name} is selected"
+                    label = "Container Color, if ${entry.name} is selected",
                 )
                 Button(
                     onClick = {
@@ -147,11 +150,13 @@ fun SkillMakerChoice2(
                             width = Dp.Hairline,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                    } else null,
+                    } else {
+                        null
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = containerColor,
-                        contentColor = contentColor
-                    )
+                        contentColor = contentColor,
+                    ),
                 ) {
                     Text(stringResource(entry.stringRes))
                 }
@@ -161,16 +166,14 @@ fun SkillMakerChoice2(
 }
 
 @Composable
-fun SkillMakerChoice2Target(
-    onSkillTarget: (ServantTarget) -> Unit,
-) {
+fun SkillMakerChoice2Target(onSkillTarget: (ServantTarget) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         FGATitle(
-            stringResource(R.string.skill_maker_target_header)
+            stringResource(R.string.skill_maker_target_header),
         )
 
         Row(
@@ -178,24 +181,24 @@ fun SkillMakerChoice2Target(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             TargetButton(
                 onClick = { onSkillTarget(ServantTarget.A) },
                 color = colorResource(R.color.colorServant1),
-                text = stringResource(R.string.skill_maker_target_servant, 1)
+                text = stringResource(R.string.skill_maker_target_servant, 1),
             )
 
             TargetButton(
                 onClick = { onSkillTarget(ServantTarget.B) },
                 color = colorResource(R.color.colorServant2),
-                text = stringResource(R.string.skill_maker_target_servant, 2)
+                text = stringResource(R.string.skill_maker_target_servant, 2),
             )
 
             TargetButton(
                 onClick = { onSkillTarget(ServantTarget.C) },
                 color = colorResource(R.color.colorServant3),
-                text = stringResource(R.string.skill_maker_target_servant, 3)
+                text = stringResource(R.string.skill_maker_target_servant, 3),
             )
         }
     }

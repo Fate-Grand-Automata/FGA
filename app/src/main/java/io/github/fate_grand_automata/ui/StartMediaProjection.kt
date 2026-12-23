@@ -13,8 +13,9 @@ class StartMediaProjection : ActivityResultContract<Unit, Intent?>() {
         return mediaProjectionManager.createScreenCaptureIntent()
     }
 
-    override fun parseResult(resultCode: Int, intent: Intent?) =
-        if (resultCode != Activity.RESULT_OK)
-            null
-        else intent
+    override fun parseResult(resultCode: Int, intent: Intent?) = if (resultCode != Activity.RESULT_OK) {
+        null
+    } else {
+        intent
+    }
 }

@@ -33,7 +33,7 @@ fun <T> Pref<T>.DropdownPreference(
     title: String,
     entries: Map<T, String>,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     var selected by remember()
     var expanded by remember { mutableStateOf(false) }
@@ -46,36 +46,38 @@ fun <T> Pref<T>.DropdownPreference(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             entries[selected] ?: "",
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
                         )
 
                         Icon(
                             Icons.Default.ArrowDropDown,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
             },
             enabled = enabled,
-            onClick = { expanded = true }
+            onClick = { expanded = true },
         )
 
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            containerColor = FGAMenuContainerColor()
+            containerColor = FGAMenuContainerColor(),
         ) {
             entries.forEach { (value, label) ->
                 DropdownMenuItem(
                     text = { Text(label) },
                     trailingIcon = if (value == selected) {
                         { Icon(Icons.Default.Check, contentDescription = null) }
-                    } else null,
+                    } else {
+                        null
+                    },
                     onClick = {
                         selected = value
                         expanded = false
-                    }
+                    },
                 )
             }
         }

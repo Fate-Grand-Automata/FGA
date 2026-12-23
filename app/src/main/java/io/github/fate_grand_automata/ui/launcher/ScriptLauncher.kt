@@ -24,12 +24,12 @@ fun ScriptLauncher(
     onResponse: (ScriptLauncherResponse) -> Unit,
     prefs: IPreferences,
     prefsCore: PrefsCore,
-    skillUpgradeState: SkillUpgradeState
+    skillUpgradeState: SkillUpgradeState,
 ) {
     FgaScreen {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             val modifier = Modifier.weight(1f)
 
@@ -38,11 +38,17 @@ fun ScriptLauncher(
                     battleLauncher(prefs, modifier)
 
                 ScriptModeEnum.FP -> fpLauncher(prefs, modifier)
+
                 ScriptModeEnum.Lottery -> lotteryLauncher(prefs, modifier)
+
                 ScriptModeEnum.PresentBox -> giftBoxLauncher(prefs, modifier)
+
                 ScriptModeEnum.CEBomb -> ceBombLauncher(prefs, modifier)
+
                 ScriptModeEnum.PlayButtonDetection -> playButtonDetectionLauncher(prefsCore, modifier)
+
                 ScriptModeEnum.ServantLevel -> servantLevelLauncher(prefsCore.servantEnhancement, modifier)
+
                 ScriptModeEnum.Skill -> skillLauncher(skillUpgradeState, modifier)
             }
 
@@ -50,7 +56,7 @@ fun ScriptLauncher(
 
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Row {
                     if (scriptMode == ScriptModeEnum.SupportImageMaker) {
@@ -67,7 +73,7 @@ fun ScriptLauncher(
 
                     TextButton(
                         onClick = { onResponse(responseBuilder.build()) },
-                        enabled = responseBuilder.canBuild()
+                        enabled = responseBuilder.canBuild(),
                     ) {
                         Text(stringResource(android.R.string.ok))
                     }

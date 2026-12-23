@@ -14,7 +14,7 @@ class BraveChainsTest {
         val cards = FaceCardPriorityTest.lineup1
         val picked = ApplyBraveChains.pick(
             cards = cards,
-            braveChains = mode
+            braveChains = mode,
         )
 
         assertThat(picked).isEqualTo(cards)
@@ -30,10 +30,18 @@ class BraveChainsTest {
         val picked = ApplyBraveChains.pick(
             cards = cards,
             braveChains = mode,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.B, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.B,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -57,10 +65,18 @@ class BraveChainsTest {
         val picked = ApplyBraveChains.pick(
             cards = cards,
             braveChains = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.A), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.B, CommandCard.Face.A, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.B,
+            CommandCard.Face.A,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -70,10 +86,18 @@ class BraveChainsTest {
             cards = cards,
             braveChains = BraveChainEnum.WithNP,
             rearrange = true,
-            npUsage = NPUsage(setOf(CommandCard.NP.A), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.A), 0),
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D, CommandCard.Face.E)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+            CommandCard.Face.E,
+        )
     }
 
     @Test
@@ -82,10 +106,18 @@ class BraveChainsTest {
         val picked = ApplyBraveChains.pick(
             cards = cards,
             braveChains = BraveChainEnum.WithNP,
-            npUsage = NPUsage(setOf(CommandCard.NP.B), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.E, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.E,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -95,10 +127,18 @@ class BraveChainsTest {
             cards = cards,
             braveChains = BraveChainEnum.WithNP,
             rearrange = true,
-            npUsage = NPUsage(setOf(CommandCard.NP.B), 0)
+            npUsage = NPUsage(setOf(CommandCard.NP.B), 0),
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.E, CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.E,
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -106,10 +146,18 @@ class BraveChainsTest {
         val cards = FaceCardPriorityTest.lineup1
         val picked = ApplyBraveChains.pick(
             cards = cards,
-            braveChains = BraveChainEnum.Avoid
+            braveChains = BraveChainEnum.Avoid,
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.C, CommandCard.Face.E, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.C,
+            CommandCard.Face.E,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -122,10 +170,18 @@ class BraveChainsTest {
         val cards = FaceCardPriorityTest.lineup2
         val picked = ApplyBraveChains.pick(
             cards = cards,
-            braveChains = BraveChainEnum.Avoid
+            braveChains = BraveChainEnum.Avoid,
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 
     @Test
@@ -134,9 +190,17 @@ class BraveChainsTest {
         val picked = ApplyBraveChains.pick(
             cards = cards,
             braveChains = BraveChainEnum.Avoid,
-            rearrange = true
+            rearrange = true,
         ).map { it.card }
 
-        assertThat(picked).containsExactly(CommandCard.Face.A, CommandCard.Face.B, CommandCard.Face.E, CommandCard.Face.C, CommandCard.Face.D)
+        assertThat(
+            picked,
+        ).containsExactly(
+            CommandCard.Face.A,
+            CommandCard.Face.B,
+            CommandCard.Face.E,
+            CommandCard.Face.C,
+            CommandCard.Face.D,
+        )
     }
 }

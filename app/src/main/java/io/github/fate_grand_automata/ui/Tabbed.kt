@@ -3,17 +3,14 @@ package io.github.fate_grand_automata.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
@@ -21,24 +18,20 @@ fun <T> Tabbed(
     items: List<T>,
     heading: @Composable (T) -> Unit,
     content: @Composable (T) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val pagerState = rememberPagerState(pageCount = {items.size})
+    val pagerState = rememberPagerState(pageCount = { items.size })
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(items.size) {
-        snapshotFlow { items.size }.collectLatest {
-            pagerState.scrollToPage(0)
-        }
-    }
-
     Column(
-        modifier = modifier
+        modifier = modifier,
     ) {
+        // No background or divider, so the tabs sit on the page above the rounded cards
         SecondaryScrollableTabRow(
             selectedTabIndex = pagerState.currentPage,
-            edgePadding = 0.dp,
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            edgePadding = 16.dp,
+            containerColor = Color.Transparent,
+            divider = {},
         ) {
             // Add tabs for all of our pages
             items.forEachIndexed { index, it ->
@@ -59,7 +52,7 @@ fun <T> Tabbed(
             pageContent = { content(items[it]) },
             verticalAlignment = Alignment.Top,
             modifier = Modifier
-                .weight(1f)
+                .weight(1f),
         )
     }
 }

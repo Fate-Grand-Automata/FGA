@@ -57,7 +57,7 @@ body:
       description: |
         Include a video of the script running on your device with `Debug mode` ON.
         
-        Recording functionality is available within the app in `More options` > `Advanced` for Android 12 and below. There's currently no good solution for Android 13+.
+        Use FGA's own recorder in `Settings` > `Advanced` > `Record Screen`. On Android 13 and later, it's only available with [Shizuku](https://github.com/Fate-Grand-Automata/FGA/wiki/Shizuku).
 
         :warning: **Do not use Android or 3rd party apps for recording, FGA will not be able to see anything on the screen anymore until you restart the FGA service.** The only exception is when you have set FGA to record the screen using `Root Mode`.
         

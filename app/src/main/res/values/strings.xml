@@ -16,6 +16,7 @@
     <string name="link_youtube" translatable="false">https://www.youtube.com/watch?v=JOwupZ4W8AQ&amp;t=4m10s</string>
     <string name="link_dontkillmyapp" translatable="false">https://dontkillmyapp.com/</string>
     <string name="link_donate" translatable="false">https://ko-fi.com/fategrandautomata</string>
+    <string name="link_wiki" translatable="false">https://github.com/Fate-Grand-Automata/FGA/wiki/</string>
 
     <string name="language_en" translatable="false">English</string>
     <string name="language_ja" translatable="false">日本語</string>

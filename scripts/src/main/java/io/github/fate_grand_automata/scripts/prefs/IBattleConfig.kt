@@ -14,9 +14,11 @@ interface IBattleConfig {
     var name: String
     var skillCommand: String
     var cardPriority: CardPriorityPerWave
+
     /** One value per wave. Waves past the end use the last value. */
     val useServantPriority: List<Boolean>
     val servantPriority: ServantPriorityPerWave
+
     /** One value per wave. Waves past the end use the last value. */
     val useChainPriority: List<Boolean>
     val chainPriority: ChainPriorityPerWave
@@ -34,7 +36,7 @@ interface IBattleConfig {
     val server: GameServer?
 
     val addRaidTurnDelay: Boolean
-    val raidTurnDelaySeconds : Int
+    val raidTurnDelaySeconds: Int
 
     fun export(): Map<String, *>
 

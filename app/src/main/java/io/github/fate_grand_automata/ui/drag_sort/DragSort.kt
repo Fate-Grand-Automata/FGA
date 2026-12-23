@@ -24,11 +24,7 @@ import androidx.compose.ui.unit.sp
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-data class DragSortItemStyle(
-    val backgroundColor: Color,
-    val contentColor: Color,
-    val text: String
-)
+data class DragSortItemStyle(val backgroundColor: Color, val contentColor: Color, val text: String)
 
 /**
  * A horizontal row of labelled chips that the user reorders by dragging one sideways. Dragging
@@ -52,7 +48,7 @@ fun <T> DragSort(
     style: @Composable (T) -> DragSortItemStyle,
     modifier: Modifier = Modifier,
     fillWidth: Boolean = false,
-    onClick: ((index: Int) -> Unit)? = null
+    onClick: ((index: Int) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(listState) { from, to ->
@@ -65,13 +61,13 @@ fun <T> DragSort(
     LazyRow(
         state = listState,
         userScrollEnabled = !fillWidth,
-        modifier = modifier
+        modifier = modifier,
     ) {
         itemsIndexed(items, key = { index, _ -> itemKeys[index] }) { index, item ->
             ReorderableItem(reorderableState, key = itemKeys[index]) { isDragging ->
                 val itemStyle = style(item)
                 val inset by animateColorAsState(
-                    if (isDragging) MaterialTheme.colorScheme.background else Color.Transparent
+                    if (isDragging) MaterialTheme.colorScheme.background else Color.Transparent,
                 )
 
                 Text(
@@ -83,12 +79,18 @@ fun <T> DragSort(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .then(
-                            if (fillWidth) Modifier.fillParentMaxWidth(1f / items.size)
-                            else Modifier
+                            if (fillWidth) {
+                                Modifier.fillParentMaxWidth(1f / items.size)
+                            } else {
+                                Modifier
+                            },
                         )
                         .then(
-                            if (onClick != null) Modifier.clickable { onClick(index) }
-                            else Modifier
+                            if (onClick != null) {
+                                Modifier.clickable { onClick(index) }
+                            } else {
+                                Modifier
+                            },
                         )
                         .longPressDraggableHandle(
                             onDragStarted = {
@@ -96,7 +98,7 @@ fun <T> DragSort(
                             },
                             onDragStopped = {
                                 haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                            }
+                            },
                         )
                         .background(itemStyle.backgroundColor)
                         /*
@@ -106,7 +108,7 @@ fun <T> DragSort(
                          * so a shadow or a scale would be painted over by the next chip.
                          */
                         .border(2.dp, inset)
-                        .padding(horizontal = if (fillWidth) 4.dp else 20.dp, vertical = 10.dp)
+                        .padding(horizontal = if (fillWidth) 4.dp else 20.dp, vertical = 10.dp),
                 )
             }
         }

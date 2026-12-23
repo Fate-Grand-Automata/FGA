@@ -24,16 +24,14 @@ import io.github.fate_grand_automata.ui.FGATitle
 import io.github.fate_grand_automata.ui.skill_maker.utils.TargetButton
 
 @Composable
-fun SkillMakerCommandSpellUnavailable(
-    onBack: () -> Unit
-) {
+fun SkillMakerCommandSpellUnavailable(onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         FGATitle(
-            stringResource(R.string.skill_maker_command_spell)
+            stringResource(R.string.skill_maker_command_spell),
         )
 
         Row(
@@ -41,18 +39,18 @@ fun SkillMakerCommandSpellUnavailable(
                 .weight(1f)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 stringResource(R.string.skill_maker_command_spell_warning),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(onClick = onBack) {
                 Text(stringResource(R.string.dismiss))
@@ -62,16 +60,14 @@ fun SkillMakerCommandSpellUnavailable(
 }
 
 @Composable
-fun SkillMakerCommandSpellTarget(
-    onServantTarget: (ServantTarget) -> Unit
-) {
+fun SkillMakerCommandSpellTarget(onServantTarget: (ServantTarget) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         FGATitle(
-            stringResource(R.string.skill_maker_command_spell_np_charge)
+            stringResource(R.string.skill_maker_command_spell_np_charge),
         )
 
         Row(
@@ -79,24 +75,24 @@ fun SkillMakerCommandSpellTarget(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             TargetButton(
                 onClick = { onServantTarget(ServantTarget.A) },
                 color = colorResource(R.color.colorServant1),
-                text = stringResource(R.string.skill_maker_target_servant, 1)
+                text = stringResource(R.string.skill_maker_target_servant, 1),
             )
 
             TargetButton(
                 onClick = { onServantTarget(ServantTarget.B) },
                 color = colorResource(R.color.colorServant2),
-                text = stringResource(R.string.skill_maker_target_servant, 2)
+                text = stringResource(R.string.skill_maker_target_servant, 2),
             )
 
             TargetButton(
                 onClick = { onServantTarget(ServantTarget.C) },
                 color = colorResource(R.color.colorServant3),
-                text = stringResource(R.string.skill_maker_target_servant, 3)
+                text = stringResource(R.string.skill_maker_target_servant, 3),
             )
         }
     }
