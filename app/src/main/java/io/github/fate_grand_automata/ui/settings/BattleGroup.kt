@@ -70,6 +70,14 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
         )
     }
 
+    item {
+        prefs.stopOnBondLevelUp.SwitchPreference(
+            title = stringResource(R.string.p_stop_on_bond_level_up),
+            summary = stringResource(R.string.p_stop_on_bond_level_up_summary),
+            icon = icon(Icons.Default.FavoriteBorder),
+        )
+    }
+
     item(
         // Only changes the drop screenshots, so it's indented below them and hidden while they're off
         below = {

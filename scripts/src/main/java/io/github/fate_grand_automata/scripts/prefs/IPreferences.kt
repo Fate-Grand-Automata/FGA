@@ -16,6 +16,7 @@ interface IPreferences {
     val withdrawEnabled: Boolean
     val stopOnCEGet: Boolean
     val stopOnFirstClearRewards: Boolean
+    val stopOnBondLevelUp: Boolean
 
     val useRootForScreenshots: Boolean
     val useShizuku: Boolean
