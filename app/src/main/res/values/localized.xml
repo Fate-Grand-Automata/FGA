@@ -130,7 +130,9 @@ Skills"</string>
     <string name="p_enable_withdraw">"Enable Withdraw"</string>
     <string name="p_stop_on_ce_get">"Stop on CE GET"</string>
     <string name="p_stop_on_first_clear_rewards">"Stop on first-clear rewards"</string>
+    <string name="p_stop_on_bond_level_up">"Stop on Bond Level up"</string>
     <string name="p_stop_on_ce_get_summary">"Stop when a CE is rewarded, like a Bond CE or a first-time quest reward. Experimental."</string>
+    <string name="p_stop_on_bond_level_up_summary">"Stop when a Servant's bond level goes up. Experimental, and it can miss some."</string>
     <string name="p_stop_on_out_of_command_spell">Ran out of Command Spell(s).</string>
     <string name="p_screenshot_drops">"Screenshot Drops"</string>
     <string name="p_screenshot_drops_summary">"Save a screenshot of the drops after every battle, to the 'drops' folder"</string>

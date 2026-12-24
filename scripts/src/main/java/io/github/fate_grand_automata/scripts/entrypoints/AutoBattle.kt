@@ -62,6 +62,7 @@ class AutoBattle @Inject constructor(
         data object CEGet : ExitReason()
         class LimitCEs(val count: Int) : ExitReason()
         data object FirstClearRewards : ExitReason()
+        data object BondLevelUp : ExitReason()
         class LimitMaterials(val count: Int) : ExitReason()
         data object WithdrawDisabled : ExitReason()
         data object APRanOut : ExitReason()
@@ -268,6 +269,13 @@ class AutoBattle @Inject constructor(
             0.5.seconds.wait()
         }
 
+        if (prefs.stopOnBondLevelUp) {
+            // Count the current run
+            state.nextRun()
+
+            throw BattleExitException(ExitReason.BondLevelUp)
+        }
+
         result()
     }
 
@@ -312,7 +320,7 @@ class AutoBattle @Inject constructor(
     private fun result() {
         isInBattle = false
         locations.resultClick.click(
-            times = if (prefs.screenshotBond) 5 else 15,
+            times = if (prefs.screenshotBond || prefs.stopOnBondLevelUp) 5 else 15,
         )
         storySkipPossible = true
     }
