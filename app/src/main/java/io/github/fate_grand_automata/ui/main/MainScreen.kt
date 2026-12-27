@@ -233,7 +233,7 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
     OnResume {
         refreshSetup()
 
-        if (widgetPending || toggling || vm.autoStartService) {
+        if (widgetPending || toggling) {
             widgetPending = false
             toggleOverlayService()
         }

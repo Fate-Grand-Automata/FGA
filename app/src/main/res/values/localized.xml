@@ -677,4 +677,6 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="accessibility_disconnected">Accessibility allowed but disconnected</string>
     <string name="accessibility_disconnected_hint">Android has not connected FGA. Turn FGA off and back on in Accessibility settings.</string>
     <string name="accessibility_connecting">Waiting for accessibility…</string>
+    <string name="widget_fix">Emulator first tap correction</string>
+    <string name="widget_fix_summary">Guess loading widget taps from their size. May mistake the app icon for a widget.</string>
 </resources>

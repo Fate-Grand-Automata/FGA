@@ -26,6 +26,7 @@ import io.github.fate_grand_automata.util.CutoutManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import io.github.fate_grand_automata.widget.isLoadingServiceWidget
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -49,6 +50,10 @@ open class MainActivity : AppCompatActivity() {
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(installStateUpdatedListener)
+        if (savedInstanceState == null && routeLoadingWidget(intent)) {
+            finish()
+            return
+        }
         if (this !is WidgetActivity) checkForAppUpdates()
 
         setContent {
@@ -64,11 +69,19 @@ open class MainActivity : AppCompatActivity() {
         cutoutManager.applyCutout(this)
     }
 
-    override fun onStart() {
-        super.onStart()
-        if (this !is WidgetActivity && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
-            vm.activityStarted()
-        }
+    private fun routeLoadingWidget(launch: Intent): Boolean {
+        if (this is WidgetActivity || !prefsCore.widgetFirstTapFix.get()) return false
+        if (!isLoadingServiceWidget(this, launch)) return false
+        startActivity(
+            Intent(this, WidgetActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        return true
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        routeLoadingWidget(intent)
     }
 
     private val installStateUpdatedListener = InstallStateUpdatedListener { state ->
