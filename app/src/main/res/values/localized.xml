@@ -673,4 +673,8 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="ce_name_sword_saints_of_wandering">Sword Saints of Wandering</string>
     <string name="ce_name_the_chaldean">The Chaldean</string>
     <string name="ce_name_wings_of_manuscript">Manuscript\'s Wings</string>
+    <string name="service_widget">FGA · Start or stop service</string>
+    <string name="accessibility_disconnected">Accessibility allowed but disconnected</string>
+    <string name="accessibility_disconnected_hint">Android has not connected FGA. Turn FGA off and back on in Accessibility settings.</string>
+    <string name="accessibility_connecting">Waiting for accessibility…</string>
 </resources>

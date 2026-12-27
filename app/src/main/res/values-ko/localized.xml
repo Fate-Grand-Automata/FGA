@@ -662,4 +662,8 @@ Shizuku 앱에서 서비스를 시작하세요.
     <string name="update_download_success">"다운로드가 완료되었습니다. 5초 내로 재시작됩니다."</string>
     <string name="wait_ap_regen_toast_message">"AP 회복을 기다리고 있습니다. %d분 후 재확인합니다."</string>
     <string name="withdraw_disabled">"모든 서번트가 패배하였으며 자동 철수는 비활성화 상태입니다."</string>
+    <string name="service_widget">FGA · 서비스 시작 또는 중지</string>
+    <string name="accessibility_disconnected">접근성 허용됨 · 연결 끊김</string>
+    <string name="accessibility_disconnected_hint">Android가 FGA와 연결되지 않았습니다. 접근성 설정에서 FGA를 껐다가 다시 켜세요.</string>
+    <string name="accessibility_connecting">접근성 연결 대기 중…</string>
 </resources>

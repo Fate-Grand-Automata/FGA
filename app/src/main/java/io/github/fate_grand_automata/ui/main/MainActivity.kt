@@ -30,7 +30,7 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+open class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var cutoutManager: CutoutManager
 
@@ -49,7 +49,7 @@ class MainActivity : AppCompatActivity() {
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(installStateUpdatedListener)
-        checkForAppUpdates()
+        if (this !is WidgetActivity) checkForAppUpdates()
 
         setContent {
             FgaApp(
@@ -66,7 +66,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        vm.activityStarted()
+        if (this !is WidgetActivity && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            vm.activityStarted()
+        }
     }
 
     private val installStateUpdatedListener = InstallStateUpdatedListener { state ->
@@ -133,3 +135,6 @@ class MainActivity : AppCompatActivity() {
         appUpdateManager.unregisterListener(installStateUpdatedListener)
     }
 }
+
+// Only the widget's immutable PendingIntent can enter this private task.
+class WidgetActivity : MainActivity()

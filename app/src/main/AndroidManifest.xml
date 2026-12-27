@@ -76,6 +76,20 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.main.WidgetActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.widget" />
+
+        <receiver android:name=".widget.ServiceWidget" android:exported="false"
+            android:label="@string/service_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/service_widget" />
+        </receiver>
+
         <receiver android:name=".runner.ScriptRunnerNotification$NotificationReceiver" />
 
         <!-- The Shizuku app hands its binder to FGA through this provider. -->
