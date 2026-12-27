@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.accessibility.reconnectIfAllowed
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.runner.ScriptRunnerService
 import io.github.fate_grand_automata.scripts.enums.GameServers
@@ -63,6 +64,10 @@ class MainScreenViewModel @Inject constructor(
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    fun reconnectAccessibility() = viewModelScope.launch {
+        reconnectIfAllowed(prefsCore.context.applicationContext)
     }
 
     /** Whether a folder is chosen and FGA can still access it. */

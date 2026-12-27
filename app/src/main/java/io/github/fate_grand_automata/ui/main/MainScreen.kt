@@ -47,7 +47,6 @@ import com.google.accompanist.permissions.rememberPermissionState
 import io.github.fate_grand_automata.BuildConfig
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.accessibility.TapperService
-import kotlinx.coroutines.delay
 import io.github.fate_grand_automata.runner.ScriptRunnerService
 import io.github.fate_grand_automata.scripts.prefs.wantsMediaProjectionToken
 import io.github.fate_grand_automata.shizuku.SHIZUKU_PERMISSION_REQUEST_CODE
@@ -62,6 +61,7 @@ import io.github.fate_grand_automata.ui.floatingButtonClearance
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
+import kotlinx.coroutines.delay
 import rikka.shizuku.Shizuku
 
 @Composable
@@ -230,6 +230,8 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         }
     }
 
+    val useShizuku by vm.prefsCore.useShizuku.remember()
+    var attempted by rememberSaveable { mutableStateOf(false) }
     OnResume {
         refreshSetup()
 
@@ -251,6 +253,15 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
             },
             onCancel = { waiting = false },
         )
+    }
+
+    LaunchedEffect(accessibilityServiceStarted, useShizuku, waiting) {
+        if (accessibilityServiceStarted) {
+            attempted = false
+        } else if (!useShizuku && !attempted && configured()) {
+            attempted = true
+            vm.reconnectAccessibility()
+        }
     }
 
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -278,8 +289,6 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
             }
         }
     }
-
-    val useShizuku by vm.prefsCore.useShizuku.remember()
 
     // Only the steps that still need doing
     val setupSteps = buildList {
@@ -354,8 +363,8 @@ private data class SetupState(
         fun read(context: Context, vm: MainScreenViewModel) = SetupState(
             hasUsableFolder = vm.hasUsableRootDir(context),
             canDrawOverlays = Settings.canDrawOverlays(context),
-            shizukuRunning = Shizuku.pingBinder(),
-            shizukuReady = isShizukuReady(),
+            shizukuRunning = vm.prefsCore.useShizuku.get() && Shizuku.pingBinder(),
+            shizukuReady = vm.prefsCore.useShizuku.get() && isShizukuReady(),
         )
     }
 }

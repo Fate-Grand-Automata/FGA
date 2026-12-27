@@ -23,10 +23,10 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.ui.pref_support.SupportViewModel
 import io.github.fate_grand_automata.util.CutoutManager
+import io.github.fate_grand_automata.widget.isLoadingServiceWidget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import io.github.fate_grand_automata.widget.isLoadingServiceWidget
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 

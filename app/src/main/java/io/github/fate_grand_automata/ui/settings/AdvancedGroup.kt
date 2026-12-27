@@ -101,6 +101,10 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
         UseShizuku(prefs.useShizuku)
     }
 
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        item { OneTimeSetup(vm) }
+    }
+
     item {
         prefs.widgetFirstTapFix.SwitchPreference(
             title = stringResource(R.string.widget_fix),

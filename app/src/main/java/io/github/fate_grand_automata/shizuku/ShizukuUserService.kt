@@ -12,6 +12,7 @@ import android.view.InputEvent
 import android.view.MotionEvent
 import android.view.Surface
 import androidx.annotation.Keep
+import io.github.fate_grand_automata.BuildConfig
 import io.github.fate_grand_automata.util.FgaTree
 import timber.log.Timber
 import java.lang.reflect.Method
@@ -32,6 +33,23 @@ class ShizukuUserService(private val context: Context?) : IShizukuService.Stub()
      * [foregroundPackage].
      */
     constructor() : this(null)
+
+    @Synchronized
+    override fun configureFga(enable: Boolean): Boolean {
+        fun runCommand(vararg args: String): Boolean {
+            val process = ProcessBuilder(*args).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            return process.waitFor() == 0 && output.isBlank()
+        }
+
+        val user = "current"
+        val app = BuildConfig.APPLICATION_ID
+        val mode = if (enable) "allow" else "default"
+        val permission = android.Manifest.permission.WRITE_SECURE_SETTINGS
+        // Revocation can stop FGA. Restore the prompt first.
+        if (!runCommand("cmd", "appops", "set", "--user", user, app, "PROJECT_MEDIA", mode)) return false
+        return runCommand("pm", if (enable) "grant" else "revoke", "--user", user, app, permission)
+    }
 
     private val inputManager: Any
     private val injectInputEvent: Method
