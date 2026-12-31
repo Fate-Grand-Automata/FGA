@@ -91,6 +91,8 @@ private fun AutoBattle.ExitReason.text(): String = when (this) {
 
     AutoBattle.ExitReason.FirstClearRewards -> stringResource(R.string.first_clear_rewards)
 
+    AutoBattle.ExitReason.BondLevelUp -> stringResource(R.string.bond_level_up)
+
     AutoBattle.ExitReason.Paused -> stringResource(R.string.script_paused)
 
     AutoBattle.ExitReason.StopAfterThisRun -> stringResource(R.string.stop_after_this_run)
