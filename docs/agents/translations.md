@@ -80,3 +80,11 @@ Servant labels stay short, at most 15 characters, like the English ones:
 - Add the class in parentheses when the asset is one of several versions of a servant:
   クロエ(アヴェンジャー), 克洛伊(Avenger), 클로에(어벤저).
 CE names stay in their full official form.
+
+## Vietnamese keeps in-game terms in English
+
+Vietnamese players mostly play on the NA server, so `values-vi` uses NA's English wording for
+anything the game itself displays: Servant, CE, skill and skill-choice names, materials,
+classes, card types, and screen or button labels the user has to find in-game. Such a term
+stays English inside an otherwise Vietnamese sentence. Entries in `values-vi` that are
+identical to English are intended and come back with every POEditor export, so keep them.
