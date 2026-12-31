@@ -2,7 +2,6 @@
 name: add-material
 description: Add a new FGO material to FGA's material drop tracking - its MaterialEnum entry, names, and the mat_*.png template the app matches on the drop screen, made from Atlas Academy's item images without a screenshot. Use when a new material is released ("add the new JP material X", "FGA doesn't know material Y") or a material template fails to match.
 argument-hint: "[material name or Atlas item ID]"
-arguments: material
 model: sonnet
 effort: medium
 context: fork
@@ -11,7 +10,7 @@ background: false
 
 # Adding a material
 
-Material to add: $material
+Material to add: $ARGUMENTS
 
 It may be an English or Japanese name, or an Atlas Academy item ID. This skill runs as a
 subagent that can't ask the user anything: if the material is empty or ambiguous, or a name

@@ -173,7 +173,8 @@ def main() -> None:
     for path in args.screenshot:
         score_screenshot(template, path)
     if args.out:
-        cv2.imwrite(args.out, template)
+        if not cv2.imwrite(args.out, template):
+            sys.exit(f"could not write {args.out}")
         print(f"wrote {args.out}")
 
 
