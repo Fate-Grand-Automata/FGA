@@ -102,7 +102,9 @@ fun ScriptRunnerUI(
                         if (script == ScriptModeEnum.Battle && state == ScriptRunnerUIState.Running) {
                             Badge(
                                 containerColor = Color.Transparent,
-                                contentColor = Color(0xFFA6EEFF),
+                                contentColor = Color(0xFFA6EEFF).copy(
+                                    alpha = if (hidePlayButton) 0f else 1f,
+                                ),
                                 modifier = Modifier.offset(x = 8.dp),
                             ) {
                                 Text(
