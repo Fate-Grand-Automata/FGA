@@ -153,6 +153,15 @@ class FineTuneSettingsViewModel @Inject constructor(val prefs: PrefsCore) : View
                     hint = R.string.p_fine_tune_skill_delay_hint,
                 ),
                 FineTuneItem(
+                    pref = prefs.masterSkillDelay,
+                    name = R.string.p_fine_tune_master_skill_delay,
+                    icon = icon(R.drawable.ic_wand),
+                    valueRange = 300..3000,
+                    step = 50,
+                    valueRepresentation = { "${it}ms" },
+                    hint = R.string.p_fine_tune_master_skill_delay_hint,
+                ),
+                FineTuneItem(
                     pref = prefs.waitBeforeTurn,
                     name = R.string.p_fine_tune_wait_before_turn,
                     icon = icon(R.drawable.ic_time),
