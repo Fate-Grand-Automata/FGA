@@ -125,9 +125,7 @@
     <string name="donate">"기부"</string>
     <string name="draw_overlay_disabled_message">"다른 앱 위에 그리기를 허용해주세요. FGA의 시작 버튼 배치를 위해 사용됩니다."</string>
     <string name="draw_overlay_disabled_title">"오버레이 권한 없음"</string>
-
-    <!-- Fuzzy -->
-    <string name="error_could_not_create_directory">"디렉"</string>
+    <string name="error_could_not_create_directory">"폴더를 생성할 수 없습니다: '%s'"</string>
     <string name="error_could_not_create_drop_screenshot_file">"드롭 스크린샷 파일 생성에 실패했습니다"</string>
     <string name="error_could_not_create_file">"파일을 생성할 수 없습니다: '%s'"</string>
     <string name="error_could_not_open_file_for_recording">"기록을 위한 파일을 열 수 없습니다"</string>

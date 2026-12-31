@@ -4,8 +4,8 @@
     <string name="accessibility_disabled_message">"FGA sẽ cần sử dụng các tính năng trợ năng của Android để mô phỏng chạm màn hình trong FGO.
 
 Vui lòng bật khả năng truy cập cho ứng dụng này từ cài đặt Hệ thống. Nếu nó đã Bật, hãy TẮT nó và bắt đầu lại."</string>
-    <string name="accessibility_disabled_title">"Quyền truy cập bị chặn"</string>
-    <string name="avg_time_per_run">"Thời gian trung bình: %s"</string>
+    <string name="accessibility_disabled_title">"Dịch vụ trợ năng đang tắt"</string>
+    <string name="avg_time_per_run">"Thời gian trung bình mỗi lần chạy: %s"</string>
     <string name="battle_config_cmd_invalid">"Câu lệnh kỹ năng không hợp lệ: %1$s"</string>
     <string name="battle_config_cmd_not_set">"Chưa ghi — mở Trình chỉnh sửa câu lệnh"</string>
     <string name="battle_config_edit">"Sửa cấu hình"</string>
@@ -33,11 +33,11 @@ Vui lòng bật khả năng truy cập cho ứng dụng này từ cài đặt H�
     <string name="battle_config_list_search_close">"Tắt tìm kiếm"</string>
     <string name="battle_config_list_search_hint">"Tìm kiếm tên và ghi chú"</string>
     <string name="battle_config_materials_none">"Không đếm"</string>
-    <string name="battle_config_name_first">"Đặt tên cấu hình để hoàn tất cài đặt"</string>
+    <string name="battle_config_name_first">"Đặt tên cấu hình để thiết lập các mục còn lại"</string>
     <string name="battle_config_notes_hint">"Thêm ghi chú"</string>
     <string name="battle_config_party_default">"Mặc định"</string>
     <string name="battle_config_server_any">"Bất kỳ"</string>
-    <string name="battle_config_support_any">"Tất Cả"</string>
+    <string name="battle_config_support_any">"Bất kỳ"</string>
     <string name="bond_ce_effect_default">"Hiệu ứng mặc định"</string>
     <string name="bond_ce_effect_ignore">"Bỏ qua"</string>
     <string name="bond_ce_effect_np">"Sạc NP"</string>
