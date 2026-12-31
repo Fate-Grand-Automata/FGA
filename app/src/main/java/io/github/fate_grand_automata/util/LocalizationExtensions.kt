@@ -156,8 +156,10 @@ val MaterialEnum.stringRes: Int
         MaterialEnum.UniversalCube -> R.string.mat_universal_cube
         MaterialEnum.MoonlightNucleus -> R.string.mat_moonlight_nucleus
         MaterialEnum.DivineLens -> R.string.mat_divine_lens
+        MaterialEnum.PearlOfGenesis -> R.string.mat_pearl_of_genesis
         MaterialEnum.HolyWaterOfDestiny -> R.string.mat_holy_water_of_destiny
         MaterialEnum.ReliquaryOfDepartedSoul -> R.string.mat_reliquary_of_departed_soul
+        MaterialEnum.AmberOfDarkSeas -> R.string.mat_amber_of_dark_seas
         MaterialEnum.MonumentSaber -> R.string.mat_monument_saber
         MaterialEnum.MonumentArcher -> R.string.mat_monument_archer
         MaterialEnum.MonumentLancer -> R.string.mat_monument_lancer

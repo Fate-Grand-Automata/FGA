@@ -42,6 +42,7 @@ enum class MaterialEnum {
     FlowerOfTheEnd,
     UniversalCube,
     DivineLens,
+    PearlOfGenesis,
 
     Claw,
     Heart,
@@ -65,6 +66,7 @@ enum class MaterialEnum {
     MoonlightNucleus,
     HolyWaterOfDestiny,
     ReliquaryOfDepartedSoul,
+    AmberOfDarkSeas,
 
     MonumentSaber,
     MonumentArcher,

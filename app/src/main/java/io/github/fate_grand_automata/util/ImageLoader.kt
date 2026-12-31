@@ -166,6 +166,7 @@ val MaterialEnum.drawable
         MaterialEnum.FlowerOfTheEnd -> R.drawable.mat_flower_of_the_end
         MaterialEnum.UniversalCube -> R.drawable.mat_universal_cube
         MaterialEnum.DivineLens -> R.drawable.mat_divine_lens
+        MaterialEnum.PearlOfGenesis -> R.drawable.mat_pearl_of_genesis
         MaterialEnum.HolyWaterOfDestiny -> R.drawable.mat_holy_water_of_destiny
         MaterialEnum.Claw -> R.drawable.mat_claw
         MaterialEnum.Heart -> R.drawable.mat_heart
@@ -188,6 +189,7 @@ val MaterialEnum.drawable
         MaterialEnum.GoldenCauldron -> R.drawable.mat_golden_cauldron
         MaterialEnum.MoonlightNucleus -> R.drawable.mat_moonlight_nucleus
         MaterialEnum.ReliquaryOfDepartedSoul -> R.drawable.mat_reliquary
+        MaterialEnum.AmberOfDarkSeas -> R.drawable.mat_amber_of_dark_seas
         MaterialEnum.MonumentSaber -> R.drawable.mat_monument_saber
         MaterialEnum.MonumentArcher -> R.drawable.mat_monument_archer
         MaterialEnum.MonumentLancer -> R.drawable.mat_monument_lancer
