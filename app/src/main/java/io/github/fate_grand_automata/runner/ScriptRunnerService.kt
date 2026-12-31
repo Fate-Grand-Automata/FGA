@@ -4,7 +4,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.os.Build
 import android.os.IBinder
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +18,7 @@ class ScriptRunnerService : Service() {
         val serviceStarted: State<Boolean> = mServiceStarted
 
         private var instance: ScriptRunnerService? = null
-            private set(value) {
+            set(value) {
                 field = value
                 mServiceStarted.value = value != null
             }
@@ -33,6 +32,8 @@ class ScriptRunnerService : Service() {
         private fun makeServiceIntent(context: Context) = Intent(context, ScriptRunnerService::class.java)
 
         fun stopService(context: Context): Boolean {
+            instance?.controller?.onStopRequested()
+
             val intent = makeServiceIntent(context)
             return context.stopService(intent)
         }

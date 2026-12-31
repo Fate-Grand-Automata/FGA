@@ -42,13 +42,21 @@ class ScriptRunnerServiceController @Inject constructor(
 ) {
     private val screenOffReceiver = ScreenOffReceiver()
 
+    /**
+     * Releases the screen capture while the service is still in the foreground: leaving it stops
+     * the MediaProjection before [onDestroy], which on Android 10-13 leaks the capture's display.
+     */
+    fun onStopRequested() {
+        scriptManager.stopScript()
+        screenshotServiceHolder.close()
+    }
+
     fun onDestroy() {
         Timber.i("Script runner service destroyed")
 
-        scriptManager.stopScript()
+        onStopRequested()
         // A run being prepared or a stopping script frees its resources itself; otherwise nothing else will
         scriptManager.releaseRunResourcesUnlessRunning()
-        screenshotServiceHolder.close()
         shizukuConnection.disconnect()
 
         imageLoader.clearImageCache()
