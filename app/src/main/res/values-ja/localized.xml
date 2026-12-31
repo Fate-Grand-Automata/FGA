@@ -115,6 +115,7 @@ Shizukuアプリでサービスを開始してください。
     <string name="home_scripts_title">"FGOで以下のいずれかの画面を開き、再生ボタンをタップしてください"</string>
     <string name="inventory_full">"所持数が限界を超えています"</string>
     <string name="lottery_currency_depleted">"箱開封アイテムがなくなりました"</string>
+    <string name="mat_amber_of_dark_seas">"黎溟琥珀"</string>
     <string name="mat_amnesty_bell">"赦免の小鐘"</string>
     <string name="mat_arrow">"禍罪の矢尻"</string>
     <string name="mat_ashes">"忘れじの灰"</string>
@@ -164,6 +165,7 @@ Shizukuアプリでサービスを開始してください。
     <string name="mat_octuplet">"八連双晶"</string>
     <string name="mat_page">"禁断の頁"</string>
     <string name="mat_particle">"神脈霊子"</string>
+    <string name="mat_pearl_of_genesis">"創生の真珠"</string>
     <string name="mat_piece_archer">"アーチャー ピース"</string>
     <string name="mat_piece_asssassin">"アサシン ピース"</string>
     <string name="mat_piece_berserker">"バーサーカー ピース"</string>
