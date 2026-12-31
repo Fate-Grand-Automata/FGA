@@ -59,19 +59,19 @@ fun SkillMakerChangeNpType3(onSkillTarget: (ServantTarget) -> Unit) {
                 .fillMaxWidth(),
         ) {
             TargetButton(
-                onClick = { onSkillTarget(ServantTarget.A) },
+                onClick = { onSkillTarget(ServantTarget.SpecialTarget.ChangeNp3OptionA) },
                 color = colorResource(R.color.colorQuickResist),
                 text = stringResource(changeNp3Type.targetAStringRes),
             )
 
             TargetButton(
-                onClick = { onSkillTarget(ServantTarget.B) },
+                onClick = { onSkillTarget(ServantTarget.SpecialTarget.ChangeNp3OptionB) },
                 color = colorResource(R.color.colorArtsResist),
                 text = stringResource(changeNp3Type.targetBStringRes),
             )
 
             TargetButton(
-                onClick = { onSkillTarget(ServantTarget.C) },
+                onClick = { onSkillTarget(ServantTarget.SpecialTarget.ChangeNp3OptionC) },
                 color = colorResource(R.color.colorBuster),
                 text = stringResource(changeNp3Type.targetCStringRes),
             )

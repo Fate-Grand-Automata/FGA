@@ -27,9 +27,9 @@ class BattleScreenLocations @Inject constructor(
     }.let { x -> Location(x, 700) }.xFromCenter()
 
     fun locate(servantTarget: ServantTarget) = when (servantTarget) {
-        ServantTarget.A -> -580
-        ServantTarget.B -> 0
-        ServantTarget.C -> 660
+        ServantTarget.A, ServantTarget.SpecialTarget.ChangeNp3OptionA -> -580
+        ServantTarget.B, ServantTarget.SpecialTarget.ChangeNp3OptionB -> 0
+        ServantTarget.C, ServantTarget.SpecialTarget.ChangeNp3OptionC -> 660
         ServantTarget.Left -> -290
         ServantTarget.Right -> 330
         ServantTarget.Transform -> null
