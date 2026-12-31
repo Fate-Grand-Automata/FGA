@@ -200,6 +200,7 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_fine_tune_swipe_multiplier">"Swipe Multiplier"</string>
     <string name="p_fine_tune_wait">"Wait"</string>
     <string name="p_fine_tune_skill_delay">"Skill Delay"</string>
+    <string name="p_fine_tune_master_skill_delay">"Master Skill Delay"</string>
     <string name="p_fine_tune_wait_before_turn">"Wait before Turn"</string>
     <string name="p_fine_tune_servant_details_wait">"Servant details wait"</string>
     <string name="p_fine_tune_wait_after_order_change">"Wait after Order Change"</string>
@@ -220,6 +221,7 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_fine_tune_swipe_duration_hint">"Time taken to swipe. Swiping faster will scroll more, slower will scroll less."</string>
     <string name="p_fine_tune_swipe_multiplier_hint">"The distance of each swipe is scaled by this. Use it along with swipe duration to tweak it to your needs."</string>
     <string name="p_fine_tune_skill_delay_hint">"Delay between pressing on skill and pressing on target servant."</string>
+    <string name="p_fine_tune_master_skill_delay_hint">"Time between opening the Master Skill menu and pressing on a Master Skill, including the wait after clicking. Slower devices might need longer delay."</string>
     <string name="p_fine_tune_wait_before_turn_hint">"Delay before the skill sequence starts after Battle screen is detected. Slower devices might need longer delay."</string>
     <string name="p_fine_tune_servant_details_wait_hint">"Delay after tapping the INFO tab before reading the Servant details."</string>
     <string name="p_fine_tune_wait_after_order_change_hint">"Delay before the skill sequence starts after Order Change has been used. Slower devices might need longer delay."</string>
