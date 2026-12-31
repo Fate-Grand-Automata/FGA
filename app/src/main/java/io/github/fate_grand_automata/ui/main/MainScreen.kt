@@ -1,11 +1,14 @@
 package io.github.fate_grand_automata.ui.main
 
 import android.Manifest.permission.POST_NOTIFICATIONS
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.launch
@@ -37,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.withResumed
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -57,6 +61,7 @@ import io.github.fate_grand_automata.ui.floatingButtonClearance
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
+import kotlinx.coroutines.delay
 import rikka.shizuku.Shizuku
 
 @Composable
@@ -67,10 +72,24 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
 
     var toggling by rememberSaveable { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    fun configured(): Boolean {
+        val service = ComponentName(context, TapperService::class.java)
+        val list = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+        return list.orEmpty().split(':').any { ComponentName.unflattenFromString(it) == service }
+    }
+
+    var waiting by rememberSaveable { mutableStateOf(false) }
+    val accessibilityServiceStarted by TapperService.serviceStarted
     val accessibilityDisabledDialog = FgaDialog()
     accessibilityDisabledDialog.build {
-        title(stringResource(R.string.accessibility_disabled_title))
-        message(stringResource(R.string.accessibility_disabled_message))
+        if (configured()) {
+            title(stringResource(R.string.accessibility_disconnected))
+            message(stringResource(R.string.accessibility_disconnected_hint))
+        } else {
+            title(stringResource(R.string.accessibility_disabled_title))
+            message(stringResource(R.string.accessibility_disabled_message))
+        }
 
         buttons(
             okLabel = stringResource(R.string.accessibility_disabled_go_to_settings),
@@ -106,10 +125,19 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         )
     }
 
-    val context = LocalContext.current
+    val widget = LocalActivity.current as? WidgetActivity
+    var widgetPending by rememberSaveable {
+        mutableStateOf(widget != null && widget.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0)
+    }
+    val overlayServiceStarted by ScriptRunnerService.serviceStarted
+    val initialRunning = rememberSaveable { overlayServiceStarted }
+    LaunchedEffect(overlayServiceStarted) {
+        if (overlayServiceStarted != initialRunning) widget?.finish()
+    }
 
     val startMediaProjection = rememberLauncherForActivityResult(StartMediaProjection()) {
         vm.onStartMediaProjectionResult(context, it)
+        if (it == null) widget?.finish()
     }
 
     // Picking the folder from the Start Service flow continues starting afterwards
@@ -168,7 +196,13 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
             pickDirectory = { pickFolder(startAfterwards = true) },
             requestNotifications = requestNotifications,
             showOverlayDisabled = { overlayDisabledDialog.show() },
-            showAccessibilityDisabled = { accessibilityDisabledDialog.show() },
+            showAccessibilityDisabled = {
+                if (configured()) {
+                    waiting = true
+                } else {
+                    accessibilityDisabledDialog.show()
+                }
+            },
             showShizukuNotRunning = { shizukuNotRunningDialog.show() },
             requestShizukuPermission = {
                 startAfterShizukuPermission = true
@@ -196,17 +230,65 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         }
     }
 
+    val useShizuku by vm.prefsCore.useShizuku.remember()
+    var attempted by rememberSaveable { mutableStateOf(false) }
     OnResume {
         refreshSetup()
 
-        if (toggling || vm.autoStartService) {
+        if (widgetPending || toggling) {
+            widgetPending = false
             toggleOverlayService()
         }
     }
 
-    val overlayServiceStarted by ScriptRunnerService.serviceStarted
-    val accessibilityServiceStarted by TapperService.serviceStarted
-    val useShizuku by vm.prefsCore.useShizuku.remember()
+    val waitDialog = FgaDialog()
+    waitDialog.build(onDismiss = { waiting = false }) {
+        title(stringResource(R.string.accessibility_connecting))
+        buttons(
+            okLabel = stringResource(R.string.accessibility_disabled_go_to_settings),
+            onSubmit = {
+                waiting = false
+                toggling = true
+                navigate(MainScreenDestinations.AccessibilitySettings)
+            },
+            onCancel = { waiting = false },
+        )
+    }
+
+    LaunchedEffect(accessibilityServiceStarted, useShizuku, waiting) {
+        if (accessibilityServiceStarted) {
+            attempted = false
+        } else if (!useShizuku && !attempted && configured()) {
+            attempted = true
+            vm.reconnectAccessibility()
+        }
+    }
+
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(waiting, accessibilityServiceStarted, overlayServiceStarted) {
+        if (accessibilityServiceStarted) accessibilityDisabledDialog.hide()
+        if (!waiting) {
+            waitDialog.hide()
+            return@LaunchedEffect
+        }
+        if (!accessibilityServiceStarted && !overlayServiceStarted) {
+            waitDialog.show()
+            delay(15_000)
+        }
+        lifecycle.withResumed {
+            if (waiting) {
+                waiting = false
+                waitDialog.hide()
+                if (!ScriptRunnerService.serviceStarted.value) {
+                    if (TapperService.serviceStarted.value) {
+                        toggleOverlayService()
+                    } else {
+                        accessibilityDisabledDialog.show()
+                    }
+                }
+            }
+        }
+    }
 
     // Only the steps that still need doing
     val setupSteps = buildList {
@@ -251,7 +333,9 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         if (!useShizuku && !accessibilityServiceStarted) {
             add(
                 SetupStep(
-                    title = stringResource(R.string.setup_accessibility),
+                    title = stringResource(
+                        if (configured()) R.string.accessibility_disconnected else R.string.setup_accessibility,
+                    ),
                     action = SetupAction(stringResource(R.string.setup_turn_on)) {
                         navigate(MainScreenDestinations.AccessibilitySettings)
                     },
@@ -279,8 +363,8 @@ private data class SetupState(
         fun read(context: Context, vm: MainScreenViewModel) = SetupState(
             hasUsableFolder = vm.hasUsableRootDir(context),
             canDrawOverlays = Settings.canDrawOverlays(context),
-            shizukuRunning = Shizuku.pingBinder(),
-            shizukuReady = isShizukuReady(),
+            shizukuRunning = vm.prefsCore.useShizuku.get() && Shizuku.pingBinder(),
+            shizukuReady = vm.prefsCore.useShizuku.get() && isShizukuReady(),
         )
     }
 }
@@ -296,14 +380,17 @@ private fun toggleOverlayService(
     requestShizukuPermission: () -> Unit,
     startMediaProjection: () -> Unit,
 ) {
+    if (ScriptRunnerService.serviceStarted.value) {
+        ScriptRunnerService.stopService(context)
+        return
+    }
     if (!Settings.canDrawOverlays(context)) {
         showOverlayDisabled()
         return
     }
 
     if (vm.prefsCore.useShizuku.get()) {
-        // Only starting needs Shizuku; a running service must stay stoppable after Shizuku died
-        if (!ScriptRunnerService.serviceStarted.value && !isShizukuReady()) {
+        if (!isShizukuReady()) {
             if (Shizuku.pingBinder()) {
                 requestShizukuPermission()
             } else {
@@ -322,17 +409,9 @@ private fun toggleOverlayService(
 
     requestNotifications()
 
-    if (ScriptRunnerService.serviceStarted.value) {
-        ScriptRunnerService.stopService(context)
+    if (vm.prefs.wantsMediaProjectionToken && ScriptRunnerService.mediaProjectionToken == null) {
+        startMediaProjection()
     } else {
-        if (vm.prefs.wantsMediaProjectionToken) {
-            if (ScriptRunnerService.mediaProjectionToken == null) {
-                startMediaProjection()
-                return
-            }
-        }
-
-        // if we already have a token or are using root mode
         ScriptRunnerService.startService(context)
     }
 }

@@ -23,4 +23,6 @@ interface IShizukuService {
     int startMirror(in Surface surface, int width, int height) = 4;
 
     void stopMirror(int id) = 5;
+
+    boolean configureFga(boolean enable) = 6;
 }

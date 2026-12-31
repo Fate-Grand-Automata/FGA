@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.accessibility.reconnectIfAllowed
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.runner.ScriptRunnerService
 import io.github.fate_grand_automata.scripts.enums.GameServers
@@ -23,7 +24,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @HiltViewModel
@@ -66,14 +66,9 @@ class MainScreenViewModel @Inject constructor(
         }
     }
 
-    val autoStartService
-        get() =
-            prefsCore.autoStartService.get() &&
-                oncePerActivityStart.getAndSet(false) &&
-                !ScriptRunnerService.serviceStarted.value
-
-    private val oncePerActivityStart = AtomicBoolean(false)
-    fun activityStarted() = oncePerActivityStart.set(true)
+    fun reconnectAccessibility() = viewModelScope.launch {
+        reconnectIfAllowed(prefsCore.context.applicationContext)
+    }
 
     /** Whether a folder is chosen and FGA can still access it. */
     fun hasUsableRootDir(context: Context): Boolean {

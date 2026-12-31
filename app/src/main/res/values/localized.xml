@@ -673,4 +673,18 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="ce_name_sword_saints_of_wandering">Sword Saints of Wandering</string>
     <string name="ce_name_the_chaldean">The Chaldean</string>
     <string name="ce_name_wings_of_manuscript">Manuscript\'s Wings</string>
+    <string name="service_widget">FGA · Start or stop service</string>
+    <string name="accessibility_disconnected">Accessibility allowed but disconnected</string>
+    <string name="accessibility_disconnected_hint">Android has not connected FGA. Turn FGA off and back on in Accessibility settings.</string>
+    <string name="accessibility_connecting">Waiting for accessibility…</string>
+    <string name="widget_fix">Emulator first tap correction</string>
+    <string name="widget_fix_summary">Guess loading widget taps from their size. May mistake the app icon for a widget.</string>
+    <string name="setup_once">One-time Shizuku setup</string>
+    <string name="setup_reset">Reset initial setup</string>
+    <string name="setup_partial">Incomplete setup · Reset</string>
+    <string name="setup_confirm">Allow FGA to change secure system settings to reconnect its enabled accessibility service and capture the entire screen without a prompt. These permissions remain after Shizuku stops. Only continue on a trusted device.</string>
+    <string name="setup_revoke">Restore the screen sharing prompt and revoke secure settings access. FGA may close.</string>
+    <string name="setup_help">Start Shizuku once and authorize FGA. Enable FGA accessibility first. Stop the FGA service to change setup.</string>
+    <string name="setup_failed">Could not complete setup. Check permissions in Shizuku.</string>
+    <string name="setup_active_hint">Start Shizuku again to reset. Keep continuous Shizuku mode off to use accessibility.</string>
 </resources>

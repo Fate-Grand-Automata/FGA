@@ -19,8 +19,11 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(val storageProvider: StorageProvider, val prefsCore: PrefsCore) :
-    ViewModel() {
+class SettingsViewModel @Inject constructor(
+    val storageProvider: StorageProvider,
+    val prefsCore: PrefsCore,
+    val connection: io.github.fate_grand_automata.shizuku.ShizukuConnection,
+) : ViewModel() {
     val storageSummary: MutableState<String?> = mutableStateOf(null)
     val extractSummary: MutableState<String> = mutableStateOf("")
 
