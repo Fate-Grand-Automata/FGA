@@ -86,7 +86,15 @@ class CutoutManager @Inject constructor(private val display: DisplayHelper, priv
 
                 // if the camera is on the right, use the right offset as x
                 val x = if (display.rotation == Surface.ROTATION_270) r else l
-                Region(x, t, w - l - r, h - t - b)
+                val width = w - l - r
+                val height = h - t - b
+
+                if (width <= 0 || height <= 0) {
+                    Timber.w("Custom game area offsets are larger than the screen, using the full screen")
+                    Region(0, 0, w, h)
+                } else {
+                    Region(x, t, width, height)
+                }
             }
         }
     }

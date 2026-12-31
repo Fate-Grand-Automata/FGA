@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
@@ -162,6 +163,9 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
 
 @Composable
 private fun Pref<Int>.customOffset(text: String) {
+    val displayMetrics = LocalContext.current.resources.displayMetrics
+    val maxOffset = maxOf(displayMetrics.widthPixels, displayMetrics.heightPixels)
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -172,7 +176,7 @@ private fun Pref<Int>.customOffset(text: String) {
         Stepper(
             value = value,
             onValueChange = { value = it },
-            valueRange = 0..999,
+            valueRange = 0..maxOffset,
         )
     }
 }
