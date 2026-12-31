@@ -43,13 +43,13 @@ Each button has an ⓘ button that shows which Servants it is for.
 
 ![Special Skill Buttons](https://github.com/user-attachments/assets/2a0c7d82-44a7-4add-9c7d-60cb49b56977)
 
-| Button | Skills | Servants |
-|---|---|---|
-| [Choices (2)](#choices-2) | 1st, 2nd and 3rd | Kukulkan, UDK-Barghest, Dante Alighieri, Ryougi Shiki (Summer) |
-| [Choices (3)](#choices-3) | 1st and 3rd | Van Gogh (Miner), Kishinami Hakuno, Shizuki Soujuurou, Charlotte Corday |
-| [NP Type (2)](#np-type-2) | 3rd | Emiya, BB Dubai |
-| [NP Type (3)](#np-type-3) | 2nd | Space Ishtar |
-| [Transform](#transform) | 3rd | Mélusine, Ptolemaios |
+| Button                    | Skills           | Servants                                                                |
+|---------------------------|------------------|-------------------------------------------------------------------------|
+| [Choices (2)](#choices-2) | 1st, 2nd and 3rd | Kukulkan, UDK-Barghest, Dante Alighieri, Ryougi Shiki (Summer)          |
+| [Choices (3)](#choices-3) | 1st and 3rd      | Van Gogh (Miner), Kishinami Hakuno, Shizuki Soujuurou, Charlotte Corday |
+| [NP Type (2)](#np-type-2) | 3rd              | Emiya, BB Dubai                                                         |
+| [NP Type (3)](#np-type-3) | 2nd              | Space Ishtar                                                            |
+| [Transform](#transform)   | 3rd              | Mélusine, Ptolemaios                                                    |
 
 On the choice screens, the Servant buttons at the bottom only change the labels of the option buttons, so you can see what each option does. They don't change the command.
 The exception is the [2nd skill with Choices (2)](#choices-2-on-the-2nd-skill).
@@ -184,7 +184,7 @@ After the skills and NPs of a turn, tap Attack and choose how to continue:
 
   ![Battle Configs - FGA Command | Wave](img/command-editor/wave.jpeg)
 
-  Everything you add afterwards is only used in the next wave, so check your command for mistakes.
+  Everything you add afterward is only used in the next wave, so check your command for mistakes.
 
   ![Battle Configs - FGA Command | Next Wave Symbol](img/command-editor/next-wave-symbol.jpeg "Next Wave Symbol")
 
@@ -220,19 +220,19 @@ Also turn on the [Raid Turn Delay](Battle#raid).
 
 You can also type a command as text in the battle config. This is the format the Command Editor produces:
 
-| Text | Meaning |
-|---|---|
-| `a` to `i` | Servant skills |
-| `j`, `k`, `l` | Master skills |
-| `1`, `2`, `3` after a skill | Target Servant, e.g. `b1` |
-| `4`, `5`, `6` | NPs of the Servants on the field |
-| `t1`, `t2`, `t3` | Target an enemy |
-| `n1`, `n2` | Cards before NP |
-| `x12` | Order Change: swap Starting Member 1 with Sub Member 2 |
-| `o1`, `o2`, `o3` | Command Spell: charge a Servant's NP |
-| `0` | Do nothing this turn |
-| `,` | Next turn in the same wave |
-| `,#,` | Next wave |
+| Text                        | Meaning                                                |
+|-----------------------------|--------------------------------------------------------|
+| `a` to `i`                  | Servant skills                                         |
+| `j`, `k`, `l`               | Master skills                                          |
+| `1`, `2`, `3` after a skill | Target Servant, e.g. `b1`                              |
+| `4`, `5`, `6`               | NPs of the Servants on the field                       |
+| `t1`, `t2`, `t3`            | Target an enemy                                        |
+| `n1`, `n2`                  | Cards before NP                                        |
+| `x12`                       | Order Change: swap Starting Member 1 with Sub Member 2 |
+| `o1`, `o2`, `o3`            | Command Spell: charge a Servant's NP                   |
+| `0`                         | Do nothing this turn                                   |
+| `,`                         | Next turn in the same wave                             |
+| `,#,`                       | Next wave                                              |
 
-Special skills use these targets after the skill: `7` and `8` for [NP Type (2)](#np-type-2), `M` for [Transform](#transform), `[Ch2A]` and `[Ch2B]` for [Choices (2)](#choices-2), `[Ch3A]` to `[Ch3C]` for [Choices (3)](#choices-3).
+Special skills use these targets after the skill: `7` and `8` for [NP Type (2)](#np-type-2), `[Np3A]` to `[Np3C]` for [NP Type (3)](#np-type-3), `M` for [Transform](#transform), `[Ch2A]` and `[Ch2B]` for [Choices (2)](#choices-2), `[Ch3A]` to `[Ch3C]` for [Choices (3)](#choices-3).
 Several targets in a row go in brackets, e.g. `b([Ch2A]1)` for Kukulkan's 2nd skill without stars on Servant 1.
