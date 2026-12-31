@@ -3,8 +3,7 @@
 
 Requires numpy and opencv-python-headless; `--screenshot` also needs Pillow. Downloads
 `<id>.png` (transparent icon) and `<id>_bordered.png` (the icon on its rarity frame), scales
-the bordered image to its 720p drop-screen size, crops it around the item, and cross-matches
-the result against every existing material template.
+the bordered image to its 720p drop-screen size, and crops it around the item.
 
 Make a template:
 
@@ -20,7 +19,6 @@ Check that SCALE still holds, using a template cut from a screenshot:
 """
 
 import argparse
-import glob
 import os
 import sys
 import urllib.request
@@ -33,7 +31,6 @@ except ImportError:
 
 # JP gets new materials first and has every item's art.
 ATLAS_URL = "https://static.atlasacademy.io/JP/Items/{name}.png"
-DRAWABLES = "app/src/main/res/drawable"
 
 # Bordered image -> 720p drop screen; a 128px icon appears 90px wide.
 SCALE = 0.705
@@ -46,7 +43,6 @@ INSIDE_FRAME = (7, 12, 93, 88)
 # Background kept around the item's silhouette, in 720p pixels.
 MARGIN = 3
 MIN_SIMILARITY = 0.8  # default of the app's min_similarity setting
-WARN_SIMILARITY = 0.7
 
 
 def download(item_id: int, bordered: bool) -> np.ndarray:
@@ -92,30 +88,6 @@ def best_match(image: np.ndarray, template: np.ndarray) -> float | None:
     gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     gray_template = cv2.cvtColor(template, cv2.COLOR_BGR2GRAY)
     return float(cv2.matchTemplate(gray_image, gray_template, cv2.TM_CCOEFF_NORMED).max())
-
-
-def report_confusion(template: np.ndarray, drop: np.ndarray, out_path: str | None) -> None:
-    """Prints how close the new template comes to the existing material templates.
-
-    Both directions matter: the new template must not match another material's drop, and
-    no existing template may match the new material's drop.
-    """
-    scores = []
-    for path in sorted(glob.glob(os.path.join(DRAWABLES, "mat_*.png"))):
-        if out_path and os.path.abspath(path) == os.path.abspath(out_path):
-            continue
-        other = cv2.imread(path, cv2.IMREAD_COLOR)
-        name = os.path.basename(path)
-        pairs = [
-            (best_match(other, template), f"new template in {name}"),
-            (best_match(drop, other), f"{name} in new drop"),
-        ]
-        scores.extend(pair for pair in pairs if pair[0] is not None)
-    scores.sort(reverse=True)
-    print("Closest existing materials:")
-    for score, label in scores[:5]:
-        flag = "  <-- too close" if score >= WARN_SIMILARITY else ""
-        print(f"  {score:.3f}  {label}{flag}")
 
 
 def score_screenshot(template: np.ndarray, path: str) -> None:
@@ -164,12 +136,10 @@ def main() -> None:
         return
 
     icon = download(args.item_id, bordered=False)
-    drop = scale_bordered(bordered)
     x0, y0, x1, y1 = crop_box(icon)
-    template = drop[y0:y1, x0:x1]
+    template = scale_bordered(bordered)[y0:y1, x0:x1]
     print(f"template {template.shape[1]}x{template.shape[0]}")
 
-    report_confusion(template, drop, args.out)
     for path in args.screenshot:
         score_screenshot(template, path)
     if args.out:

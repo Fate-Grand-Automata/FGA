@@ -16,8 +16,8 @@ It may be an English or Japanese name, or an Atlas Academy item ID. This skill r
 subagent that can't ask the user anything: if the material is empty or ambiguous, or a name
 below says to ask the user, stop before changing files and report what's missing.
 
-Finish with a short report: the item ID, the names added per language, the template's size and
-closest existing material score, and the build result.
+Finish with a short report: the item ID, the names added per language, the template's size, any
+lookalike warning (see below), and the build result.
 
 A material needs a `MaterialEnum` entry, display names and a drop template. The template in
 `app/src/main/res/drawable/mat_*.png` is matched in grayscale against the 720p drop screen
@@ -50,10 +50,12 @@ python3 .claude/skills/add-material/make_material_template.py 6565 \
     --out app/src/main/res/drawable/mat_amber_of_dark_seas.png
 ```
 
-It prints the template's size and the closest existing materials. Look at the template by eye.
+Look at the template by eye.
 
-- **Too close:** a score of 0.7 or more against another material risks miscounting; the app
-  matches at 0.8. Distinct materials score around 0.55.
+- **Lookalikes:** materials with their own art don't match each other. One that differs from an
+  existing material only by class symbol or frame color, like a new class's gem, Monument or
+  Piece, gets miscounted: grayscale matching can't tell them apart, whatever the crop. Add it
+  anyway and say so in the report.
 - **Screenshot:** if someone has a drop screenshot, pass it with `--screenshot` (repeatable). A
   correct template scores above 0.95.
 - **Scale:** to recheck `SCALE`, run `--calibrate` against a template still cut from a
