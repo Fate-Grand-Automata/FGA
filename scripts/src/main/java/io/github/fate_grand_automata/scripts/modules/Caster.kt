@@ -186,7 +186,10 @@ class Caster @Inject constructor(
     private fun openMasterSkillMenu() {
         locations.battle.master.masterSkillOpenClick.click()
 
-        prefs.masterSkillDelay.wait()
+        // The click already waited for clickWaitTime, so the setting is the total time between both taps.
+        (prefs.masterSkillDelay - prefs.gestures.clickWaitTime)
+            .coerceAtLeast(Duration.ZERO)
+            .wait()
     }
 
     fun castMasterSkill(skill: Skill.Master, target: ServantTarget? = null) {
